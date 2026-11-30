@@ -19,8 +19,8 @@ export function Chip({ label, settings }) {
 export function ToolsPanel({ settings, owned, toggleOwned }) {
   const n = settings.tools.filter((t) => owned.includes(t.k)).length;
   return (
-    <div className="tools" role="region" aria-label="Túi đồ nghề của Mọt">
-      <div className="th"><b>🎒 Túi đồ nghề của Mọt</b><span className="cnt">{n}/{settings.tools.length} đã sắm</span></div>
+    <div className="tools" role="region" aria-label="Dụng cụ học tập của Mọt">
+      <div className="th"><b>✏️ Dụng cụ học tập của Mọt</b><span className="cnt">{n}/{settings.tools.length} đã sắm</span></div>
       <div className="tg">
         {settings.tools.map((x) => {
           const has = owned.includes(x.k), link = settings.affiliate[x.k];
@@ -108,7 +108,7 @@ export function Sections({ s }) {
   );
 }
 
-/** Hộp “Túi đồ nghề / App học” bấm để mở */
+/** Hộp “Dụng cụ học tập / App học” bấm để mở */
 export function Boxes({ s, settings, owned, toggleOwned }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);

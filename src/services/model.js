@@ -40,7 +40,7 @@ export const lessonState = (progress, id) => ((progress && progress.lessons && p
 // ----- Tách dữ liệu chặng -----
 // Phần công khai: ai cũng xem được (khung lộ trình). Phần chi tiết: chỉ học viên trở lên.
 export const STAGE_PUBLIC = ['id', 'order', 'key', 'emoji', 'color', 'whiteText', 'title', 'badge', 'desc', 'chips', 'lessonLevel'];
-// Phần cài đặt chỉ học viên trở lên được tải: link mua, túi đồ nghề, app học, prompt
+// Phần cài đặt chỉ học viên trở lên được tải: link mua, dụng cụ học tập, app học, prompt
 export const SETTINGS_PREMIUM = ['affiliate', 'tools', 'apps', 'prompts'];
 
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
@@ -194,7 +194,7 @@ export function testFromLessons(lessons, n = 8, extra = {}) {
   return { pass: 70, minutes: 20, sections };
 }
 
-/** Bài kiểm tra mẫu cho chặng “Bắt đầu”, dựng từ túi đồ nghề (admin sửa lại trong CMS) */
+/** Bài kiểm tra mẫu cho chặng “Bắt đầu”, dựng từ dụng cụ học tập (admin sửa lại trong CMS) */
 export function starterTest(tools = []) {
   const t = tools.filter((x) => x && x.t && x.d);
   if (t.length < 2) return null;

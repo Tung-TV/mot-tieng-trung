@@ -275,7 +275,7 @@ details.dd>div{padding:2px 12px 12px}
 .cap1{top:25.5%;font-size:clamp(13px,2.5cqw,40px)}.cap1 em{color:#fff}
 .cap2{bottom:5%;font-size:clamp(12px,2.25cqw,36px);animation-delay:.8s}
 .cap2 mark,.cap1 mark{background:none;color:#ffe066;padding:0}
-.banner::after{content:"";position:absolute;right:0;bottom:0;width:44%;height:44%;background:linear-gradient(to top,rgba(0,0,0,.45),transparent);pointer-events:none}
+
 .secs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 12px;grid-column:1;margin-top:6px}
 .sec{position:relative;border:1.5px dashed var(--ink);border-radius:10px 14px 10px 14px;padding:16px 10px 10px;background:var(--bg)}
 .sec h4{position:absolute;top:-13px;left:10px;margin:0;background:var(--c);color:#2b2a22;font-size:14px;padding:1px 12px;border-radius:999px;border:1.5px solid var(--ink);white-space:nowrap}

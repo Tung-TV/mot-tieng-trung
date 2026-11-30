@@ -23,6 +23,17 @@ function pickReview(r) {
   if (!m) return null;
   try { return JSON.parse(m[0]); } catch { return null; }
 }
+// Gọi Workers AI, thử lại 1 lần khi lỗi tạm thời (quá tải, mạng). Hết hạn mức miễn phí trong ngày thì không thử lại.
+const quotaOut = (e) => /4006|daily free allocation|neurons/i.test(String((e && e.message) || e));
+async function runAI(env, model, input) {
+  try { return await env.AI.run(model, input); } catch (e) {
+    console.log('ai-speak: ' + model + ' lỗi lần 1:', String((e && e.message) || e).slice(0, 300));
+    if (quotaOut(e)) throw e;
+    await new Promise((r) => setTimeout(r, 700));
+    return env.AI.run(model, input);
+  }
+}
+const why = (e) => (quotaOut(e) ? 'Hôm nay AI chấm của Mọt đã dùng hết lượt miễn phí, bạn quay lại vào ngày mai nhé.' : 'AI đang bận, bạn thử lại sau ít phút nhé.');
 const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 
 export async function onRequestPost({ request, env }) {
@@ -30,19 +41,25 @@ export async function onRequestPost({ request, env }) {
     if (!env.AI) return json({ error: 'Máy chủ chưa bật Workers AI (binding “AI”).' }, 503);
     const auth = request.headers.get('authorization') || '';
     if (!/^Bearer\s+\S+/.test(auth)) return json({ error: 'Bạn cần đăng nhập tài khoản Học viên.' }, 401);
-    // kiểm tra quyền + hạn mức bằng chính phiên của người dùng (RLS / security definer trong database)
-    const q = await fetch(env.SUPABASE_URL + '/rest/v1/rpc/ai_take', { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify({ p_limit: DAILY_LIMIT }) });
-    const qj = await q.json().catch(() => ({}));
-    if (!q.ok) return json({ error: qj.message || 'Chấm bằng AI dành cho Học viên.' }, 403);
-    const left = typeof qj === 'number' ? qj : null;
-
     const form = await request.formData();
     const audio = form.get('audio'), target = String(form.get('target') || '').slice(0, 200);
     const pinyin = String(form.get('pinyin') || '').slice(0, 300), meaning = String(form.get('meaning') || '').slice(0, 300);
     if (!audio || typeof audio === 'string' || !target) return json({ error: 'Thiếu bản ghi hoặc câu mẫu.' }, 400);
     if (audio.size > 1_000_000) return json({ error: 'Bản ghi quá dài, hãy nói trong 15 giây.' }, 413);
+    if (audio.size < 44 + 16000 * 2 * 0.4) return json({ error: 'Bản ghi quá ngắn, bạn đọc hết câu rồi mới bấm “Dừng & chấm” nhé.' }, 400);
 
-    const asr = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64(await audio.arrayBuffer()), language: 'zh', initial_prompt: '以下是普通话的句子。' });
+    // bản ghi hợp lệ rồi mới kiểm tra quyền + trừ lượt (hạn mức) bằng chính phiên của người dùng (RLS / security definer trong database)
+    const q = await fetch(env.SUPABASE_URL + '/rest/v1/rpc/ai_take', { method: 'POST', headers: { apikey: env.SUPABASE_ANON_KEY, authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify({ p_limit: DAILY_LIMIT }) });
+    const qj = await q.json().catch(() => ({}));
+    if (!q.ok) return json({ error: qj.message || 'Chấm bằng AI dành cho Học viên.' }, 403);
+    const left = typeof qj === 'number' ? qj : null;
+
+    let asr;
+    try { asr = await runAI(env, '@cf/openai/whisper-large-v3-turbo', { audio: b64(await audio.arrayBuffer()), language: 'zh', initial_prompt: '以下是普通话的句子。' }); }
+    catch (e) {
+      console.log('ai-speak: Whisper lỗi:', String((e && e.message) || e).slice(0, 300));
+      return json({ error: why(e), detail: 'whisper: ' + String((e && e.message) || e).slice(0, 200) }, quotaOut(e) ? 429 : 503);
+    }
     let heard = String((asr && asr.text) || '').trim();
     if (HALLU.test(heard) && !HALLU.test(target)) heard = '';
     const score = similarity(heard, target);
@@ -55,9 +72,12 @@ Máy nghe được: ${heard}
 Hãy so sánh từng chữ. Chữ bị nghe khác thường do phát âm sai thanh mẫu, vận mẫu hoặc thanh điệu. Trả lời DUY NHẤT một JSON (không thêm chữ nào khác) dạng:
 {"score": số 0-100, "mistakes": [{"want": "chữ đúng (pinyin)", "got": "chữ máy nghe được (pinyin)", "note": "lỗi phát âm có thể gặp, tiếng Việt, ngắn"}], "comment": "nhận xét chung 1-2 câu tiếng Việt, thân thiện", "tip": "1 mẹo luyện cụ thể bằng tiếng Việt"}
 Nếu đọc đúng hết thì mistakes là mảng rỗng.`;
-      const r = await env.AI.run('@cf/qwen/qwen3-30b-a3b-fp8', { messages: [{ role: 'system', content: 'Chỉ trả lời bằng JSON hợp lệ. /no_think' }, { role: 'user', content: prompt }], max_tokens: 600, temperature: 0.2 });
-      review = pickReview(r);
-      if (!review) console.log('ai-speak: không đọc được nhận xét', JSON.stringify(r).slice(0, 300));
+      // bước nhận xét lỗi thì vẫn trả kết quả nghe + điểm độ giống, không bỏ cả lượt chấm
+      try {
+        const r = await runAI(env, '@cf/qwen/qwen3-30b-a3b-fp8', { messages: [{ role: 'system', content: 'Chỉ trả lời bằng JSON hợp lệ. /no_think' }, { role: 'user', content: prompt }], max_tokens: 600, temperature: 0.2 });
+        review = pickReview(r);
+        if (!review) console.log('ai-speak: không đọc được nhận xét', JSON.stringify(r).slice(0, 300));
+      } catch (e) { console.log('ai-speak: Qwen lỗi:', String((e && e.message) || e).slice(0, 300)); }
     }
     return json({
       heard, score: review && Number.isFinite(+review.score) ? Math.round((+review.score + score) / 2) : score,
@@ -66,6 +86,7 @@ Nếu đọc đúng hết thì mistakes là mảng rỗng.`;
       tip: (review && review.tip) || '', left,
     });
   } catch (e) {
-    return json({ error: 'AI đang bận, bạn thử lại sau ít phút nhé.', detail: String(e && e.message || e).slice(0, 200) }, 500);
+    console.log('ai-speak: lỗi:', String((e && e.message) || e).slice(0, 300));
+    return json({ error: why(e), detail: String((e && e.message) || e).slice(0, 200) }, 500);
   }
 }

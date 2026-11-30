@@ -99,9 +99,8 @@ export function Banner() {
   const { content } = useApp();
   return (
     <section className="banner" aria-label="Mọt Tiếng Trung">
-      <img src={content.settings.images.banner} alt="Mọt Tiếng Trung: 17 tuổi tự học tiếng Trung, đỗ HSK5" />
-      <div className="cap1"><span>Từ 1 đứa không biết</span><em>một chữ Tiếng Trung nào,</em></div>
-      <div className="cap2">Mình đã <mark>Tự tin Giao tiếp</mark><br />Tiếng Trung chỉ sau <mark>6 tháng...</mark></div>
+      {/* chữ đã nằm sẵn trong ảnh banner (2 ảnh ghép), không đè chữ HTML lên nữa */}
+      <img src={content.settings.images.banner} alt="17 tuổi tự học tiếng Trung, đỗ HSK5. Từ 1 đứa không biết một chữ tiếng Trung nào, mình đã tự tin giao tiếp tiếng Trung chỉ trong 5 tháng." />
     </section>
   );
 }

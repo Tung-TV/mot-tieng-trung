@@ -222,7 +222,7 @@ export function GrammarPart({ grammar, quiz, onScore }) {
 
 // ---------- Luyện nói: nghe mẫu, nói theo, máy nhận giọng và chấm độ giống ----------
 function AiBox({ r }) {
-  if (r.err) return <div className="sp-r miss">🤖 {r.err}</div>;
+  if (r.err) return <div className="sp-r miss">🤖 {r.err}{r.detail && <small className="sp-err-d" style={{ display: 'block', marginTop: 4, fontSize: 11, opacity: 0.75, wordBreak: 'break-word' }}>Chi tiết lỗi (gửi cho Mọt nếu lỗi lặp lại): {r.detail}</small>}</div>;
   return (
     <div className={'sp-ai ' + (r.score >= 80 ? 'good' : r.score >= 50 ? 'mid' : 'miss')}>
       <div className="sp-ai-h"><b>🤖 AI chấm: {r.score}%</b><span>AI nghe được: <span lang="zh">{r.heard || '—'}</span></span></div>
@@ -250,7 +250,7 @@ export function SpeakPart({ speak }) {
   const finishAi = async (i, s, h) => {
     setRec(null); setBusy(i); setAi((x) => ({ ...x, [i]: { wait: true } }));
     try { const wav = await h.stop(); const r = await store.aiSpeak(wav, s); setAi((x) => ({ ...x, [i]: r })); }
-    catch (e) { setAi((x) => ({ ...x, [i]: { err: e.message } })); } finally { setBusy(-1); }
+    catch (e) { setAi((x) => ({ ...x, [i]: { err: e.message, detail: e.detail || (e.message === 'Failed to fetch' || e.name === 'TypeError' ? 'mạng: ' + e.message : '') } })); } finally { setBusy(-1); }
   };
   const aiGo = async (i, s) => {
     if (!pro) return;

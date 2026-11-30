@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { Field, ImageInput } from './ui.jsx';
 import { DEFAULT_COMMUNITY, SITE_PAGES, DEFAULT_GIFT, DEFAULT_PLAN, DEFAULT_SUPPORT, fmtVnd, messengerUrl, zaloUrl } from '../services/model.js';
 
-const AFF_LABEL = { giaotrinh: 'Giáo trình HSK 1 (túi đồ nghề)', giaotrinh2: 'Giáo trình HSK 2', giaotrinh3: 'Giáo trình HSK 3', but: 'Bút viết', vo: 'Vở ô ly' };
+const AFF_LABEL = { giaotrinh: 'Giáo trình HSK 1 (dụng cụ học tập)', giaotrinh2: 'Giáo trình HSK 2', giaotrinh3: 'Giáo trình HSK 3', but: 'Bút viết', vo: 'Vở ô ly' };
 const PR_LABEL = { p1: 'Prompt phân tích chữ Hán', p2: 'Prompt 2', p3: 'Prompt 3', p4: 'Prompt 4' };
 
 export default function SettingsAdmin() {
@@ -15,7 +15,7 @@ export default function SettingsAdmin() {
   const setArr = (k, i, sub, v) => setS({ ...s, [k]: s[k].map((x, j) => (j === i ? { ...x, [sub]: v } : x)) });
   const save = () => run(() => store.saveSettings({ ...s, plan: { ...s.plan, benefits: (s.plan.benefits || []).map((x) => x.trim()).filter(Boolean) } }), 'Đã lưu cài đặt.');
   const err = (m) => toast(m, 'err');
-  const TABS = [['noti', '📣 Thông báo'], ['plan', '⭐ Gói học viên'], ['bank', '💝 Ngân hàng'], ['support', '💬 Hỗ trợ'], ['community', '👥 Cộng đồng'], ['gift', '🎁 Quà lộ trình'], ['tags', '🏷️ Tag'], ['aff', '🛒 Link mua'], ['tools', '🎒 Túi đồ nghề'], ['apps', '📱 App học'], ['pr', '🤖 Prompt AI']];
+  const TABS = [['noti', '📣 Thông báo'], ['plan', '⭐ Gói học viên'], ['bank', '💝 Ngân hàng'], ['support', '💬 Hỗ trợ'], ['community', '👥 Cộng đồng'], ['gift', '🎁 Quà lộ trình'], ['tags', '🏷️ Tag'], ['aff', '🛒 Link mua'], ['tools', '✏️ Dụng cụ học tập'], ['apps', '📱 App học'], ['pr', '🤖 Prompt AI']];
 
   return (
     <>

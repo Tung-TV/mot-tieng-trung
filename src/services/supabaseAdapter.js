@@ -297,7 +297,10 @@ export function createSupabaseAdapter(url, anonKey) {
       const f = new FormData(); f.append('audio', wav, 'speak.wav'); f.append('target', s[0]); f.append('pinyin', s[1] || ''); f.append('meaning', s[2] || '');
       const r = await fetch('api/ai-speak', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token }, body: f });
       const j = await r.json().catch(() => ({ error: 'AI chưa sẵn sàng (' + r.status + ').' }));
-      if (!r.ok || j.error) throw new Error(j.error || 'AI chưa sẵn sàng.');
+      if (!r.ok || j.error) {
+        // chi tiết kỹ thuật hiện nhỏ dưới thông báo (xem được cả trên điện thoại, không cần Console)
+        const err = new Error(j.error || 'AI chưa sẵn sàng.'); err.detail = (j.detail ? j.detail + ' · ' : '') + 'HTTP ' + r.status; throw err;
+      }
       return j;
     },
     async recordingUrl(ref) {
