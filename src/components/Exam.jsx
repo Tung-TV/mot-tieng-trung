@@ -69,7 +69,7 @@ function Recorder({ value, onChange }) {
 }
 
 function Question({ q, n, value, onChange, result }) {
-  const mark = result && result[q.id];
+  const mark = result ? result[q.id] : undefined; // chưa nộp bài → không hiện gì (null nghĩa là “chờ chấm tay”)
   return (
     <fieldset className={'qz' + (value !== undefined && value !== '' && !(Array.isArray(value) && !value.length) ? ' ok' : '') + (mark === undefined || mark === null ? '' : mark > 0 ? ' right' : ' wrong')}>
       <legend><span className="qn">Câu {n}</span>{q.prompt}<span className="qp">{qPoints(q)} điểm{isManual(q) ? ' · chấm tay' : ''}</span></legend>

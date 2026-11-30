@@ -191,8 +191,9 @@
 .quiz{display:grid;gap:12px}
 .qz{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0;display:grid;gap:6px;background:var(--panel)}
 .qz.ok{border-color:#9fd39a}
-.qz legend{font-weight:700;padding:0 6px;line-height:1.5}
-.qn{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 7px;margin-right:8px;font-size:12px}
+/* legend trong fieldset dạng grid: Safari iPhone co legend về bề rộng nhỏ nhất (mỗi chữ một dòng) → float + width 100% để nó thành một dòng bình thường */
+.qz legend{font-weight:700;padding:0;line-height:1.5;float:left;width:100%;margin-bottom:4px}
+.qn{display:inline-block;white-space:nowrap;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 7px;margin-right:8px;font-size:12px}
 .opt{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;border:1.5px solid transparent;cursor:pointer}
 .opt:hover{background:var(--bg)}
 .opt.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel))}
