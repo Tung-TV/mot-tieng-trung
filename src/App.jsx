@@ -15,6 +15,7 @@ import AdminLayout from './admin/AdminLayout.jsx';
 import StageDetail from './pages/StageDetail.jsx';
 import Upgrade, { UpgradeModal } from './pages/Upgrade.jsx';
 import { SupportFab } from './components/Support.jsx';
+import { PlacementFab } from './components/Placement.jsx';
 
 const TITLES = { '/': 'Kho tài liệu', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/dia-diem-thi': 'Địa điểm thi HSK' };
 
@@ -54,6 +55,7 @@ function Shell() {
       <AuthModal />
       <UpgradeModal />
       {!isAdmin && <SupportFab />}
+      {!isAdmin && <PlacementFab />}
       <ConfirmDialog />
       <Toasts />
     </div>

@@ -285,6 +285,8 @@ export function createSupabaseAdapter(url, anonKey) {
       if (!r.ok || j.error) { const err = new Error(j.error || 'AI chấm bài chưa sẵn sàng.'); err.detail = (j.detail ? j.detail + ' · ' : '') + 'HTTP ' + r.status; throw err; }
       return j;
     },
+    // Bài test xếp bậc (docs/migrations/006_xep-bac.sql): đánh dấu đã học từ đầu Lộ trình tới HSK lv
+    async placementPass(lv) { await rpc('placement_pass', { p_level: lv }); return myProfile(); },
     async completeStage(stageId) { await rpc('complete_stage', { p_stage: stageId }); return myProfile(); },
     async mySubmissions(stageId) {
       if (!session) return [];

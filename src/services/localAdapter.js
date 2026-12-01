@@ -277,6 +277,21 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
       saveUsers(list);
       return { status: sub.status, earned: g.earned, total: g.total, manual: g.manual, pct: sub.pct ?? null, passed: sub.passed ?? false, items: g.items, user: publicUser(list.find((x) => x.id === u.id)) };
     },
+    // Bài test xếp bậc: qua HSK lv → đánh dấu đã học mọi chặng từ đầu tới chặng HSK lv (mỗi tài khoản 1 lần)
+    async placementPass(lv) {
+      const u = require('member');
+      if (tierOf(publicUser(u)) !== 'student') throw new Error('Bài test xếp bậc dành cho Học viên.');
+      const prog = u.progress || {};
+      if (prog.placement && prog.placement.passed) throw new Error('Tài khoản đã làm bài test xếp bậc rồi.');
+      const end = db.stages.findIndex((s) => stageLevel(s) === Number(lv));
+      if (end < 0) throw new Error('Không tìm thấy chặng HSK' + lv + '.');
+      const ids = db.stages.slice(0, end + 1).map((s) => s.id);
+      const tests = { ...(prog.tests || {}) };
+      ids.forEach((id) => { tests[id] = { ...(tests[id] || {}), passed: true, pending: false, placement: true, best: Math.max((tests[id] || {}).best || 0, 100) }; });
+      const next = { ...prog, tests, done: [...new Set([...(prog.done || []), ...ids])], placement: { passed: true, level: Number(lv), at: Date.now() } };
+      const list = users().map((x) => (x.id === u.id ? { ...x, progress: next } : x));
+      saveUsers(list); return publicUser(list.find((x) => x.id === u.id));
+    },
     async completeStage(stageId) {
       const u = require('member');
       const i = db.stages.findIndex((s) => s.id === stageId);
