@@ -10,14 +10,28 @@ export function similarity(a, b) {
 }
 // Whisper hay “bịa” mấy câu này khi bản ghi im lặng / chỉ có tiếng ồn → coi như không nghe được gì
 export const HALLU = /(点赞|订阅|转发|打赏|明镜|字幕|谢谢观看|感谢观看|请不吝|下次再见|中文字幕|以下是普通话)/;
-// Workers AI có thể trả response là chuỗi, hoặc đã là object JSON
+// Lấy phần chữ trả lời từ các khuôn kết quả khác nhau của Workers AI (response / chat completions / responses API)
+export function replyText(r) {
+  if (r == null) return '';
+  if (typeof r === 'string') return r;
+  if (r.response !== undefined) return typeof r.response === 'string' ? r.response : JSON.stringify(r.response);
+  const c = r.choices && r.choices[0];
+  if (c) { const m = c.message || {}; return String(m.content || c.text || ''); }
+  if (typeof r.output_text === 'string') return r.output_text;
+  if (Array.isArray(r.output)) return r.output.flatMap((o) => (o && o.content) || []).map((x) => (x && (x.text || x.output_text)) || '').join('');
+  if (r.result) return replyText(r.result);
+  return '';
+}
+// Đọc JSON trong câu trả lời: bỏ phần "suy nghĩ" <think>…</think> (kể cả khi bị cắt dở), lấy khối {…} cuối cùng đọc được
 export function pickReview(r) {
-  const raw = r && (r.response !== undefined ? r.response : r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content);
-  if (raw && typeof raw === 'object') return raw;
-  const txt = String(raw || '').replace(/<think>[\s\S]*?<\/think>/g, '');
-  const m = txt.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
+  if (r && r.response && typeof r.response === 'object') return r.response;
+  let txt = replyText(r).replace(/<think>[\s\S]*?<\/think>/g, '');
+  if (txt.includes('<think>')) txt = txt.slice(txt.lastIndexOf('</think>') + 1 || 0).replace(/^[\s\S]*<think>/, '');
+  txt = txt.replace(/```(?:json)?/gi, '');
+  const starts = []; for (let i = txt.indexOf('{'); i >= 0; i = txt.indexOf('{', i + 1)) starts.push(i);
+  const end = txt.lastIndexOf('}');
+  for (const st of starts) { if (st >= end) break; try { return JSON.parse(txt.slice(st, end + 1)); } catch { /* thử vị trí sau */ } }
+  return null;
 }
 // Gọi Workers AI, thử lại 1 lần khi lỗi tạm thời (quá tải, mạng). Hết hạn mức miễn phí trong ngày thì không thử lại.
 export const quotaOut = (e) => /4006|daily free allocation|neurons/i.test(String((e && e.message) || e));
@@ -51,4 +65,22 @@ export async function runChat(env, messages, opts = {}) {
   }
   chatIdx = 0;
   throw last || new Error('Không có mô hình AI nào dùng được');
+}
+
+// Gọi mô hình chat và đọc JSON; mô hình nào trả kết quả không đọc được (VD mải "suy nghĩ" tới hết chữ) thì thử mô hình sau.
+// ok(review) → true nếu đúng khuôn cần. Lỗi cuối kèm đoạn đầu câu trả lời để biết mô hình trả gì.
+export async function runChatJSON(env, messages, opts, ok) {
+  let lastText = '', lastErr = null;
+  for (let k = chatIdx; k < CHAT_MODELS.length; k++) {
+    let r;
+    try { r = await runAI(env, CHAT_MODELS[k], { messages, ...opts }); }
+    catch (e) { lastErr = e; if (quotaOut(e)) throw e; console.log('ai: bỏ qua ' + CHAT_MODELS[k] + ': ' + String((e && e.message) || e).slice(0, 160)); continue; }
+    const rv = pickReview(r);
+    if (rv && ok(rv)) { chatIdx = k; return rv; }
+    lastText = replyText(r) || JSON.stringify(r || null);
+    console.log('ai: ' + CHAT_MODELS[k] + ' trả kết quả không đọc được:', lastText.slice(0, 300));
+  }
+  chatIdx = 0;
+  if (lastText) throw new Error('AI trả kết quả không đọc được: ' + lastText.replace(/\s+/g, ' ').slice(0, 140));
+  throw lastErr || new Error('Không có mô hình AI nào dùng được');
 }
