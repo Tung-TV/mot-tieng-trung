@@ -115,12 +115,18 @@ export default function Exam({ stage, onSubmit, onClose, onGraded }) {
     try { setRes(await onSubmit(ans)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     catch (e) { sent.current = false; toast(e.message || 'Không nộp được bài', 'err'); } finally { setBusy(false); }
   };
-  // AI chấm lỗi lúc nộp → học viên bấm chấm lại
-  const regrade = async () => {
-    setBusy(true);
-    try { const g = await store.aiGrade(res.subId); if (onGraded) await onGraded(); setRes((x) => ({ ...x, ...g, aiError: '', aiDetail: '' })); }
-    catch (e) { setRes((x) => ({ ...x, aiError: e.message, aiDetail: e.detail || '' })); } finally { setBusy(false); }
-  };
+  // AI chấm lỗi lúc nộp (VD đang bận) → tự chấm lại sau vài giây, tối đa 2 lần; học viên không phải bấm gì
+  const tries = useRef(0);
+  useEffect(() => {
+    if (!res || res.status !== 'pending' || !res.subId || !res.aiError || res.aiRetry || tries.current >= 2) return undefined;
+    const t = setTimeout(async () => {
+      tries.current += 1; setRes((x) => ({ ...x, aiRetry: true }));
+      try { const g = await store.aiGrade(res.subId); if (onGraded) await onGraded(); setRes((x) => ({ ...x, ...g, aiError: '', aiDetail: '', aiRetry: false })); }
+      catch (e) { setRes((x) => ({ ...x, aiError: e.message, aiDetail: e.detail || '', aiRetry: false })); }
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [res]); // eslint-disable-line react-hooks/exhaustive-deps
+  const aiGivingUp = res && res.aiError && !res.aiRetry && tries.current >= 2;
   // đồng hồ đếm ngược: hết giờ tự nộp
   useEffect(() => {
     if (!test.minutes || res) return undefined;
@@ -136,9 +142,10 @@ export default function Exam({ stage, onSubmit, onClose, onGraded }) {
           {res.status === 'pending' ? (
             <>
               <div className="big">⏳</div>
-              <p><b>Đã nộp bài.</b> Phần tự động: <b>{res.earned}/{res.total - res.manual}</b> điểm. AI chưa chấm xong phần viết / nói ({res.manual} điểm){res.aiError ? ': ' + res.aiError : '.'}</p>
-              {res.aiDetail && <small className="muted" style={{ display: 'block', fontSize: 11, wordBreak: 'break-word' }}>Chi tiết lỗi: {res.aiDetail}</small>}
-              {res.subId && <button type="button" className="btn-s" disabled={busy} onClick={regrade}>{busy ? '🤖 AI đang chấm…' : '🤖 Cho AI chấm lại'}</button>}
+              <p><b>Đã nộp bài.</b> Phần tự động: <b>{res.earned}/{res.total - res.manual}</b> điểm. {aiGivingUp || !res.subId
+                ? <>AI chưa chấm được phần viết / nói ({res.manual} điểm){res.aiError ? ': ' + res.aiError : ''}. Mọt sẽ tự chấm lại khi bạn mở lại trang chặng này.</>
+                : <>🤖 AI đang chấm phần viết / nói ({res.manual} điểm), chờ vài giây nhé…</>}</p>
+              {aiGivingUp && res.aiDetail && <small className="muted" style={{ display: 'block', fontSize: 11, wordBreak: 'break-word' }}>Chi tiết lỗi: {res.aiDetail}</small>}
             </>
           ) : (
             <>
@@ -163,7 +170,7 @@ export default function Exam({ stage, onSubmit, onClose, onGraded }) {
           <span className="muted">{doneN}/{qs.length} câu đã làm · cần đạt {passPct(stage)}%{test.minutes ? <> · còn <b className={left < 60 ? 'warn' : ''}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b></> : null}</span>
           <div className="row-btns">
             <button type="button" className="btn-s" onClick={async () => (await ask({ title: 'Thoát bài thi', message: 'Bài làm chưa nộp sẽ mất.', danger: true, ok: 'Thoát' })) && onClose(null)}>Thoát</button>
-            <button type="button" className="btn-p" disabled={busy} onClick={() => submit(false)}>{busy ? 'Đang nộp…' : 'Nộp bài'}</button>
+            <button type="button" className="btn-p" disabled={busy} onClick={() => submit(false)}>{busy ? (qs.some(isManual) ? 'Đang nộp, AI đang chấm…' : 'Đang nộp…') : 'Nộp bài'}</button>
           </div>
         </div>
       )}

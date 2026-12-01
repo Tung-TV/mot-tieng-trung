@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { navigate } from '../router.jsx';
 import { SKILLS, allQuestions, byButton, canEnterStage, hasTest, isManual, passPct, qPoints } from '../services/model.js';
@@ -31,16 +31,22 @@ function TestCard({ stage, idx, st }) {
   const [taking, setTaking] = useState(false);
   const [subs, setSubs] = useState(null);
   const [grading, setGrading] = useState(false);
+  const [aiErr, setAiErr] = useState(null); // AI chưa chấm được: { msg, detail }
+  const autoTried = useRef('');
   // sau khi AI chấm xong: lấy lại tiến độ (đạt → mở chặng tiếp theo) và lịch sử làm bài
   const afterGrade = async () => { setUser(await store.currentUser()); await reload(); store.mySubmissions(stage.id).then(setSubs, () => {}); };
   const aiNow = async (id) => {
     setGrading(true);
+    setAiErr(null);
     try { const g = await store.aiGrade(id); await afterGrade(); if (g.pct != null) toast('AI đã chấm xong: ' + g.pct + '%' + (g.passed ? ' — đạt!' : '')); }
-    catch (e) { toast(e.message + (e.detail ? ' (' + e.detail + ')' : ''), 'err'); } finally { setGrading(false); }
+    catch (e) { setAiErr({ msg: e.message, detail: e.detail || '' }); } finally { setGrading(false); }
   };
   const next = content.stages[idx + 1];
   const nextBtn = next && <button className="btn-p" type="button" onClick={() => navigate('/lo-trinh/' + next.id)}>Sang chặng “{next.key}” ›</button>;
   useEffect(() => { if (!byButton(stage) && user) store.mySubmissions(stage.id).then(setSubs, () => setSubs([])); }, [stage, store, st.attempts, st.pending, user]);
+  // bài vừa nộp còn chờ chấm (VD lúc nộp AI bận) → mở trang là AI tự chấm lại, không cần bấm gì
+  const pendingId = subs && subs[0] && subs[0].status === 'pending' ? subs[0].id : '';
+  useEffect(() => { if (pendingId && !taking && autoTried.current !== pendingId) { autoTried.current = pendingId; aiNow(pendingId); } }, [pendingId, taking]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!user) {
     return (
       <section className="sk test-card">
@@ -96,8 +102,8 @@ function TestCard({ stage, idx, st }) {
       </div>
       {last && last.status === 'graded' && last.feedback && <div className="t-feedback" style={{ whiteSpace: 'pre-line' }}><b>{last.gradedBy === 'AI' ? 'Nhận xét' : 'Nhận xét của giáo viên'}</b> ({last.pct}%): {last.feedback}</div>}
       <div className="row-btns">
-        {st.pending ? (last && last.status === 'pending'
-            ? <button className="btn-p" type="button" disabled={grading} onClick={() => aiNow(last.id)}>{grading ? '🤖 AI đang chấm…' : '🤖 Cho AI chấm bài vừa nộp'}</button>
+        {st.pending ? (grading ? <span className="pill-s">🤖 AI đang chấm bài vừa nộp…</span>
+            : aiErr ? <span className="pill-s warn">AI chưa chấm được ({aiErr.msg}). Mọt sẽ tự chấm lại khi bạn mở lại trang này.{aiErr.detail && <small style={{ display: 'block', fontSize: 11, opacity: 0.75, wordBreak: 'break-word' }}>Chi tiết lỗi: {aiErr.detail}</small>}</span>
             : <span className="pill-s warn">Bài gần nhất đang chờ chấm — chưa làm lại được</span>)
           : <button className="btn-p" type="button" onClick={() => setTaking(true)}>{st.attempts ? 'Làm lại bài kiểm tra' : 'Bắt đầu làm bài'}</button>}
         {st.state === 'passed' && nextBtn}
