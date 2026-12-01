@@ -607,7 +607,7 @@ var v=document.getElementById("v-ex-run");
 v.innerHTML='<div class="ext" id="exT"></div><div class="exm"><aside class="exsd" id="exS"></aside><div class="exmain"><div class="exa" id="exA"></div><div id="exB"></div></div></div>';
 var au=document.getElementById("exAu");
 if(!au){au=document.createElement("audio");au.id="exAu";au.preload="metadata";document.body.appendChild(au)}
-if(EX.m!=="R"&&EX.m!=="W"&&au.dataset.w!==EX.lv+"-"+EX.id){if(EX.lv===1&&EX.id===1){au.src=(window.__LG_BASE||"legacy/")+"audio/hsk1-de1.mp3"}else au.src=(EX.lv===6?EXD6:EX.lv===5?EXD5:EX.lv===4?EXD4:EX.lv===3?EXD3:EX.lv===2?EXD2:EXD)[EX.id].au;au.dataset.w=EX.lv+"-"+EX.id;au.load()}
+if(EX.m!=="R"&&EX.m!=="W"&&au.dataset.w!==EX.lv+"-"+EX.id){if(EX.lv===1&&EX.id===1){au.src=(window.__LG_BASE||"legacy/")+"audio/hsk1-de1.mp3"}else au.src=(window.__LG_BASE||"legacy/")+(EX.lv===6?EXD6:EX.lv===5?EXD5:EX.lv===4?EXD4:EX.lv===3?EXD3:EX.lv===2?EXD2:EXD)[EX.id].au;au.dataset.w=EX.lv+"-"+EX.id;au.load()}
 au.pause();au.currentTime=0;au.playbackRate=1;
 au.ontimeupdate=function(){exAu();if(EX.seg&&au.currentTime>=EX.seg){au.pause();EX.seg=0}};
 au.onloadedmetadata=au.onplay=au.onpause=au.onended=exAu;
