@@ -60,14 +60,17 @@ async function gradeOne(env, auth, q) {
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.AI) return json({ error: 'Máy chủ chưa bật Workers AI (binding “AI”).' }, 503);
-    if (!env.AI_GRADE_SECRET) return json({ error: 'AI chấm bài chưa được bật (thiếu AI_GRADE_SECRET trên Cloudflare).' }, 503);
+    // khoá dán vào Cloudflare có thể dính dấu cách / xuống dòng / chữ "value" khi copy → lấy đúng chuỗi 64 ký tự hex
+    const raw = String(env.AI_GRADE_SECRET || '');
+    const secret = (raw.match(/[0-9a-f]{64}/i) || [raw.trim()])[0];
+    if (!secret) return json({ error: 'AI chấm bài chưa được bật (thiếu AI_GRADE_SECRET trên Cloudflare).' }, 503);
     const auth = request.headers.get('authorization') || '';
     if (!/^Bearer\s+\S+/.test(auth)) return json({ error: 'Bạn cần đăng nhập.' }, 401);
     const { id } = await request.json().catch(() => ({}));
     if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) return json({ error: 'Thiếu mã bài làm.' }, 400);
 
     let ctx;
-    try { ctx = await sb(env, '/rest/v1/rpc/ai_grade_context', auth, { p_id: id, p_secret: env.AI_GRADE_SECRET }); }
+    try { ctx = await sb(env, '/rest/v1/rpc/ai_grade_context', auth, { p_id: id, p_secret: secret }); }
     catch (e) { return json({ error: e.message }, e.status === 401 ? 401 : 400); }
     if (!ctx || ctx.status !== 'pending') return json({ status: (ctx && ctx.status) || 'graded', already: true });
 
@@ -83,7 +86,7 @@ export async function onRequestPost({ request, env }) {
       notes.push('• Câu ' + q.no + (q.type === 'speak' ? ' (nói)' : ' (viết)') + ' — ' + g.score + '/' + q.points + ' điểm: ' + (g.comment || '') + (g.heard ? ' (AI nghe được: ' + g.heard + ')' : ''));
     }
     const feedback = '🤖 AI chấm:\n' + notes.join('\n');
-    const sub = await sb(env, '/rest/v1/rpc/ai_grade_submission', auth, { p_id: id, p_secret: env.AI_GRADE_SECRET, p_manual: manual, p_feedback: feedback });
+    const sub = await sb(env, '/rest/v1/rpc/ai_grade_submission', auth, { p_id: id, p_secret: secret, p_manual: manual, p_feedback: feedback });
     return json({ status: sub.status, earned: sub.earned, total: sub.total, manual: sub.manual_total, pct: sub.pct, passed: sub.passed, items: sub.items, feedback: sub.feedback });
   } catch (e) {
     console.log('ai-grade: lỗi:', String((e && e.message) || e).slice(0, 300));
