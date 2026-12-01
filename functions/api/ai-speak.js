@@ -2,7 +2,7 @@
 // POST /api/ai-speak  (multipart: audio = file WAV ≤ 15 giây, target = câu mẫu, pinyin, meaning)  · Authorization: Bearer <phiên Supabase>
 // 1) Gọi hàm ai_take trong Supabase bằng phiên của người dùng → kiểm tra đúng là Học viên + trừ lượt trong ngày
 // 2) Whisper nghe câu nói → chữ Hán   3) Qwen so với câu mẫu, nhận xét bằng tiếng Việt
-import { HALLU, b64, json, pickReview, quotaOut, runAI, similarity, why } from '../_lib/ai.js';
+import { HALLU, b64, json, pickReview, quotaOut, runAI, runChat, similarity, why } from '../_lib/ai.js';
 
 const DAILY_LIMIT = 60;
 
@@ -44,7 +44,7 @@ Hãy so sánh từng chữ. Chữ bị nghe khác thường do phát âm sai tha
 Nếu đọc đúng hết thì mistakes là mảng rỗng.`;
       // bước nhận xét lỗi thì vẫn trả kết quả nghe + điểm độ giống, không bỏ cả lượt chấm
       try {
-        const r = await runAI(env, '@cf/qwen/qwen3-30b-a3b-fp8', { messages: [{ role: 'system', content: 'Chỉ trả lời bằng JSON hợp lệ. /no_think' }, { role: 'user', content: prompt }], max_tokens: 600, temperature: 0.2 });
+        const r = await runChat(env, [{ role: 'system', content: 'Chỉ trả lời bằng JSON hợp lệ. /no_think' }, { role: 'user', content: prompt }], { max_tokens: 600, temperature: 0.2 });
         review = pickReview(r);
         if (!review) console.log('ai-speak: không đọc được nhận xét', JSON.stringify(r).slice(0, 300));
       } catch (e) { console.log('ai-speak: Qwen lỗi:', String((e && e.message) || e).slice(0, 300)); }

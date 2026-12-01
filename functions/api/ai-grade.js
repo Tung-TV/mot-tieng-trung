@@ -5,7 +5,7 @@
 // 3) Qwen chấm từng câu theo gợi ý của giáo viên → điểm + nhận xét tiếng Việt
 // 4) ai_grade_submission: ghi điểm, cập nhật tiến độ (đạt → mở chặng tiếp theo)
 // Cần: chạy docs/migrations/005_ai-cham-bai.sql, đặt biến môi trường AI_GRADE_SECRET (Encrypt) trên Cloudflare Pages.
-import { HALLU, b64, json, pickReview, quotaOut, runAI, why } from '../_lib/ai.js';
+import { HALLU, b64, json, pickReview, quotaOut, runAI, runChat, why } from '../_lib/ai.js';
 
 const MAX_AUDIO = 4_000_000; // ~2 phút WAV 16 kHz
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
@@ -51,7 +51,7 @@ async function gradeOne(env, auth, q) {
   if (q.type === 'speak') { heard = await transcribe(env, auth, q.answer); text = heard; }
   else text = typeof q.answer === 'string' ? q.answer.trim() : '';
   if (!text) return { score: 0, comment: q.type === 'speak' ? (q.answer ? 'Mọt không nghe được câu trả lời trong bản ghi âm.' : 'Bạn chưa ghi âm câu này.') : 'Bạn chưa làm câu này.', heard };
-  const r = await runAI(env, '@cf/qwen/qwen3-30b-a3b-fp8', { messages: [{ role: 'system', content: 'Chỉ trả lời bằng JSON hợp lệ. /no_think' }, { role: 'user', content: gradePrompt({ ...q, points: pts }, text, q.type === 'speak') }], max_tokens: 400, temperature: 0.1 });
+  const r = await runChat(env, [{ role: 'system', content: 'Chỉ trả lời bằng JSON hợp lệ. /no_think' }, { role: 'user', content: gradePrompt({ ...q, points: pts }, text, q.type === 'speak') }], { max_tokens: 400, temperature: 0.1 });
   const g = pickReview(r);
   if (!g || !Number.isFinite(+g.score)) throw new Error('AI trả kết quả không đọc được');
   return { score: Math.min(pts, Math.max(0, round05(+g.score))), comment: clip(g.comment, 400), heard };

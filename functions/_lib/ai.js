@@ -24,7 +24,7 @@ export const quotaOut = (e) => /4006|daily free allocation|neurons/i.test(String
 export async function runAI(env, model, input) {
   try { return await env.AI.run(model, input); } catch (e) {
     console.log('ai: ' + model + ' lỗi lần 1:', String((e && e.message) || e).slice(0, 300));
-    if (quotaOut(e)) throw e;
+    if (quotaOut(e) || /5028|5007|deprecated|no such model/i.test(String((e && e.message) || e))) throw e;
     await new Promise((r) => setTimeout(r, 700));
     return env.AI.run(model, input);
   }
@@ -32,3 +32,23 @@ export async function runAI(env, model, input) {
 export const why = (e) => (quotaOut(e) ? 'Hôm nay AI chấm của Mọt đã dùng hết lượt miễn phí, bạn quay lại vào ngày mai nhé.' : 'AI đang bận, bạn thử lại sau ít phút nhé.');
 export const b64 = (buf) => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 
+
+// Mô hình chat chấm/nhận xét: thử lần lượt, mô hình nào bị Cloudflare ngừng hoặc không có thì chuyển sang mô hình sau.
+// (@cf/qwen/qwen3-30b-a3b-fp8 bị ngừng từ 20/11/2026 → lỗi 5028.) Muốn đổi thứ tự: sửa danh sách này.
+export const CHAT_MODELS = [
+  '@cf/qwen/qwen3.8-27b',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  '@cf/google/gemma-4-26b-a4b-it',
+];
+const gone = (e) => /5028|5007|deprecated|no such model|not found|unknown model|invalid model/i.test(String((e && e.message) || e));
+let chatIdx = 0; // nhớ mô hình chạy được trong lần gọi trước (trong cùng một worker)
+export async function runChat(env, messages, opts = {}) {
+  let last;
+  for (let k = chatIdx; k < CHAT_MODELS.length; k++) {
+    try { const r = await runAI(env, CHAT_MODELS[k], { messages, ...opts }); chatIdx = k; return r; }
+    catch (e) { last = e; if (!gone(e)) throw e; console.log('ai: bỏ qua ' + CHAT_MODELS[k] + ': ' + String((e && e.message) || e).slice(0, 160)); }
+  }
+  chatIdx = 0;
+  throw last || new Error('Không có mô hình AI nào dùng được');
+}
