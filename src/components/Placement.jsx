@@ -30,20 +30,22 @@ function pick(items, sk) {
 const Line = ({ l, big }) => <div className={'pl-ln' + (big ? ' big' : '')}>{l[1] && <span lang="zh">{l[1]}</span>}{l[0] && <small>{l[0]}</small>}</div>;
 
 // Phát đúng đoạn của câu nghe trong file đề (mốc bắt đầu–kết thúc)
-function Clip({ src, t }) {
+// Mỗi câu nghe là một file riêng (public/placement/audio/hskN/…mp3, cắt sẵn đúng đoạn của câu trong file đề):
+// Cloudflare không cho tải từng phần file mp3 và nhiều file đề là VBR, nên tua giữa file đề không chính xác.
+function Clip({ src }) {
   const ref = useRef(null);
   const [state, setState] = useState('idle'); // idle | loading | playing | err
   useEffect(() => () => { if (ref.current) ref.current.pause(); }, []);
   const play = () => {
     let a = ref.current;
     if (!a) {
-      a = ref.current = new Audio('legacy/' + src); a.preload = 'metadata'; // chỉ tải phần cần phát (tải từng phần), không kéo cả file đề
-      a.ontimeupdate = () => { if (a.currentTime >= t[1]) { a.pause(); setState('idle'); } };
+      a = ref.current = new Audio(src); a.preload = 'auto';
+      a.onended = () => setState('idle');
       a.onerror = () => setState('err');
     }
     setState('loading');
-    const go = () => { a.currentTime = t[0]; a.play().then(() => setState('playing'), () => setState('err')); };
-    if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+    a.currentTime = 0;
+    a.play().then(() => setState('playing'), () => setState('err'));
   };
   return (
     <button type="button" className={'pl-play' + (state === 'playing' ? ' on' : '')} onClick={state === 'playing' ? () => { ref.current.pause(); setState('idle'); } : play}>
@@ -70,7 +72,7 @@ function Quiz({ lv, onDone, onBack }) {
       <div className="pl-top"><span className="pl-sk">{q.sk === 'L' ? '🎧 Nghe' : '📖 Đọc'}</span><span>Câu {i + 1}/{qs.length}</span></div>
       <div className="pl-bar"><i style={{ width: ((i + 1) / qs.length) * 100 + '%' }} /></div>
       {ins[q.i] && <p className="pl-ins">{ins[q.i]}</p>}
-      {q.sk === 'L' && <Clip key={q.id} src={q.au} t={q.t} />}
+      {q.sk === 'L' && <Clip key={q.id} src={q.clip} />}
       {q.pas && <div className="pl-pas">{q.pas.map((p, k) => <p key={k} lang="zh">{p}</p>)}</div>}
       {q.s.map((l, k) => <Line key={k} l={l} big />)}
       {q.q && <div className="pl-q">★ <Line l={q.q} /></div>}
