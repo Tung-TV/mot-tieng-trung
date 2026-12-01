@@ -53,10 +53,10 @@ const omit = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !
 //   truefalse : đúng / sai                key = { answer: 0 (Đúng) | 1 (Sai) }
 //   fill      : điền từ                   key = { accept: ['đáp án 1', 'cách viết khác', …] }
 //   order     : sắp xếp từ thành câu      key = { answer: ['我', '是', '学生'] } — học viên thấy tokens đã xáo
-//   write     : viết tự luận (chấm tay)   key = { guide: 'gợi ý chấm / bài mẫu' }
-//   speak     : nói, ghi âm (chấm tay)    key = { guide: 'gợi ý chấm' }
+//   write     : viết tự luận (AI chấm)    key = { guide: 'gợi ý chấm / bài mẫu' } — AI chấm theo gợi ý này
+//   speak     : nói, ghi âm (AI chấm)     key = { guide: 'gợi ý chấm' }
 export const SKILLS = { listening: ['Nghe', '🎧'], reading: ['Đọc', '📖'], writing: ['Viết', '✍️'], speaking: ['Nói', '🗣️'] };
-export const QTYPES = { choice: 'Trắc nghiệm', truefalse: 'Đúng / Sai', fill: 'Điền từ', order: 'Sắp xếp câu', write: 'Viết tự luận (chấm tay)', speak: 'Nói – ghi âm (chấm tay)' };
+export const QTYPES = { choice: 'Trắc nghiệm', truefalse: 'Đúng / Sai', fill: 'Điền từ', order: 'Sắp xếp câu', write: 'Viết tự luận (AI chấm)', speak: 'Nói – ghi âm (AI chấm)' };
 export const MANUAL_TYPES = ['write', 'speak'];
 export const isManual = (q) => MANUAL_TYPES.includes(q.type);
 export const qPoints = (q) => Math.max(0, Number(q.points) || 1);

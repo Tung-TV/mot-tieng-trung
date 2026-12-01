@@ -63,6 +63,16 @@ function toWav(buf) {
   for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, ch[i])); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
   return new Blob([out], { type: 'audio/wav' });
 }
+/** Bản ghi bất kỳ (webm/mp4…) → WAV 16 kHz mono, dạng mọi máy nhận giọng (Whisper) đều đọc được */
+export async function toWav16k(blob) {
+  const raw = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  const dec = await new Promise((res, rej) => { const p = ac.decodeAudioData(raw, res, rej); if (p && p.then) p.then(res, rej); });
+  try { ac.close(); } catch { /* */ }
+  const len = Math.ceil(dec.duration * 16000), off = new OfflineAudioContext(1, Math.max(1, len), 16000);
+  const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
+  return toWav(await off.startRendering());
+}
 /** Bắt đầu ghi; trả về { stop(): Promise<Blob wav> }. Tự dừng sau maxSec giây (onAuto được gọi khi tự dừng). */
 export async function startRecording(maxSec = 12, onAuto) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
@@ -74,12 +84,7 @@ export async function startRecording(maxSec = 12, onAuto) {
     if (!done) done = (async () => {
       if (mr.state !== 'inactive') mr.stop();
       await finished; stream.getTracks().forEach((t) => t.stop());
-      const raw = await new Blob(chunks).arrayBuffer();
-      const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-      const dec = await ac.decodeAudioData(raw); ac.close();
-      const len = Math.ceil(dec.duration * 16000), off = new OfflineAudioContext(1, Math.max(1, len), 16000);
-      const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
-      return toWav(await off.startRendering());
+      return toWav16k(new Blob(chunks));
     })();
     return done;
   };

@@ -268,9 +268,22 @@ export function createSupabaseAdapter(url, anonKey) {
     },
 
     // ---- Học tập: chấm điểm trong database (đáp án không bao giờ gửi xuống trình duyệt của học viên)
+    // Có câu viết/nói → AI chấm ngay (Cloudflare /api/ai-grade). AI lỗi thì bài giữ "chờ chấm", học viên bấm chấm lại sau.
     async submitTest(stageId, answers) {
       const r = await rpc('submit_test', { p_stage: stageId, p_answers: answers || {} });
-      return { ...r, user: await myProfile() };
+      if (r.status !== 'pending') return { ...r, user: await myProfile() };
+      const u = await myProfile(), subId = u && u.progress && u.progress.tests && u.progress.tests[stageId] && u.progress.tests[stageId].lastSub;
+      if (!subId) return { ...r, user: u };
+      try { const g = await this.aiGrade(subId); return { ...r, ...g, user: await myProfile() }; }
+      catch (e) { return { ...r, subId, aiError: e.message, aiDetail: e.detail, user: u }; }
+    },
+    async aiGrade(id) {
+      if (!session) throw new Error('Bạn cần đăng nhập.');
+      if (session.expires_at * 1000 < Date.now() + 30000) await refresh();
+      const r = await fetch('api/ai-grade', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+      const j = await r.json().catch(() => ({ error: 'AI chấm bài chưa sẵn sàng (' + r.status + ').' }));
+      if (!r.ok || j.error) { const err = new Error(j.error || 'AI chấm bài chưa sẵn sàng.'); err.detail = (j.detail ? j.detail + ' · ' : '') + 'HTTP ' + r.status; throw err; }
+      return j;
     },
     async completeStage(stageId) { await rpc('complete_stage', { p_stage: stageId }); return myProfile(); },
     async mySubmissions(stageId) {
@@ -286,7 +299,8 @@ export function createSupabaseAdapter(url, anonKey) {
       return url + '/storage/v1/object/public/media/' + path;
     },
     async uploadRecording(blob) {
-      const path = session.user.id + '/' + Date.now().toString(36) + '.webm';
+      const ext = /wav/.test(blob.type) ? '.wav' : /mp4|aac|m4a/.test(blob.type) ? '.m4a' : '.webm';
+      const path = session.user.id + '/' + Date.now().toString(36) + ext;
       await storagePut('speaking', path, blob);
       return 'speaking:' + path;
     },

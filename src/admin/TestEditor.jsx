@@ -61,7 +61,7 @@ function QuestionEditor({ q, n, onChange, onRemove, onMove }) {
       )}
       {q.type === 'fill' && <Field label="Đáp án được chấp nhận — mỗi dòng một cách viết" hint="Khi chấm bỏ qua dấu câu, khoảng trắng, chữ hoa/thường."><textarea rows={2} value={(q.key && q.key.accept || []).join('\n')} onChange={(e) => setKey({ accept: e.target.value.split('\n') })} /></Field>}
       {q.type === 'order' && <Field label="Câu đúng — các phần cách nhau bằng dấu /" hint="VD: 我/是/越南/人 → học viên thấy các phần đã xáo trộn và ghép lại."><input value={(q.key && q.key.answer || []).join('/')} onChange={(e) => setKey({ answer: e.target.value.split('/').map((x) => x.trim()).filter(Boolean) })} /></Field>}
-      {isManual(q) && <Field label="Hướng dẫn chấm / bài mẫu (chỉ người chấm thấy)"><textarea rows={2} value={(q.key && q.key.guide) || ''} onChange={(e) => setKey({ guide: e.target.value })} /></Field>}
+      {isManual(q) && <Field label="Hướng dẫn chấm / bài mẫu (AI chấm theo đây; học viên không thấy)"><textarea rows={2} value={(q.key && q.key.guide) || ''} onChange={(e) => setKey({ guide: e.target.value })} /></Field>}
     </div>
   );
 }
@@ -127,7 +127,7 @@ export default function TestEditor({ test, lessons, onChange }) {
       <div className="grid3">
         <Field label="Điểm đạt (%)" hint="Học viên cần đạt từ mức này để mở chặng sau"><input type="number" min="1" max="100" value={t.pass} onChange={(e) => onChange({ ...t, pass: e.target.value })} /></Field>
         <Field label="Thời gian làm bài (phút)" hint="0 = không giới hạn; hết giờ tự nộp"><input type="number" min="0" value={t.minutes || 0} onChange={(e) => onChange({ ...t, minutes: e.target.value })} /></Field>
-        <div className="fld"><span>Tổng</span><b>{t.sections.length} phần · {qs.length} câu · {qs.reduce((s, q) => s + qPoints(q), 0)} điểm</b><small>{qs.some(isManual) ? 'Có câu chấm tay → học viên chờ chấm (CMS › Chấm bài)' : 'Tự chấm hoàn toàn'}</small></div>
+        <div className="fld"><span>Tổng</span><b>{t.sections.length} phần · {qs.length} câu · {qs.reduce((s, q) => s + qPoints(q), 0)} điểm</b><small>{qs.some(isManual) ? 'Có câu viết/nói → AI chấm ngay khi nộp (lỗi thì quản trị chấm tay ở CMS › Chấm bài)' : 'Tự chấm hoàn toàn'}</small></div>
       </div>
       {t.sections.map((sec, i) => (
         <div key={sec.id} className="sec-edit">

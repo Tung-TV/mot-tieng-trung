@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { SKILLS, allQuestions, isManual, passPct, qPoints, shuffled } from '../services/model.js';
+import { toWav16k } from '../services/speech.js';
 
 const TF = ['Đúng', 'Sai'];
 
@@ -53,7 +54,10 @@ function Recorder({ value, onChange }) {
       mr.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       mr.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop()); setRec(null); setBusy(true);
-        try { onChange(await store.uploadRecording(new Blob(chunks.current, { type: mr.mimeType || 'audio/webm' }))); } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+        // đổi sang WAV 16 kHz để AI nghe được; máy không đổi được thì gửi bản gốc
+        let blob = new Blob(chunks.current, { type: mr.mimeType || 'audio/webm' });
+        try { blob = await toWav16k(blob); } catch { /* giữ bản gốc */ }
+        try { onChange(await store.uploadRecording(blob)); } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
       };
       mr.start(); setSec(0); setRec(mr);
     } catch { toast('Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.', 'err'); }
@@ -72,7 +76,7 @@ function Question({ q, n, value, onChange, result }) {
   const mark = result ? result[q.id] : undefined; // chưa nộp bài → không hiện gì (null nghĩa là “chờ chấm tay”)
   return (
     <fieldset className={'qz' + (value !== undefined && value !== '' && !(Array.isArray(value) && !value.length) ? ' ok' : '') + (mark === undefined || mark === null ? '' : mark > 0 ? ' right' : ' wrong')}>
-      <legend><span className="qn">Câu {n}</span>{q.prompt}<span className="qp">{qPoints(q)} điểm{isManual(q) ? ' · chấm tay' : ''}</span></legend>
+      <legend><span className="qn">Câu {n}</span>{q.prompt}<span className="qp">{qPoints(q)} điểm{isManual(q) ? ' · AI chấm' : ''}</span></legend>
       {q.image && <img className="ex-img" src={q.image} alt="" />}
       {(q.type === 'choice' || q.type === 'truefalse') && (q.type === 'truefalse' ? TF : q.options || []).map((o, j) => (
         <label key={j} className={'opt' + (Number(value) === j && value !== undefined ? ' on' : '')}>
@@ -85,7 +89,7 @@ function Question({ q, n, value, onChange, result }) {
       {q.type === 'order' && (result ? <div className="eo-ans">{(value || []).map((t, i) => <span key={i} className="eo-tk on">{t}</span>)}</div> : <OrderInput q={q} value={value} onChange={onChange} />)}
       {q.type === 'write' && <textarea className="ex-write" rows={4} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="Viết câu trả lời của bạn" disabled={!!result} lang="zh" />}
       {q.type === 'speak' && (result ? <small className="muted">Đã nộp bản ghi âm.</small> : <Recorder value={value} onChange={onChange} />)}
-      {mark !== undefined && <div className="q-mark">{mark === null ? '⏳ Chờ chấm' : mark > 0 ? '✓ Đúng' : '✗ Chưa đúng'}</div>}
+      {mark !== undefined && <div className="q-mark">{mark === null ? '⏳ Chờ chấm' : isManual(q) ? '🤖 ' + mark + '/' + qPoints(q) + ' điểm' : mark > 0 ? '✓ Đúng' : '✗ Chưa đúng'}</div>}
     </fieldset>
   );
 }
@@ -93,8 +97,8 @@ function Question({ q, n, value, onChange, result }) {
 const answered = (v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length);
 
 /** Bài thi: onSubmit(answers) phải trả về kết quả; hiện kết quả từng câu sau khi nộp */
-export default function Exam({ stage, onSubmit, onClose }) {
-  const { ask, toast } = useApp();
+export default function Exam({ stage, onSubmit, onClose, onGraded }) {
+  const { ask, toast, store } = useApp();
   const test = stage.test;
   const qs = allQuestions(test);
   const [ans, setAns] = useState({});
@@ -111,6 +115,12 @@ export default function Exam({ stage, onSubmit, onClose }) {
     try { setRes(await onSubmit(ans)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     catch (e) { sent.current = false; toast(e.message || 'Không nộp được bài', 'err'); } finally { setBusy(false); }
   };
+  // AI chấm lỗi lúc nộp → học viên bấm chấm lại
+  const regrade = async () => {
+    setBusy(true);
+    try { const g = await store.aiGrade(res.subId); if (onGraded) await onGraded(); setRes((x) => ({ ...x, ...g, aiError: '', aiDetail: '' })); }
+    catch (e) { setRes((x) => ({ ...x, aiError: e.message, aiDetail: e.detail || '' })); } finally { setBusy(false); }
+  };
   // đồng hồ đếm ngược: hết giờ tự nộp
   useEffect(() => {
     if (!test.minutes || res) return undefined;
@@ -126,12 +136,15 @@ export default function Exam({ stage, onSubmit, onClose }) {
           {res.status === 'pending' ? (
             <>
               <div className="big">⏳</div>
-              <p><b>Đã nộp bài.</b> Phần tự động: <b>{res.earned}/{res.total - res.manual}</b> điểm. Phần tự luận / nói ({res.manual} điểm) đang chờ giáo viên chấm. Kết quả và nhận xét sẽ hiện ở trang này.</p>
+              <p><b>Đã nộp bài.</b> Phần tự động: <b>{res.earned}/{res.total - res.manual}</b> điểm. AI chưa chấm xong phần viết / nói ({res.manual} điểm){res.aiError ? ': ' + res.aiError : '.'}</p>
+              {res.aiDetail && <small className="muted" style={{ display: 'block', fontSize: 11, wordBreak: 'break-word' }}>Chi tiết lỗi: {res.aiDetail}</small>}
+              {res.subId && <button type="button" className="btn-s" disabled={busy} onClick={regrade}>{busy ? '🤖 AI đang chấm…' : '🤖 Cho AI chấm lại'}</button>}
             </>
           ) : (
             <>
               <div className="big">{res.pct}%</div>
               <p><b>{res.earned}/{res.total}</b> điểm. {res.passed ? 'Chúc mừng! Bạn đã đạt bài kiểm tra.' : 'Chưa đạt ' + passPct(stage) + '%. Ôn lại bài rồi thử lại nhé.'}</p>
+              {res.feedback && <p className="t-feedback" style={{ whiteSpace: 'pre-line', textAlign: 'left' }}>{res.feedback}</p>}
             </>
           )}
           <div className="row-btns"><button type="button" className="btn-p" onClick={() => onClose(res)}>Xong</button></div>

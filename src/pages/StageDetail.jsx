@@ -30,6 +30,14 @@ function TestCard({ stage, idx, st }) {
   const { content, store, toast, setUser, reload, tier, user, setAuthOpen } = useApp();
   const [taking, setTaking] = useState(false);
   const [subs, setSubs] = useState(null);
+  const [grading, setGrading] = useState(false);
+  // sau khi AI chấm xong: lấy lại tiến độ (đạt → mở chặng tiếp theo) và lịch sử làm bài
+  const afterGrade = async () => { setUser(await store.currentUser()); await reload(); store.mySubmissions(stage.id).then(setSubs, () => {}); };
+  const aiNow = async (id) => {
+    setGrading(true);
+    try { const g = await store.aiGrade(id); await afterGrade(); if (g.pct != null) toast('AI đã chấm xong: ' + g.pct + '%' + (g.passed ? ' — đạt!' : '')); }
+    catch (e) { toast(e.message + (e.detail ? ' (' + e.detail + ')' : ''), 'err'); } finally { setGrading(false); }
+  };
   const next = content.stages[idx + 1];
   const nextBtn = next && <button className="btn-p" type="button" onClick={() => navigate('/lo-trinh/' + next.id)}>Sang chặng “{next.key}” ›</button>;
   useEffect(() => { if (!byButton(stage) && user) store.mySubmissions(stage.id).then(setSubs, () => setSubs([])); }, [stage, store, st.attempts, st.pending, user]);
@@ -72,7 +80,7 @@ function TestCard({ stage, idx, st }) {
       <section className="sk test-card" id="kiem-tra">
         <h3>📝 Bài kiểm tra · {stage.key}</h3>
         <Exam stage={stage} onSubmit={async (ans) => { const r = await store.submitTest(stage.id, ans); if (r.user) setUser(r.user); await reload(); return r; }}
-          onClose={() => { setTaking(false); store.mySubmissions(stage.id).then(setSubs, () => {}); }} />
+          onGraded={afterGrade} onClose={() => { setTaking(false); store.mySubmissions(stage.id).then(setSubs, () => {}); }} />
       </section>
     );
   }
@@ -80,15 +88,17 @@ function TestCard({ stage, idx, st }) {
     <section className="sk test-card" id="kiem-tra">
       <h3>📝 Bài kiểm tra cuối chặng</h3>
       <div className="t-skills">{skills.map((k) => <span key={k} className="t-sk">{(SKILLS[k] || ['', '📝'])[1]} {(SKILLS[k] || ['Phần'])[0]}</span>)}</div>
-      <p>{stage.test.sections.length} phần · {qs.length} câu · {qs.reduce((n, q) => n + qPoints(q), 0)} điểm{stage.test.minutes ? ' · ' + stage.test.minutes + ' phút' : ''} · cần đạt <b>{passPct(stage)}%</b> để mở chặng tiếp theo.{qs.some(isManual) ? ' Phần tự luận / nói do giáo viên chấm.' : ''}</p>
+      <p>{stage.test.sections.length} phần · {qs.length} câu · {qs.reduce((n, q) => n + qPoints(q), 0)} điểm{stage.test.minutes ? ' · ' + stage.test.minutes + ' phút' : ''} · cần đạt <b>{passPct(stage)}%</b> để mở chặng tiếp theo.{qs.some(isManual) ? ' Phần viết / nói do AI chấm ngay khi nộp bài.' : ''}</p>
       <div className="t-stats">
         <span>Trạng thái: <b className={st.state === 'passed' ? 'ok' : ''}>{st.pending ? 'Đang chờ chấm' : st.state === 'passed' ? 'Đã đạt' : 'Chưa đạt'}</b></span>
         <span>Điểm cao nhất: <b>{st.best != null ? st.best + '%' : '—'}</b></span>
         <span>Số lần làm: <b>{st.attempts || 0}</b></span>
       </div>
-      {last && last.status === 'graded' && last.feedback && <div className="t-feedback"><b>Nhận xét của giáo viên</b> ({last.pct}%): {last.feedback}</div>}
+      {last && last.status === 'graded' && last.feedback && <div className="t-feedback" style={{ whiteSpace: 'pre-line' }}><b>{last.gradedBy === 'AI' ? 'Nhận xét' : 'Nhận xét của giáo viên'}</b> ({last.pct}%): {last.feedback}</div>}
       <div className="row-btns">
-        {st.pending ? <span className="pill-s warn">Bài gần nhất đang chờ chấm — chưa làm lại được</span>
+        {st.pending ? (last && last.status === 'pending'
+            ? <button className="btn-p" type="button" disabled={grading} onClick={() => aiNow(last.id)}>{grading ? '🤖 AI đang chấm…' : '🤖 Cho AI chấm bài vừa nộp'}</button>
+            : <span className="pill-s warn">Bài gần nhất đang chờ chấm — chưa làm lại được</span>)
           : <button className="btn-p" type="button" onClick={() => setTaking(true)}>{st.attempts ? 'Làm lại bài kiểm tra' : 'Bắt đầu làm bài'}</button>}
         {st.state === 'passed' && nextBtn}
       </div>
