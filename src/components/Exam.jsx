@@ -37,13 +37,16 @@ function OrderInput({ q, value, onChange }) {
   );
 }
 
-function Recorder({ value, onChange }) {
+function Recorder({ value, onChange, onBusy }) {
   const { store, toast } = useApp();
   const [rec, setRec] = useState(null);
   const [sec, setSec] = useState(0);
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState('');
+  const [err, setErr] = useState('');
   const chunks = useRef([]);
+  // báo cho bài thi biết đang ghi / đang lưu → chặn nộp bài khi bản ghi chưa lưu xong
+  useEffect(() => { if (onBusy) onBusy(!!rec || busy); }, [rec, busy]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { let alive = true; if (value) store.recordingUrl(value).then((u) => alive && setUrl(u), () => {}); else setUrl(''); return () => { alive = false; }; }, [value, store]);
   useEffect(() => { if (!rec) return undefined; const t = setInterval(() => setSec((s) => { if (s >= 89) rec.stop(); return s + 1; }), 1000); return () => clearInterval(t); }, [rec]);
   const start = async () => {
@@ -57,9 +60,12 @@ function Recorder({ value, onChange }) {
         // đổi sang WAV 16 kHz để AI nghe được; máy không đổi được thì gửi bản gốc
         let blob = new Blob(chunks.current, { type: mr.mimeType || 'audio/webm' });
         try { blob = await toWav16k(blob); } catch { /* giữ bản gốc */ }
-        try { onChange(await store.uploadRecording(blob)); } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+        if (!blob.size) { setErr('Không thu được tiếng. Kiểm tra micro rồi ghi lại.'); setBusy(false); return; }
+        try { onChange(await store.uploadRecording(blob)); setErr(''); }
+        catch (e) { setErr('Chưa lưu được bản ghi âm: ' + e.message + '. Bấm ghi lại.'); toast(e.message, 'err'); }
+        finally { setBusy(false); }
       };
-      mr.start(); setSec(0); setRec(mr);
+      mr.start(); setSec(0); setErr(''); setRec(mr);
     } catch { toast('Không mở được micro. Hãy cho phép trình duyệt dùng micro rồi thử lại.', 'err'); }
   };
   return (
@@ -67,12 +73,13 @@ function Recorder({ value, onChange }) {
       {rec ? <button type="button" className="btn-d" onClick={() => rec.stop()}>■ Dừng ({sec}s)</button>
         : <button type="button" className="btn-p" disabled={busy} onClick={start}>{busy ? 'Đang lưu…' : value ? '🎙 Ghi lại' : '🎙 Ghi âm'}</button>}
       {url && !rec && <audio controls src={url} />}
-      <small className="muted">Tối đa 90 giây.</small>
+      {err && !rec && <small className="warn" style={{ display: 'block' }}>⚠️ {err}</small>}
+      <small className="muted">{value ? '✓ Đã lưu bản ghi âm. ' : ''}Tối đa 90 giây.</small>
     </div>
   );
 }
 
-function Question({ q, n, value, onChange, result }) {
+function Question({ q, n, value, onChange, onBusy, result }) {
   const mark = result ? result[q.id] : undefined; // chưa nộp bài → không hiện gì (null nghĩa là “chờ chấm tay”)
   return (
     <fieldset className={'qz' + (value !== undefined && value !== '' && !(Array.isArray(value) && !value.length) ? ' ok' : '') + (mark === undefined || mark === null ? '' : mark > 0 ? ' right' : ' wrong')}>
@@ -88,7 +95,7 @@ function Question({ q, n, value, onChange, result }) {
       {q.type === 'fill' && <input className="ex-fill" value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="Nhập câu trả lời" disabled={!!result} lang="zh" />}
       {q.type === 'order' && (result ? <div className="eo-ans">{(value || []).map((t, i) => <span key={i} className="eo-tk on">{t}</span>)}</div> : <OrderInput q={q} value={value} onChange={onChange} />)}
       {q.type === 'write' && <textarea className="ex-write" rows={4} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="Viết câu trả lời của bạn" disabled={!!result} lang="zh" />}
-      {q.type === 'speak' && (result ? <small className="muted">Đã nộp bản ghi âm.</small> : <Recorder value={value} onChange={onChange} />)}
+      {q.type === 'speak' && (result ? <small className="muted">Đã nộp bản ghi âm.</small> : <Recorder value={value} onChange={onChange} onBusy={onBusy} />)}
       {mark !== undefined && <div className="q-mark">{mark === null ? '⏳ Chờ chấm' : isManual(q) ? '🤖 ' + mark + '/' + qPoints(q) + ' điểm' : mark > 0 ? '✓ Đúng' : '✗ Chưa đúng'}</div>}
     </fieldset>
   );
@@ -106,10 +113,12 @@ export default function Exam({ stage, onSubmit, onClose, onGraded }) {
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState((Number(test.minutes) || 0) * 60);
   const sent = useRef(false);
+  const recBusy = useRef({}); // câu nói đang ghi âm / đang lưu bản ghi
   const doneN = qs.filter((q) => answered(ans[q.id])).length;
 
   const submit = async (force) => {
     if (sent.current) return;
+    if (!force && Object.values(recBusy.current).some(Boolean)) { toast('Bản ghi âm chưa lưu xong. Bấm “Dừng” rồi đợi “Đang lưu…” xong hãy nộp bài.', 'err'); return; }
     if (!force && doneN < qs.length && !(await ask({ title: 'Nộp bài', message: 'Bạn còn ' + (qs.length - doneN) + ' câu chưa làm. Vẫn nộp bài?', ok: 'Nộp bài' }))) return;
     sent.current = true; setBusy(true);
     try { setRes(await onSubmit(ans)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -162,7 +171,7 @@ export default function Exam({ stage, onSubmit, onClose, onGraded }) {
           <h4><span className="ex-skill">{(SKILLS[sec.skill] || ['', '📝'])[1]} {(SKILLS[sec.skill] || ['Phần'])[0]}</span>{sec.title}</h4>
           {sec.intro && <p className="muted">{sec.intro}</p>}
           <Media sec={sec} />
-          {sec.questions.map((q) => { n += 1; return <Question key={q.id} q={{ ...q, tokens: q.type === 'order' ? q.tokens || shuffled(q.key ? q.key.answer : [], q.id) : undefined }} n={n} value={ans[q.id]} result={res && res.items} onChange={(v) => setAns({ ...ans, [q.id]: v })} />; })}
+          {sec.questions.map((q) => { n += 1; return <Question key={q.id} q={{ ...q, tokens: q.type === 'order' ? q.tokens || shuffled(q.key ? q.key.answer : [], q.id) : undefined }} n={n} value={ans[q.id]} result={res && res.items} onChange={(v) => setAns((a) => ({ ...a, [q.id]: v }))} onBusy={(b) => { recBusy.current[q.id] = b; }} />; })}
         </section>
       ))}
       {!res && (

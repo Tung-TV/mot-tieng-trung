@@ -46,9 +46,9 @@ export function createSupabaseAdapter(url, anonKey) {
   const toUp = (r) => r && ({ id: r.id, userId: r.user_id, name: r.name, email: r.email, code: r.code, amount: r.amount, months: r.months, status: r.status, createdAt: Date.parse(r.created_at), claimedAt: r.claimed_at && Date.parse(r.claimed_at), paidAt: r.paid_at && Date.parse(r.paid_at), confirmedBy: r.confirmed_by });
   const rpc = (fn, body = {}) => rest('rpc/' + fn, { method: 'POST', body });
   const toSub = (r) => r && ({ id: r.id, userId: r.user_id, name: r.name, email: r.email, stageId: r.stage_id, stageKey: r.stage_key, answers: r.answers || {}, items: r.items || {}, auto: r.auto, earned: r.earned, total: r.total, manualTotal: r.manual_total, status: r.status, pct: r.pct, passed: r.passed, feedback: r.feedback, createdAt: Date.parse(r.created_at), gradedAt: r.graded_at && Date.parse(r.graded_at), gradedBy: r.graded_by });
-  async function storagePut(bucket, path, body) {
+  async function storagePut(bucket, path, body, upsert = true) {
     if (session && session.expires_at * 1000 < Date.now() + 30000) await refresh();
-    const r = await fetch(url + '/storage/v1/object/' + bucket + '/' + path, { method: 'POST', headers: { apikey: anonKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': body.type || 'application/octet-stream', 'x-upsert': 'true' }, body });
+    const r = await fetch(url + '/storage/v1/object/' + bucket + '/' + path, { method: 'POST', headers: { apikey: anonKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': body.type || 'application/octet-stream', ...(upsert ? { 'x-upsert': 'true' } : {}) }, body });
     if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch { /* */ } throw new Error('Tải tệp lên không được: ' + (m || r.status)); }
   }
   const inIds = (ids) => 'id=in.(' + ids.map((x) => '"' + encodeURIComponent(x) + '"').join(',') + ')';
@@ -303,7 +303,8 @@ export function createSupabaseAdapter(url, anonKey) {
     async uploadRecording(blob) {
       const ext = /wav/.test(blob.type) ? '.wav' : /mp4|aac|m4a/.test(blob.type) ? '.m4a' : '.webm';
       const path = session.user.id + '/' + Date.now().toString(36) + ext;
-      await storagePut('speaking', path, blob);
+      // tên tệp luôn mới → không cần ghi đè (bucket "speaking" không có quyền update cho học viên, ghi đè sẽ bị chặn)
+      await storagePut('speaking', path, blob, false);
       return 'speaking:' + path;
     },
     // AI chấm phát âm (Cloudflare Pages Function /api/ai-speak, kiểm tra Học viên bằng phiên Supabase)
