@@ -8,6 +8,22 @@ import { giftOf } from '../services/model.js';
 export const LG_V = '20261201a';
 let loading = null;
 
+// Thẻ “Phần 5 · Trò chơi” trên trang Ôn tập: thêm từ React để không mất khi tạo lại engine.js từ bản HTML gốc
+const GAME_CARD = `<article class="ot-card ot-game">
+<div class="ot-ch c5"><span class="ot-no">PHẦN 5 · TRÒ CHƠI</span><span class="ot-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2.5-5.5L10 12l3.5-4 2.5 3.5h3.5M12.5 15.5L16 21M13.5 8L8 9.5 6 13"/></svg></span></div>
+<div class="ot-cb">
+<h3>MỌT CHẠY ĐƯỜNG NGHE</h3>
+<p>Nghe câu tiếng Trung, rồi rẽ vào làn có biển đúng trước khi tới nơi. Chọn sai là gặp đá lăn, lửa cháy, lợn rừng!</p>
+<div class="ot-tiles" aria-hidden="true"><span>苹果</span><span>几岁</span><span>多少钱</span><span>去哪儿</span></div>
+<ul class="ot-li"><li>Luyện nghe từ và câu HSK1 như chơi game chạy</li><li>3 mạng, combo điểm, kỷ lục cá nhân</li><li>Sai câu nào có thẻ giải thích và nghe lại câu đó</li></ul>
+<div class="ot-btns"><button type="button" class="solid" data-nav="#/tro-choi-nghe">Chơi ngay ›</button></div>
+</div>
+</article>`;
+function addGameCard() {
+  const g = document.querySelector('#lg .ot-grid');
+  if (g && !g.querySelector('.ot-game')) g.insertAdjacentHTML('beforeend', GAME_CARD);
+}
+
 /** Nạp engine (một lần). bank: thông tin chuyển khoản lấy từ CMS */
 export function loadLegacy(bank, comm) {
   if (comm) window.__MOT_COMM = comm;
@@ -50,11 +66,12 @@ function Host({ path }) {
       if (r && slot.current) { slot.current.appendChild(r); r.classList.add('on'); r.classList.toggle('lg-guest', !!window.__lgGuest); }
       setReady(true);
       window.__lgRoute && window.__lgRoute();
+      addGameCard();
     }, (e) => alive && setErr(e.message));
     return () => { alive = false; if (r) { r.classList.remove('on'); document.body.appendChild(r); } };
   }, [content.settings.bank]);
 
-  useEffect(() => { if (ready && window.__lgRoute) window.__lgRoute(); }, [path, ready]);
+  useEffect(() => { if (ready && window.__lgRoute) window.__lgRoute(); if (ready) addGameCard(); }, [path, ready]);
 
   return (
     <div className="lg-slot" ref={slot}>

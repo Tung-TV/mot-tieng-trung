@@ -721,3 +721,13 @@ b.warn{color:#b0352a}
 .secs-ls .sec li .st{flex:1;min-width:0}
 .secs-ls .sec li .lbtn{flex:none}
 @media (max-width:560px){.secs-ls .sec li{flex-wrap:wrap}.secs-ls .sec li .lbtn{margin-left:auto}}
+
+/* Trò chơi luyện nghe (Ôn tập › Phần 5) */
+#lg .ot-ch.c5{background:linear-gradient(135deg,#f0a23a,#b8321f)}
+.game-pg{max-width:1180px;margin:0 auto;padding:12px 16px 28px}
+.game-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.game-top h2{margin:0;font-size:clamp(22px,3.6vw,30px);line-height:1.15}
+.game-top p{margin:4px 0 0;color:#6b6155;font-size:15px}
+.game-back{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid #2b2a22;color:#2b2a22;font-weight:700;text-decoration:none}
+.game-fr{display:block;width:100%;max-width:min(100%,calc(84vh * .64 + 24px),572px);height:min(94vh,940px);margin:0 auto;border:0;background:transparent}
+@media (max-width:560px){.game-pg{padding:8px 6px 20px}.game-top{padding:0 6px}.game-top p{display:none}}

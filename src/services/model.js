@@ -313,7 +313,7 @@ export const DEFAULT_COMMUNITY = {
   rules: ['Tôn trọng, không chê người mới học.', 'Hỏi bài thoải mái, ai biết thì giúp.', 'Không spam, không quảng cáo khi chưa hỏi admin.', 'Chia sẻ tài liệu đúng nguồn, ghi rõ tác giả.', 'Mỗi ngày chỉ cần học một chút, quan trọng là đều đặn!'],
 };
 /** Trang trong web để chọn làm đích cho lịch hoạt động */
-export const SITE_PAGES = [['/', 'Kho tài liệu'], ['/lo-trinh', 'Lộ trình học'], ['/khoa-hoc', 'Khoá học HSK'], ['/on-tap', 'Ôn tập'], ['/pinyin', 'Bảng Pinyin'], ['/bai-tap-pinyin', 'Bài tập nghe Pinyin'], ['/thi-hsk', 'Luyện thi HSK'], ['/luyen-go', 'Luyện gõ từ vựng'], ['/shadowing', 'Luyện shadowing'], ['/hskk-so-cap', 'HSKK nhìn tranh nói'], ['/dia-diem-thi', 'Địa điểm thi HSK'], ['/cong-dong', 'Cộng đồng']];
+export const SITE_PAGES = [['/', 'Kho tài liệu'], ['/lo-trinh', 'Lộ trình học'], ['/khoa-hoc', 'Khoá học HSK'], ['/on-tap', 'Ôn tập'], ['/pinyin', 'Bảng Pinyin'], ['/bai-tap-pinyin', 'Bài tập nghe Pinyin'], ['/thi-hsk', 'Luyện thi HSK'], ['/luyen-go', 'Luyện gõ từ vựng'], ['/shadowing', 'Luyện shadowing'], ['/tro-choi-nghe', 'Trò chơi luyện nghe'], ['/hskk-so-cap', 'HSKK nhìn tranh nói'], ['/dia-diem-thi', 'Địa điểm thi HSK'], ['/cong-dong', 'Cộng đồng']];
 export function communityOf(settings) {
   const c = { ...DEFAULT_COMMUNITY, ...((settings && settings.community) || {}) };
   const sp = supportOf(settings), fill = { fbPage: facebookUrl(sp.facebook), zalo: zaloUrl(sp.zalo) };
