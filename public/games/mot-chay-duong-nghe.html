@@ -128,13 +128,19 @@ let state='title',dist=0,speed=0,phase=0,lane=1,runX=0,signD=DFAR,laneLabels=[],
 
 /* ---------- speech ---------- */
 let voice=null,sid=0;
-function pickVoice(){if(!('speechSynthesis'in window))return 0;const v=speechSynthesis.getVoices();voice=v.find(x=>/^zh[-_]CN/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null;return v.length}
+function pickVoice(){if(!('speechSynthesis'in window))return 0;const v=speechSynthesis.getVoices(),zh=v.filter(x=>/^zh[-_]CN/i.test(x.lang));
+  voice=['Tingting','Li-Mu','Yu-shu','Google 普通话','Xiaoxiao'].map(n=>zh.find(x=>x.name.includes(n))).find(Boolean)||zh.find(x=>!/Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/.test(x.name))||zh[0]||v.find(x=>/^zh/i.test(x.lang))||null;return v.length}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(text,cb){const my=++sid,rate=slow?.7:.9,est=(600+text.length*330/rate);let done=false,tm;
+/* Chrome (nhất là trên Mac) bỏ mất câu mới nếu gọi speak() ngay sau cancel(): dừng câu cũ, chờ một nhịp rồi mới đọc; bị ngắt thì đọc lại 1 lần */
+function speak(text,cb){const my=++sid,rate=slow?.7:.9,est=(600+text.length*330/rate);let done=false,tm,tries=0;
   const fin=()=>{if(done||my!==sid)return;done=true;clearTimeout(tm);cb&&cb()};
-  tm=setTimeout(fin,est+1800);
-  if(!('speechSynthesis'in window)){clearTimeout(tm);tm=setTimeout(fin,est);return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=rate;u.onend=fin;u.onerror=()=>{clearTimeout(tm);tm=setTimeout(fin,est)};speechSynthesis.speak(u)}catch(e){clearTimeout(tm);tm=setTimeout(fin,est)}}
+  const fallback=()=>{clearTimeout(tm);tm=setTimeout(fin,est)};
+  tm=setTimeout(fin,est+2500);
+  if(!('speechSynthesis'in window)){fallback();return}
+  const go=()=>{if(my!==sid)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=rate;u.onend=fin;
+      u.onerror=e=>{if(my!==sid)return;if((e.error==='interrupted'||e.error==='canceled')&&tries++<1){setTimeout(go,180);return}fallback()};
+      speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){fallback()}};
+  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,180)}else go()}catch(e){fallback()}}
 
 /* ---------- HUD ---------- */
 function hud(){ $('hearts').innerHTML='♥'.repeat(hearts)+'<i>'+'♥'.repeat(3-hearts)+'</i>';
@@ -144,11 +150,12 @@ function hud(){ $('hearts').innerHTML='♥'.repeat(hearts)+'<i>'+'♥'.repeat(3-
 function setLane(i){if(!(state==='listen'||state==='approach'))return;lane=Math.max(0,Math.min(2,i));hud()}
 
 /* ---------- flow ---------- */
-function startGame(){qi=0;hearts=3;score=0;combo=0;missed=[];lane=1;runX=0;subs=$('optSub').checked;slow=$('optSlow').checked;
+let prefSub=false,prefSlow=false,warnNoVoice=false;
+function startGame(){const oS=$('optSub'),oL=$('optSlow');if(oS)prefSub=oS.checked;if(oL)prefSlow=oL.checked;
+  qi=0;hearts=3;score=0;combo=0;missed=[];lane=1;runX=0;anim=null;floaters=[];warnNoVoice=false;subs=prefSub;slow=prefSlow;
   const n=pickVoice();$('ov').hidden=true;
   if(!('speechSynthesis'in window)||(n>0&&!voice)){subs=true;warnNoVoice=true}
   nextQ()}
-let warnNoVoice=false;
 function nextQ(){if(qi>=Q.length||hearts<=0)return end();
   const q=Q[qi];replays=0;startLane=lane;
   let order;do{order=[0,1,2].sort(()=>Math.random()-.5)}while(order.indexOf(0)===lane&&Math.random()<.8);
