@@ -15,7 +15,7 @@ const GAME_CARD = `<article class="ot-card ot-game">
 <h3>MỌT CHẠY ĐƯỜNG NGHE</h3>
 <p>Nghe câu tiếng Trung, rồi rẽ vào làn có biển đúng trước khi tới nơi. Chọn sai là gặp đá lăn, lửa cháy, lợn rừng!</p>
 <div class="ot-tiles" aria-hidden="true"><span>苹果</span><span>几岁</span><span>多少钱</span><span>去哪儿</span></div>
-<ul class="ot-li"><li>Luyện nghe từ và câu HSK1–3 bằng file nghe thật</li><li>3 mạng, combo điểm, kỷ lục cá nhân</li><li>Sai câu nào có thẻ giải thích và nghe lại câu đó</li></ul>
+<ul class="ot-li"><li>Luyện nghe từ và câu như chơi game chạy</li><li>3 mạng, combo điểm, kỷ lục cá nhân</li><li>Sai câu nào có thẻ giải thích và nghe lại câu đó</li></ul>
 <div class="ot-btns"><button type="button" class="solid" data-nav="#/tro-choi-nghe">Chơi ngay ›</button></div>
 </div>
 </article>`;
