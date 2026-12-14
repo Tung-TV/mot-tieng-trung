@@ -46,7 +46,8 @@ canvas{display:block;width:100%;height:100%}
 .bar button{min-height:58px;padding:6px 4px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(#c8371e,#9e2512);color:#fff3dc;font-weight:700;font-size:16px;line-height:1.2;box-shadow:0 3px 0 #5c150b}
 .bar button .zh{font-size:19px}
 .bar button[aria-pressed=true]{background:linear-gradient(#f6cd6a,#e0a23a);color:#3a1a08;box-shadow:0 3px 0 #8a5a14;transform:translateY(-3px)}
-.bar[hidden],.sub[hidden],.listen[hidden],.tbar[hidden]{display:none}
+.tnote{position:absolute;left:10px;right:10px;bottom:80px;padding:8px 12px;border-radius:10px;background:rgba(30,18,10,.85);color:#fff3dc;font-size:14px;text-align:center}
+.tnote[hidden],.bar[hidden],.sub[hidden],.listen[hidden],.tbar[hidden]{display:none}
 </style>
 <main class="wrap">
 <div class="game" id="game">
@@ -55,6 +56,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="tbar" id="tbar" hidden><b id="tfill"></b></div>
   <div class="listen" id="listen" hidden>Đang nghe… chọn làn đi!</div>
   <div class="sub" id="sub" hidden></div>
+  <div class="tnote" id="note" hidden></div>
   <div class="bar" id="bar" hidden></div>
 
 <style>
@@ -127,7 +129,9 @@ const proj=(X,d)=>{const s=F/(F+d);return{x:W/2+X*W*.3*s,y:hy+(H-hy)*s,s}};
 let state='title',dist=0,speed=0,phase=0,lane=1,runX=0,signD=DFAR,laneLabels=[],correctLane=0,startLane=1,tA=0,T=3,qi=0,hearts=3,score=0,combo=0,replays=0,missed=[],anim=null,floaters=[],subs=false,slow=false,good=0,shake=0;
 
 /* ---------- speech ---------- */
-let voice=null,sid=0;
+let voice=null,sid=0,keep=null,ttsBad=false;
+function noSound(){if(!ttsBad){ttsBad=true;note('Máy chưa phát được tiếng đọc nên game hiện chữ thay. Thử tải lại trang hoặc mở lại trình duyệt.')}if(state==='listen'||state==='approach')$('sub').hidden=false}
+let noteT=0;function note(m){const n=$('note');n.textContent=m;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,6000)}
 function pickVoice(){if(!('speechSynthesis'in window))return 0;const v=speechSynthesis.getVoices(),zh=v.filter(x=>/^zh[-_]CN/i.test(x.lang));
   voice=['Tingting','Li-Mu','Yu-shu','Google 普通话','Xiaoxiao'].map(n=>zh.find(x=>x.name.includes(n))).find(Boolean)||zh.find(x=>!/Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/.test(x.name))||zh[0]||v.find(x=>/^zh/i.test(x.lang))||null;return v.length}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
@@ -137,7 +141,7 @@ function speak(text,cb){const my=++sid,rate=slow?.7:.9,est=(600+text.length*330/
   const fallback=()=>{clearTimeout(tm);tm=setTimeout(fin,est)};
   tm=setTimeout(fin,est+2500);
   if(!('speechSynthesis'in window)){fallback();return}
-  const go=()=>{if(my!==sid)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=rate;u.onend=fin;
+  const go=()=>{if(my!==sid)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=rate;u.onend=fin;let started=false;u.onstart=()=>{started=true};keep=u;setTimeout(()=>{if(!started&&my===sid&&!done)noSound()},1800);
       u.onerror=e=>{if(my!==sid)return;if((e.error==='interrupted'||e.error==='canceled')&&tries++<1){setTimeout(go,180);return}fallback()};
       speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){fallback()}};
   try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,180)}else go()}catch(e){fallback()}}
@@ -163,7 +167,7 @@ function nextQ(){if(qi>=Q.length||hearts<=0)return end();
   T=q.zh.length>3?3.8:3.0;signD=DFAR;state='listen';
   $('bar').innerHTML=laneLabels.map((t,i)=>`<button data-i="${i}" class="${isZh(t)?'zh':''}">${esc(t)}</button>`).join('');
   $('bar').hidden=false;$('listen').hidden=false;$('tbar').hidden=true;
-  $('sub').hidden=!subs;$('sub').innerHTML=`<span class="zh">${esc(q.zh)}</span><small>${esc(q.py)}</small>`;
+  $('sub').hidden=!(subs||ttsBad);$('sub').innerHTML=`<span class="zh">${esc(q.zh)}</span><small>${esc(q.py)}</small>`;
   hud();speak(q.zh,()=>{if(state==='listen'){state='approach';tA=0;$('listen').hidden=true;$('tbar').hidden=false;hud()}})}
 function resolve(){const q=Q[qi];
   if(lane===correctLane){combo++;let p=lane!==startLane?10:3;if(subs)p=Math.ceil(p/2);if(combo>=3)p+=2;score+=p;good++;
@@ -179,7 +183,7 @@ function showCard(){const q=Q[qi];state='card';
 function end(){state='end';let best=0;try{best=+localStorage.getItem('mot-run-best')||0;if(score>best){localStorage.setItem('mot-run-best',score);best=score}}catch(e){best=Math.max(best,score)}
   const done=Math.min(qi+(hearts>0?0:1),Q.length),right=done-missed.length;
   $('card').innerHTML=`<h2>${hearts>0?'Về đích!':'Hết mạng rồi'}</h2><p class="big">${score} điểm</p><p>Đúng ${right}/${done} câu · Kỷ lục: ${best}</p>
-  ${warnNoVoice?'<p class="warn">Máy này chưa có giọng đọc tiếng Trung nên game đã hiện chữ thay cho tiếng. Bản thật sẽ dùng file mp3 thu sẵn.</p>':''}
+  ${(warnNoVoice||ttsBad)?'<p class="warn">Máy này chưa phát được giọng đọc tiếng Trung nên game đã hiện chữ thay cho tiếng. Bản thật sẽ dùng file mp3 thu sẵn.</p>':''}
   ${missed.length?'<p><b>Câu cần nghe lại</b></p><ul class="miss">'+missed.map((q,i)=>`<li><span><b class="zh">${esc(q.zh)}</b> · ${esc(q.vi)}</span><button data-m="${i}">Nghe</button></li>`).join('')+'</ul>':'<p>Không sai câu nào. Giỏi quá!</p>'}
   <div class="row"><button class="btn" id="re">Chơi lại</button></div>`;
   $('ov').hidden=false;$('bar').hidden=true;
