@@ -1,0 +1,29 @@
+{
+ "packs": [
+  {
+   "id": "hsk1",
+   "file": "hsk1.json",
+   "title": "HSK1 · file nghe thật",
+   "desc": "60 câu nghe HSK1, chọn 1 trong 3 đáp án"
+  },
+  {
+   "id": "hsk2",
+   "file": "hsk2.json",
+   "title": "HSK2 · file nghe thật",
+   "desc": "60 câu nghe HSK2"
+  },
+  {
+   "id": "hsk3",
+   "file": "hsk3.json",
+   "title": "HSK3 · file nghe thật",
+   "desc": "60 câu nghe HSK3, có câu Đúng/Sai"
+  },
+  {
+   "id": "mau-hsk1",
+   "file": "mau-hsk1.json",
+   "title": "Câu mẫu HSK1 · giọng máy",
+   "desc": "12 câu ngắn, giọng đọc của trình duyệt"
+  }
+ ],
+ "perRun": 12
+}

@@ -1,0 +1,1016 @@
+{
+"title": "HSK2 · file nghe thật",
+"level": "HSK2",
+"items": [
+{
+"id": "2-9-22",
+"audio": "placement/audio/hsk2/2-9-22.mp3",
+"start": 0,
+"end": 19.02,
+"o": [
+"今天",
+"明天",
+"后天"
+],
+"a": 1,
+"py": [
+"jīntiān",
+"míngtiān",
+"hòutiān"
+]
+},
+{
+"id": "2-10-31",
+"audio": "placement/audio/hsk2/2-10-31.mp3",
+"start": 0,
+"end": 27.27,
+"o": [
+"不会说",
+"不太好",
+"非常好"
+],
+"a": 2,
+"py": [
+"bú huì shuō",
+"bú tài hǎo",
+"fēicháng hǎo"
+]
+},
+{
+"id": "2-12-23",
+"audio": "placement/audio/hsk2/2-12-23.mp3",
+"start": 0,
+"end": 16.22,
+"o": [
+"学校",
+"公司",
+"哥哥家"
+],
+"a": 0,
+"py": [
+"xuéxiào",
+"gōngsī",
+"gēge jiā"
+]
+},
+{
+"id": "2-8-26",
+"audio": "placement/audio/hsk2/2-8-26.mp3",
+"start": 0,
+"end": 17.37,
+"o": [
+"65",
+"70",
+"75"
+],
+"a": 1,
+"py": [
+"65",
+"70",
+"75"
+]
+},
+{
+"id": "2-6-21",
+"audio": "placement/audio/hsk2/2-6-21.mp3",
+"start": 0,
+"end": 15.47,
+"o": [
+"很贵",
+"太小了",
+"不太好吃"
+],
+"a": 2,
+"py": [
+"hěn guì",
+"tài xiǎo le",
+"bú tài hǎochī"
+]
+},
+{
+"id": "2-11-24",
+"audio": "placement/audio/hsk2/2-11-24.mp3",
+"start": 0,
+"end": 16.04,
+"o": [
+"2007年",
+"2008年",
+"2009年"
+],
+"a": 1,
+"py": [
+"2007 nián",
+"2008 nián",
+"2009 nián"
+]
+},
+{
+"id": "2-1-34",
+"audio": "placement/audio/hsk2/2-1-34.mp3",
+"start": 0,
+"end": 18.57,
+"o": [
+"16:00",
+"17:00",
+"18:00"
+],
+"a": 2
+},
+{
+"id": "2-4-24",
+"audio": "placement/audio/hsk2/2-4-24.mp3",
+"start": 0,
+"end": 15.02,
+"o": [
+"没睡觉",
+"没休息好",
+"上班太累"
+],
+"a": 1,
+"py": [
+"méi shuìjiào",
+"méi xiūxihǎo",
+"shàngbān tài lèi"
+]
+},
+{
+"id": "2-3-32",
+"audio": "placement/audio/hsk2/2-3-32.mp3",
+"start": 0,
+"end": 21.92,
+"o": [
+"米饭",
+"鸡蛋",
+"面条儿"
+],
+"a": 2,
+"py": [
+"mǐfàn",
+"jīdàn",
+"miàntiáor"
+]
+},
+{
+"id": "2-2-27",
+"audio": "placement/audio/hsk2/2-2-27.mp3",
+"start": 0,
+"end": 16.28,
+"o": [
+"爸爸",
+"朋友",
+"学生"
+],
+"a": 1,
+"py": [
+"bàba",
+"péngyou",
+"xuésheng"
+]
+},
+{
+"id": "2-7-31",
+"audio": "placement/audio/hsk2/2-7-31.mp3",
+"start": 0,
+"end": 22.94,
+"o": [
+"椅子上",
+"桌子后面",
+"桌子前面"
+],
+"a": 1,
+"py": [
+"yǐzi shang",
+"zhuōzi hòumiàn",
+"zhuōzi qiánmiàn"
+]
+},
+{
+"id": "2-9-35",
+"audio": "placement/audio/hsk2/2-9-35.mp3",
+"start": 0,
+"end": 22.4,
+"o": [
+"妻子",
+"同学",
+"学生"
+],
+"a": 2,
+"py": [
+"qīzi",
+"tóngxué",
+"xuésheng"
+]
+},
+{
+"id": "2-10-28",
+"audio": "placement/audio/hsk2/2-10-28.mp3",
+"start": 0,
+"end": 14.11,
+"o": [
+"手机",
+"手表",
+"自行车"
+],
+"a": 0,
+"py": [
+"shǒujī",
+"shǒubiǎo",
+"zìxíngchē"
+]
+},
+{
+"id": "2-12-34",
+"audio": "placement/audio/hsk2/2-12-34.mp3",
+"start": 0,
+"end": 20.52,
+"o": [
+"学校",
+"医院",
+"饭店"
+],
+"a": 1,
+"py": [
+"xuéxiào",
+"yīyuàn",
+"fàndiàn"
+]
+},
+{
+"id": "2-8-35",
+"audio": "placement/audio/hsk2/2-8-35.mp3",
+"start": 0,
+"end": 20.96,
+"o": [
+"14号",
+"16号",
+"17号"
+],
+"a": 1,
+"py": [
+"14 hào",
+"16 hào",
+"17 hào"
+]
+},
+{
+"id": "2-6-34",
+"audio": "placement/audio/hsk2/2-6-34.mp3",
+"start": 0,
+"end": 20.82,
+"o": [
+"女儿",
+"妈妈",
+"爸爸"
+],
+"a": 0,
+"py": [
+"nǚ'ér",
+"māma",
+"bàba"
+]
+},
+{
+"id": "2-11-21",
+"audio": "placement/audio/hsk2/2-11-21.mp3",
+"start": 0,
+"end": 17.83,
+"o": [
+"工作",
+"打篮球",
+"看电视"
+],
+"a": 2,
+"py": [
+"gōngzuò",
+"dǎ lánqiú",
+"kàn diànshì"
+]
+},
+{
+"id": "2-1-28",
+"audio": "placement/audio/hsk2/2-1-28.mp3",
+"start": 0,
+"end": 12.51,
+"o": [
+"运动",
+"上班",
+"买水"
+],
+"a": 0,
+"py": [
+"yùndòng",
+"shàngbān",
+"mǎi shuǐ"
+]
+},
+{
+"id": "2-4-29",
+"audio": "placement/audio/hsk2/2-4-29.mp3",
+"start": 0,
+"end": 14.93,
+"o": [
+"太小",
+"太冷",
+"很大"
+],
+"a": 0,
+"py": [
+"tài xiǎo",
+"tài lěng",
+"hěn dà"
+]
+},
+{
+"id": "2-3-30",
+"audio": "placement/audio/hsk2/2-3-30.mp3",
+"start": 0,
+"end": 16.09,
+"o": [
+"茶馆儿",
+"电影院",
+"咖啡馆儿"
+],
+"a": 2,
+"py": [
+"cháguǎnr",
+"diànyǐngyuàn",
+"kāfēiguǎnr"
+]
+},
+{
+"id": "2-2-35",
+"audio": "placement/audio/hsk2/2-2-35.mp3",
+"start": 0,
+"end": 24.3,
+"o": [
+"弟弟",
+"女儿",
+"儿子"
+],
+"a": 2,
+"py": [
+"dìdi",
+"nǚ'ér",
+"érzi"
+]
+},
+{
+"id": "2-7-27",
+"audio": "placement/audio/hsk2/2-7-27.mp3",
+"start": 0,
+"end": 15.07,
+"o": [
+"2007年",
+"2008年",
+"2009年"
+],
+"a": 2,
+"py": [
+"2007 nián",
+"2008 nián",
+"2009 nián"
+]
+},
+{
+"id": "2-9-27",
+"audio": "placement/audio/hsk2/2-9-27.mp3",
+"start": 0,
+"end": 16.34,
+"o": [
+"多运动",
+"少吃肉",
+"多吃水果"
+],
+"a": 0,
+"py": [
+"duō yùndòng",
+"shǎo chī ròu",
+"duō chī shuǐguǒ"
+]
+},
+{
+"id": "2-10-25",
+"audio": "placement/audio/hsk2/2-10-25.mp3",
+"start": 0,
+"end": 15.84,
+"o": [
+"他妹妹",
+"他弟弟",
+"他儿子"
+],
+"a": 2,
+"py": [
+"tā mèimei",
+"tā dìdi",
+"tā érzi"
+]
+},
+{
+"id": "2-12-30",
+"audio": "placement/audio/hsk2/2-12-30.mp3",
+"start": 0,
+"end": 17.25,
+"o": [
+"唱歌",
+"跳舞",
+"上课"
+],
+"a": 2,
+"py": [
+"chànggē",
+"tiàowǔ",
+"shàngkè"
+]
+},
+{
+"id": "2-8-24",
+"audio": "placement/audio/hsk2/2-8-24.mp3",
+"start": 0,
+"end": 13.93,
+"o": [
+"姐姐的",
+"哥哥的",
+"朋友的"
+],
+"a": 1,
+"py": [
+"jiějie de",
+"gēge de",
+"péngyou de"
+]
+},
+{
+"id": "2-6-33",
+"audio": "placement/audio/hsk2/2-6-33.mp3",
+"start": 0,
+"end": 24.4,
+"o": [
+"医院后面",
+"学校旁边",
+"药店前面"
+],
+"a": 1,
+"py": [
+"yīyuàn hòumiàn",
+"xuéxiào pángbiān",
+"yàodiàn qiánmiàn"
+]
+},
+{
+"id": "2-11-23",
+"audio": "placement/audio/hsk2/2-11-23.mp3",
+"start": 0,
+"end": 15.33,
+"o": [
+"200多",
+"2000多",
+"3000多"
+],
+"a": 1,
+"py": [
+"200 duō",
+"2000 duō",
+"3000 duō"
+]
+},
+{
+"id": "2-1-24",
+"audio": "placement/audio/hsk2/2-1-24.mp3",
+"start": 0,
+"end": 17.15,
+"o": [
+"500多",
+"800多",
+"1000多"
+],
+"a": 1,
+"py": [
+"500 duō",
+"800 duō",
+"1000 duō"
+]
+},
+{
+"id": "2-4-26",
+"audio": "placement/audio/hsk2/2-4-26.mp3",
+"start": 0,
+"end": 15.27,
+"o": [
+"手机",
+"电脑",
+"手表"
+],
+"a": 0,
+"py": [
+"shǒujī",
+"diànnǎo",
+"shǒubiǎo"
+]
+},
+{
+"id": "2-3-26",
+"audio": "placement/audio/hsk2/2-3-26.mp3",
+"start": 0,
+"end": 17.37,
+"o": [
+"商店",
+"医院",
+"火车站"
+],
+"a": 0,
+"py": [
+"shāngdiàn",
+"yīyuàn",
+"huǒchēzhàn"
+]
+},
+{
+"id": "2-2-33",
+"audio": "placement/audio/hsk2/2-2-33.mp3",
+"start": 0,
+"end": 21.74,
+"o": [
+"7岁",
+"一年前",
+"上大学时"
+],
+"a": 0,
+"py": [
+"7 suì",
+"yì nián qián",
+"shàng dàxué shí"
+]
+},
+{
+"id": "2-7-23",
+"audio": "placement/audio/hsk2/2-7-23.mp3",
+"start": 0,
+"end": 19.24,
+"o": [
+"阴",
+"晴",
+"下雨"
+],
+"a": 1,
+"py": [
+"yīn",
+"qíng",
+"xià yǔ"
+]
+},
+{
+"id": "2-9-31",
+"audio": "placement/audio/hsk2/2-9-31.mp3",
+"start": 0,
+"end": 27.12,
+"o": [
+"机场",
+"路上",
+"飞机上"
+],
+"a": 1,
+"py": [
+"jīchǎng",
+"lù shang",
+"fēijī shang"
+]
+},
+{
+"id": "2-10-22",
+"audio": "placement/audio/hsk2/2-10-22.mp3",
+"start": 0,
+"end": 17.3,
+"o": [
+"很贵",
+"很便宜",
+"不好找"
+],
+"a": 0,
+"py": [
+"hěn guì",
+"hěn piányi",
+"bù hǎo zhǎo"
+]
+},
+{
+"id": "2-12-35",
+"audio": "placement/audio/hsk2/2-12-35.mp3",
+"start": 0,
+"end": 25.14,
+"o": [
+"13号",
+"14号",
+"15号"
+],
+"a": 2,
+"py": [
+"13 hào",
+"14 hào",
+"15 hào"
+]
+},
+{
+"id": "2-8-30",
+"audio": "placement/audio/hsk2/2-8-30.mp3",
+"start": 0,
+"end": 15.37,
+"o": [
+"一起来的",
+"打过电话",
+"看见车了"
+],
+"a": 2,
+"py": [
+"yìqǐ lái de",
+"dǎguo diànhuà",
+"kànjiàn chē le"
+]
+},
+{
+"id": "2-6-28",
+"audio": "placement/audio/hsk2/2-6-28.mp3",
+"start": 0,
+"end": 20.67,
+"o": [
+"她弟弟",
+"她妹妹",
+"她同学"
+],
+"a": 2,
+"py": [
+"tā dìdi",
+"tā mèimei",
+"tā tóngxué"
+]
+},
+{
+"id": "2-11-28",
+"audio": "placement/audio/hsk2/2-11-28.mp3",
+"start": 0,
+"end": 15.9,
+"o": [
+"很便宜",
+"颜色好",
+"有点儿高"
+],
+"a": 1,
+"py": [
+"hěn piányi",
+"yánsè hǎo",
+"yǒudiǎnr gāo"
+]
+},
+{
+"id": "2-1-30",
+"audio": "placement/audio/hsk2/2-1-30.mp3",
+"start": 0,
+"end": 14.1,
+"o": [
+"小白",
+"小李",
+"小谢"
+],
+"a": 1,
+"py": [
+"XiǎoBái",
+"XiǎoLǐ",
+"XiǎoXiè"
+]
+},
+{
+"id": "2-4-25",
+"audio": "placement/audio/hsk2/2-4-25.mp3",
+"start": 0,
+"end": 16.62,
+"o": [
+"看电视",
+"吃米饭",
+"喝牛奶"
+],
+"a": 0,
+"py": [
+"kàn diànshì",
+"chī mǐfàn",
+"hē niúnǎi"
+]
+},
+{
+"id": "2-3-34",
+"audio": "placement/audio/hsk2/2-3-34.mp3",
+"start": 0,
+"end": 29.55,
+"o": [
+"他同学",
+"他弟弟",
+"他妻子"
+],
+"a": 0,
+"py": [
+"tā tóngxué",
+"tā dìdi",
+"tā qīzi"
+]
+},
+{
+"id": "2-2-23",
+"audio": "placement/audio/hsk2/2-2-23.mp3",
+"start": 0,
+"end": 15.73,
+"o": [
+"卖东西",
+"踢足球",
+"打篮球"
+],
+"a": 1,
+"py": [
+"mài dōngxi",
+"tī zúqiú",
+"dǎ lánqiú"
+]
+},
+{
+"id": "2-7-33",
+"audio": "placement/audio/hsk2/2-7-33.mp3",
+"start": 0,
+"end": 21.73,
+"o": [
+"休息",
+"旅游",
+"去看学生"
+],
+"a": 1,
+"py": [
+"xiūxi",
+"lǚyóu",
+"qù kàn xuésheng"
+]
+},
+{
+"id": "2-9-30",
+"audio": "placement/audio/hsk2/2-9-30.mp3",
+"start": 0,
+"end": 15.9,
+"o": [
+"菜",
+"身体",
+"茶馆儿"
+],
+"a": 2,
+"py": [
+"cài",
+"shēntǐ",
+"cháguǎnr"
+]
+},
+{
+"id": "2-10-27",
+"audio": "placement/audio/hsk2/2-10-27.mp3",
+"start": 0,
+"end": 17.1,
+"o": [
+"想唱歌",
+"想看电视",
+"想看电影"
+],
+"a": 2,
+"py": [
+"xiǎng chànggē",
+"xiǎng kàn diànshì",
+"xiǎng kàn diànyǐng"
+]
+},
+{
+"id": "2-12-31",
+"audio": "placement/audio/hsk2/2-12-31.mp3",
+"start": 0,
+"end": 19.96,
+"o": [
+"说得好",
+"写得好",
+"不会写"
+],
+"a": 0,
+"py": [
+"shuō de hǎo",
+"xiě de hǎo",
+"bú huì xiě"
+]
+},
+{
+"id": "2-8-25",
+"audio": "placement/audio/hsk2/2-8-25.mp3",
+"start": 0,
+"end": 14.44,
+"o": [
+"医院",
+"饭馆儿",
+"家里"
+],
+"a": 2,
+"py": [
+"yīyuàn",
+"fànguǎnr",
+"jiā li"
+]
+},
+{
+"id": "2-6-31",
+"audio": "placement/audio/hsk2/2-6-31.mp3",
+"start": 0,
+"end": 22.46,
+"o": [
+"12:00",
+"14:00",
+"16:00"
+],
+"a": 2
+},
+{
+"id": "2-11-32",
+"audio": "placement/audio/hsk2/2-11-32.mp3",
+"start": 0,
+"end": 21.17,
+"o": [
+"很远",
+"很近",
+"不太远"
+],
+"a": 2,
+"py": [
+"hěn yuǎn",
+"hěn jìn",
+"bú tài yuǎn"
+]
+},
+{
+"id": "2-1-35",
+"audio": "placement/audio/hsk2/2-1-35.mp3",
+"start": 0,
+"end": 21.29,
+"o": [
+"住得远",
+"起床晚了",
+"不想等车"
+],
+"a": 0,
+"py": [
+"zhùde yuǎn",
+"qǐchuángwǎn le",
+"bù xiǎng děng chē"
+]
+},
+{
+"id": "2-4-21",
+"audio": "placement/audio/hsk2/2-4-21.mp3",
+"start": 0,
+"end": 17.64,
+"o": [
+"5年前",
+"去年",
+"上个月"
+],
+"a": 1,
+"py": [
+"5 nián qián",
+"qùnián",
+"shàng ge yuè"
+]
+},
+{
+"id": "2-3-23",
+"audio": "placement/audio/hsk2/2-3-23.mp3",
+"start": 0,
+"end": 14.89,
+"o": [
+"快乐",
+"身体好",
+"爱读书"
+],
+"a": 0,
+"py": [
+"kuàilè",
+"shēntǐ hǎo",
+"ài dú shū"
+]
+},
+{
+"id": "2-2-34",
+"audio": "placement/audio/hsk2/2-2-34.mp3",
+"start": 0,
+"end": 22.44,
+"o": [
+"米饭太少",
+"今天不忙",
+"想吃羊肉"
+],
+"a": 1,
+"py": [
+"mǐfàn tài shǎo",
+"jīntiān bù máng",
+"xiǎng chī yángròu"
+]
+},
+{
+"id": "2-7-28",
+"audio": "placement/audio/hsk2/2-7-28.mp3",
+"start": 0,
+"end": 14.31,
+"o": [
+"800元",
+"5000元",
+"5800元"
+],
+"a": 2,
+"py": [
+"800 yuán",
+"5000 yuán",
+"5800 yuán"
+]
+},
+{
+"id": "2-9-29",
+"audio": "placement/audio/hsk2/2-9-29.mp3",
+"start": 0,
+"end": 19.52,
+"o": [
+"5分钟",
+"10分钟",
+"15分钟"
+],
+"a": 1,
+"py": [
+"5 fēnzhōng",
+"10 fēnzhōng",
+"15 fēnzhōng"
+]
+},
+{
+"id": "2-10-29",
+"audio": "placement/audio/hsk2/2-10-29.mp3",
+"start": 0,
+"end": 17.06,
+"o": [
+"姐姐",
+"朋友",
+"同学"
+],
+"a": 1,
+"py": [
+"jiějie",
+"péngyou",
+"tóngxué"
+]
+},
+{
+"id": "2-12-22",
+"audio": "placement/audio/hsk2/2-12-22.mp3",
+"start": 0,
+"end": 15.09,
+"o": [
+"一次",
+"两次",
+"9次"
+],
+"a": 1,
+"py": [
+"yí cì",
+"liǎng cì",
+"cì 9"
+]
+},
+{
+"id": "2-8-28",
+"audio": "placement/audio/hsk2/2-8-28.mp3",
+"start": 0,
+"end": 16.41,
+"o": [
+"女儿没来",
+"女儿姓王",
+"女儿在那儿"
+],
+"a": 2,
+"py": [
+"nǚ'ér méi lái",
+"nǚ'ér xìng Wáng",
+"nǚ'ér zài nàr"
+]
+},
+{
+"id": "2-6-30",
+"audio": "placement/audio/hsk2/2-6-30.mp3",
+"start": 0,
+"end": 17.07,
+"o": [
+"没时间",
+"生病了",
+"去打球了"
+],
+"a": 0,
+"py": [
+"méi shíjiān",
+"shēngbìng le",
+"qù dǎ qiú le"
+]
+}
+]
+}

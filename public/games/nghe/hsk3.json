@@ -1,0 +1,726 @@
+{
+"title": "HSK3 · file nghe thật",
+"level": "HSK3",
+"items": [
+{
+"id": "3-11-30",
+"audio": "placement/audio/hsk3/3-11-30.mp3",
+"start": 0,
+"end": 21.52,
+"o": [
+"裙子",
+"历史书",
+"汉语字典"
+],
+"a": 2
+},
+{
+"id": "3-4-33",
+"audio": "placement/audio/hsk3/3-4-33.mp3",
+"start": 0,
+"end": 20.94,
+"o": [
+"节日",
+"朋友的姓",
+"孩子的名字"
+],
+"a": 2
+},
+{
+"id": "3-12-31",
+"audio": "placement/audio/hsk3/3-12-31.mp3",
+"start": 0,
+"end": 27.05,
+"o": [
+"超市",
+"银行",
+"办公室"
+],
+"a": 0
+},
+{
+"id": "3-13-32",
+"audio": "placement/audio/hsk3/3-13-32.mp3",
+"start": 0,
+"end": 23.79,
+"o": [
+"哭了",
+"饿了",
+"鼻子不舒服"
+],
+"a": 2
+},
+{
+"id": "3-2-24",
+"audio": "placement/audio/hsk3/3-2-24.mp3",
+"start": 0,
+"end": 19.94,
+"o": [
+"床下",
+"书桌下",
+"电视后"
+],
+"a": 0
+},
+{
+"id": "3-10-23",
+"audio": "placement/audio/hsk3/3-10-23.mp3",
+"start": 0,
+"end": 20.64,
+"o": [
+"打车",
+"骑车",
+"坐公共汽车"
+],
+"a": 0
+},
+{
+"id": "3-7-20",
+"audio": "placement/audio/hsk3/3-7-20.mp3",
+"start": 0,
+"end": 23.6,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "老刘喝酒容易脸红。"
+},
+{
+"id": "3-1-17",
+"audio": "placement/audio/hsk3/3-1-17.mp3",
+"start": 0,
+"end": 14.98,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "他选择去北京读书。"
+},
+{
+"id": "3-3-22",
+"audio": "placement/audio/hsk3/3-3-22.mp3",
+"start": 0,
+"end": 13.31,
+"o": [
+"骑慢点儿",
+"站着不动",
+"换辆自行车"
+],
+"a": 0
+},
+{
+"id": "3-14-39",
+"audio": "placement/audio/hsk3/3-14-39.mp3",
+"start": 0,
+"end": 21.66,
+"o": [
+"衬衫里",
+"洗手间",
+"椅子上"
+],
+"a": 0
+},
+{
+"id": "3-8-36",
+"audio": "placement/audio/hsk3/3-8-36.mp3",
+"start": 0,
+"end": 22.93,
+"o": [
+"骑车来的",
+"坐船来的",
+"同事送来的"
+],
+"a": 0
+},
+{
+"id": "3-9-12",
+"audio": "placement/audio/hsk3/3-9-12.mp3",
+"start": 0,
+"end": 18.54,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "今天天气很冷。"
+},
+{
+"id": "3-5-16",
+"audio": "placement/audio/hsk3/3-5-16.mp3",
+"start": 0,
+"end": 21.19,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "奶奶年轻时是历史老师。"
+},
+{
+"id": "3-6-28",
+"audio": "placement/audio/hsk3/3-6-28.mp3",
+"start": 0,
+"end": 20.97,
+"o": [
+"在写信",
+"还没来",
+"不会回答"
+],
+"a": 1
+},
+{
+"id": "3-11-34",
+"audio": "placement/audio/hsk3/3-11-34.mp3",
+"start": 0,
+"end": 25.49,
+"o": [
+"黄色",
+"蓝色",
+"黑色"
+],
+"a": 0
+},
+{
+"id": "3-4-35",
+"audio": "placement/audio/hsk3/3-4-35.mp3",
+"start": 0,
+"end": 23.63,
+"o": [
+"出国了",
+"去办护照了",
+"请假回家了"
+],
+"a": 0
+},
+{
+"id": "3-12-15",
+"audio": "placement/audio/hsk3/3-12-15.mp3",
+"start": 0,
+"end": 15.96,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "他现在住在公司附近。"
+},
+{
+"id": "3-13-19",
+"audio": "placement/audio/hsk3/3-13-19.mp3",
+"start": 0,
+"end": 19.13,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "他要去学校。"
+},
+{
+"id": "3-2-15",
+"audio": "placement/audio/hsk3/3-2-15.mp3",
+"start": 0,
+"end": 15.15,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "他想坐右边。"
+},
+{
+"id": "3-10-22",
+"audio": "placement/audio/hsk3/3-10-22.mp3",
+"start": 0,
+"end": 18.5,
+"o": [
+"回家",
+"银行",
+"图书馆"
+],
+"a": 2
+},
+{
+"id": "3-7-25",
+"audio": "placement/audio/hsk3/3-7-25.mp3",
+"start": 0,
+"end": 15.46,
+"o": [
+"照相",
+"写信",
+"买手机"
+],
+"a": 0
+},
+{
+"id": "3-1-26",
+"audio": "placement/audio/hsk3/3-1-26.mp3",
+"start": 0,
+"end": 19.9,
+"o": [
+"有比赛",
+"要复习",
+"没完成作业"
+],
+"a": 0
+},
+{
+"id": "3-3-35",
+"audio": "placement/audio/hsk3/3-3-35.mp3",
+"start": 0,
+"end": 21.65,
+"o": [
+"8：55",
+"9：05",
+"10：15"
+],
+"a": 2
+},
+{
+"id": "3-14-13",
+"audio": "placement/audio/hsk3/3-14-13.mp3",
+"start": 0,
+"end": 15.43,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "他已经到了。"
+},
+{
+"id": "3-8-30",
+"audio": "placement/audio/hsk3/3-8-30.mp3",
+"start": 0,
+"end": 18.64,
+"o": [
+"刚开始",
+"快结束了",
+"开了半小时"
+],
+"a": 1
+},
+{
+"id": "3-9-28",
+"audio": "placement/audio/hsk3/3-9-28.mp3",
+"start": 0,
+"end": 13.2,
+"o": [
+"洗手间",
+"图书馆",
+"办公室"
+],
+"a": 0
+},
+{
+"id": "3-5-20",
+"audio": "placement/audio/hsk3/3-5-20.mp3",
+"start": 0,
+"end": 16.37,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "他喜欢读书。"
+},
+{
+"id": "3-6-39",
+"audio": "placement/audio/hsk3/3-6-39.mp3",
+"start": 0,
+"end": 18.73,
+"o": [
+"口渴了",
+"迟到了",
+"身体不舒服"
+],
+"a": 2
+},
+{
+"id": "3-11-32",
+"audio": "placement/audio/hsk3/3-11-32.mp3",
+"start": 0,
+"end": 27.03,
+"o": [
+"教室",
+"商店",
+"飞机上"
+],
+"a": 1
+},
+{
+"id": "3-4-36",
+"audio": "placement/audio/hsk3/3-4-36.mp3",
+"start": 0,
+"end": 29.67,
+"o": [
+"饿了",
+"行李箱坏了",
+"钱包不见了"
+],
+"a": 2
+},
+{
+"id": "3-12-14",
+"audio": "placement/audio/hsk3/3-12-14.mp3",
+"start": 0,
+"end": 24.53,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "八月十五的月亮大。"
+},
+{
+"id": "3-13-22",
+"audio": "placement/audio/hsk3/3-13-22.mp3",
+"start": 0,
+"end": 18.68,
+"o": [
+"住得近",
+"要运动",
+"工作忙"
+],
+"a": 0
+},
+{
+"id": "3-2-33",
+"audio": "placement/audio/hsk3/3-2-33.mp3",
+"start": 0,
+"end": 23.59,
+"o": [
+"教室",
+"超市",
+"饭店"
+],
+"a": 1
+},
+{
+"id": "3-10-33",
+"audio": "placement/audio/hsk3/3-10-33.mp3",
+"start": 0,
+"end": 26.2,
+"o": [
+"最新的",
+"普通的",
+"蓝颜色的"
+],
+"a": 2
+},
+{
+"id": "3-7-17",
+"audio": "placement/audio/hsk3/3-7-17.mp3",
+"start": 0,
+"end": 21.77,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "小王的丈夫爱看篮球比赛。"
+},
+{
+"id": "3-1-27",
+"audio": "placement/audio/hsk3/3-1-27.mp3",
+"start": 0,
+"end": 19.2,
+"o": [
+"汉语好",
+"了解西方",
+"学过新闻"
+],
+"a": 0
+},
+{
+"id": "3-3-37",
+"audio": "placement/audio/hsk3/3-3-37.mp3",
+"start": 0,
+"end": 25.89,
+"o": [
+"还没起床",
+"关心别人",
+"不想锻炼了"
+],
+"a": 0
+},
+{
+"id": "3-14-29",
+"audio": "placement/audio/hsk3/3-14-29.mp3",
+"start": 0,
+"end": 18.82,
+"o": [
+"上网",
+"爬山",
+"游泳"
+],
+"a": 1
+},
+{
+"id": "3-8-35",
+"audio": "placement/audio/hsk3/3-8-35.mp3",
+"start": 0,
+"end": 20.82,
+"o": [
+"狗很听话",
+"电梯坏了",
+"男的住一楼"
+],
+"a": 0
+},
+{
+"id": "3-9-13",
+"audio": "placement/audio/hsk3/3-9-13.mp3",
+"start": 0,
+"end": 21.01,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "王经理是北方人。"
+},
+{
+"id": "3-5-36",
+"audio": "placement/audio/hsk3/3-5-36.mp3",
+"start": 0,
+"end": 26.33,
+"o": [
+"19：00",
+"20：15",
+"21：30"
+],
+"a": 1
+},
+{
+"id": "3-6-38",
+"audio": "placement/audio/hsk3/3-6-38.mp3",
+"start": 0,
+"end": 20.13,
+"o": [
+"脚疼",
+"打车回家",
+"买了辆车"
+],
+"a": 1
+},
+{
+"id": "3-11-31",
+"audio": "placement/audio/hsk3/3-11-31.mp3",
+"start": 0,
+"end": 27.2,
+"o": [
+"弟弟",
+"爷爷",
+"叔叔和阿姨"
+],
+"a": 2
+},
+{
+"id": "3-4-34",
+"audio": "placement/audio/hsk3/3-4-34.mp3",
+"start": 0,
+"end": 27.02,
+"o": [
+"爱读书",
+"在学画",
+"不太努力"
+],
+"a": 1
+},
+{
+"id": "3-12-27",
+"audio": "placement/audio/hsk3/3-12-27.mp3",
+"start": 0,
+"end": 14.07,
+"o": [
+"很生气",
+"是经理",
+"买了个照相机"
+],
+"a": 1
+},
+{
+"id": "3-13-31",
+"audio": "placement/audio/hsk3/3-13-31.mp3",
+"start": 0,
+"end": 22.3,
+"o": [
+"饭馆",
+"商店",
+"医院"
+],
+"a": 2
+},
+{
+"id": "3-2-34",
+"audio": "placement/audio/hsk3/3-2-34.mp3",
+"start": 0,
+"end": 18.02,
+"o": [
+"很高兴",
+"没睡好",
+"比较累"
+],
+"a": 2
+},
+{
+"id": "3-10-18",
+"audio": "placement/audio/hsk3/3-10-18.mp3",
+"start": 0,
+"end": 18.67,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "他喜欢去公园读书。"
+},
+{
+"id": "3-7-16",
+"audio": "placement/audio/hsk3/3-7-16.mp3",
+"start": 0,
+"end": 25.48,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "小鸡会游泳。"
+},
+{
+"id": "3-1-38",
+"audio": "placement/audio/hsk3/3-1-38.mp3",
+"start": 0,
+"end": 23.54,
+"o": [
+"上网买",
+"找老王借",
+"先去还书"
+],
+"a": 1
+},
+{
+"id": "3-3-23",
+"audio": "placement/audio/hsk3/3-3-23.mp3",
+"start": 0,
+"end": 15.16,
+"o": [
+"生气了",
+"发烧了",
+"耳朵不舒服"
+],
+"a": 1
+},
+{
+"id": "3-14-27",
+"audio": "placement/audio/hsk3/3-14-27.mp3",
+"start": 0,
+"end": 14.72,
+"o": [
+"喜欢看球赛",
+"喜欢打篮球",
+"喜欢参加比赛"
+],
+"a": 0
+},
+{
+"id": "3-8-29",
+"audio": "placement/audio/hsk3/3-8-29.mp3",
+"start": 0,
+"end": 17.75,
+"o": [
+"太累了",
+"在复习",
+"在看电视"
+],
+"a": 2
+},
+{
+"id": "3-9-20",
+"audio": "placement/audio/hsk3/3-9-20.mp3",
+"start": 0,
+"end": 25.86,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 0,
+"q": "他是老师。"
+},
+{
+"id": "3-5-14",
+"audio": "placement/audio/hsk3/3-5-14.mp3",
+"start": 0,
+"end": 14.53,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "名单不用检查了。"
+},
+{
+"id": "3-6-14",
+"audio": "placement/audio/hsk3/3-6-14.mp3",
+"start": 0,
+"end": 16.47,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "小王学东西很慢。"
+},
+{
+"id": "3-11-23",
+"audio": "placement/audio/hsk3/3-11-23.mp3",
+"start": 0,
+"end": 20.65,
+"o": [
+"找手机",
+"他要结婚了",
+"他要去银行"
+],
+"a": 0
+},
+{
+"id": "3-4-37",
+"audio": "placement/audio/hsk3/3-4-37.mp3",
+"start": 0,
+"end": 23.03,
+"o": [
+"是司机",
+"数学差",
+"需要两辆车"
+],
+"a": 2
+},
+{
+"id": "3-12-18",
+"audio": "placement/audio/hsk3/3-12-18.mp3",
+"start": 0,
+"end": 19.19,
+"o": [
+"Đúng",
+"Sai"
+],
+"a": 1,
+"q": "他在黑板上画熊猫。"
+},
+{
+"id": "3-13-23",
+"audio": "placement/audio/hsk3/3-13-23.mp3",
+"start": 0,
+"end": 17.69,
+"o": [
+"借书",
+"做游戏",
+"打电话"
+],
+"a": 2
+}
+]
+}

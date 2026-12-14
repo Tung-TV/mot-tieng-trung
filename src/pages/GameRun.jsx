@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '../router.jsx';
 
-export const GAME_SRC = 'games/mot-chay-duong-nghe.html?embed=1&v=20261214f';
+export const GAME_SRC = 'games/mot-chay-duong-nghe.html?embed=1&v=20261214g';
 
 export default function GameRun() {
   const fr = useRef(null);
