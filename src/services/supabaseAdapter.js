@@ -295,8 +295,8 @@ export function createSupabaseAdapter(url, anonKey) {
     async listSubmissions() { return (await rest('test_submissions?select=*&order=created_at.desc&limit=300')).map(toSub); },
     async gradeSubmission(id, manual, feedback) { return toSub(await rpc('grade_submission', { p_id: id, p_manual: manual || {}, p_feedback: feedback || '' })); },
     // Âm thanh/hình cho đề thi → bucket công khai "media"; bản ghi âm của học viên → bucket riêng "speaking"
-    async uploadMedia(file) {
-      const path = 'de-thi/' + Date.now().toString(36) + '-' + file.name.replace(/[^\w.-]+/g, '_');
+    async uploadMedia(file, folder = 'de-thi') {
+      const path = folder + '/' + Date.now().toString(36) + '-' + file.name.replace(/[^\w.-]+/g, '_');
       await storagePut('media', path, file);
       return url + '/storage/v1/object/public/media/' + path;
     },

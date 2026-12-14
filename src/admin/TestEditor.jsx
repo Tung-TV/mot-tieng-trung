@@ -9,10 +9,10 @@ const blankS = (skill = 'reading') => ({ id: rid('s'), skill, title: '', intro: 
 const move = (arr, i, d) => { const a = arr.slice(); const j = i + d; if (j < 0 || j >= a.length) return a; [a[i], a[j]] = [a[j], a[i]]; return a; };
 
 /** Ô nhập tệp âm thanh / hình: dán link hoặc tải lên */
-function MediaInput({ value, onChange, kind }) {
+export function MediaInput({ value, onChange, kind, folder }) {
   const { store, toast } = useApp();
   const [busy, setBusy] = useState(false);
-  const up = async (f) => { if (!f) return; setBusy(true); try { onChange(await store.uploadMedia(f)); } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); } };
+  const up = async (f) => { if (!f) return; setBusy(true); try { onChange(await store.uploadMedia(f, folder)); } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); } };
   return (
     <div className="media-in">
       <input value={value && !value.startsWith('data:') ? value : value ? '(tệp đã tải lên)' : ''} readOnly={!!value && value.startsWith('data:')} onChange={(e) => onChange(e.target.value)} placeholder={kind === 'audio' ? 'Link tệp mp3 / m4a, hoặc tải lên' : 'Link ảnh, hoặc tải lên'} />

@@ -125,7 +125,7 @@ const ro=new ResizeObserver(size);ro.observe(game);size();
 const F=4,R=.9,DFAR=14;
 const proj=(X,d)=>{const s=F/(F+d);return{x:W/2+X*W*.3*s,y:hy+(H-hy)*s,s}};
 let state='title',dist=0,speed=0,phase=0,lane=1,runX=0,signD=DFAR,laneLabels=[],lanePy=[],correctLane=0,startLane=1,tA=0,T=3,qi=0,hearts=3,score=0,combo=0,replays=0,missed=[],anim=null,floaters=[],subs=false,slow=false,good=0,shake=0;
-let Q=[],packs=[],pack=null,packId='',perRun=12;
+let Q=[],packs=[],pack=null,packId='',perRun=12,idx=[],cfg=null,idxDone=false;
 
 /* ---------- giọng trình duyệt (cho câu chỉ có text) ---------- */
 let voice=null,sid=0,keep=null,ttsBad=false;
@@ -155,25 +155,33 @@ function play(q,cb){stopAll();
   const my=++sid;let started=false;const fin=()=>{if(my!==sid)return;sid++;clearTimeout(aTm);cb&&cb()};
   const fail=()=>{if(my!==sid)return;aFin=null;if(q.text){speak(q.text,cb)}else{note('Không tải được file nghe của câu này. Bạn cứ chọn thử nhé!');showSub(q,true);setTimeout(fin,1500)}};
   aFin=fin;aEnd=q.end!=null?+q.end:null;
-  const url=ROOT+q.audio;
+  const url=/^(https?:|data:|blob:)/.test(q.audio)?q.audio:ROOT+q.audio.replace(/^\//,'');
   aud.onerror=fail;aud.onplaying=()=>{started=true};
   const go=()=>{try{aud.currentTime=+q.start||0}catch(e){}aud.playbackRate=slow?.85:1;const p=aud.play();if(p&&p.catch)p.catch(fail)};
   if(aud.src!==url){aud.src=url;aud.addEventListener('loadedmetadata',go,{once:true});aud.load()}else go();
   aTm=setTimeout(()=>{if(!started&&my===sid)note('Đang tải file nghe… mạng hơi chậm.')},3500)}
-function preload(q){if(q&&q.audio){const a=new Audio();a.preload='auto';a.src=ROOT+q.audio}}
+function preload(q){if(q&&q.audio){const a=new Audio();a.preload='auto';a.src=/^(https?:|data:|blob:)/.test(q.audio)?q.audio:ROOT+q.audio.replace(/^\//,'')}}
 
 /* ---------- bộ câu ---------- */
 function norm(it){const o=(it.o||[]).map(String);if(o.length<2||o.length>3||!(it.a>=0&&it.a<o.length))return null;
   return{audio:it.audio||'',start:it.start||0,end:it.end==null?null:it.end,text:it.text||'',pinyin:it.pinyin||'',vi:it.vi||'',q:it.q||'',o,py:Array.isArray(it.py)?it.py:[],a:+it.a,n:it.n||''}}
 async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json()}
-async function loadIndex(){try{const ix=await getJSON('nghe/index.json');packs=(ix.packs||[]).filter(p=>p&&p.file);perRun=ix.perRun||12}catch(e){packs=[]}
+/* Danh sách bộ = bộ có sẵn (nghe/index.json, bật/tắt trong CMS) + bộ soạn trong CMS › Game nghe (web gửi sang qua postMessage) */
+async function loadIndex(){try{const ix=await getJSON('nghe/index.json');idx=(ix.packs||[]).filter(p=>p&&p.file);perRun=ix.perRun||12}catch(e){idx=[]}idxDone=true;merge()}
+function merge(){const b=(cfg&&cfg.builtin)||{};
+  packs=idx.filter(p=>p.id in b?!!b[p.id]:p.on!==false);
+  if(cfg){if(cfg.perRun)perRun=+cfg.perRun;packs=(cfg.packs||[]).filter(p=>p&&p.on&&p.items&&p.items.length).map(p=>({id:p.id,title:p.title,desc:p.desc,items:p.items})).concat(packs)}
   let saved='';try{saved=localStorage.getItem('mot-run-pack')||''}catch(e){}
-  packId=(packs.find(p=>p.id===saved)||packs[0]||{}).id||'';renderPacks()}
+  if(!packs.some(p=>p.id===packId))packId=(packs.find(p=>p.id===saved)||packs[0]||{}).id||'';
+  if(pack&&!packs.some(p=>p.id===pack.id))pack=null;
+  if(state==='title'||$('packs'))renderPacks()}
+addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.motGameCfg===undefined)return;cfg=e.data.motGameCfg||{};pack=null;if(idxDone)merge()});
+if(parent!==window)parent.postMessage({motGame:'cfg?'},'*');
 function renderPacks(){const box=$('packs');if(!box)return;
   box.innerHTML=packs.length?packs.map(p=>`<label class="pk"><input type="radio" name="pk" value="${esc(p.id)}" ${p.id===packId?'checked':''}><span><b>${esc(p.title)}</b><small>${esc(p.desc||'')}</small></span></label>`).join(''):'<p class="note">Chưa tải được danh sách bộ câu, sẽ chơi bộ câu mẫu.</p>';
   $('start').disabled=false}
 async function loadPack(){const p=packs.find(x=>x.id===packId);let data=SAMPLE;
-  if(p){try{data=await getJSON('nghe/'+p.file)}catch(e){note('Không tải được bộ câu, chơi tạm bộ câu mẫu.')}}
+  if(p&&p.items)data=p;else if(p){try{data=await getJSON('nghe/'+p.file)}catch(e){note('Không tải được bộ câu, chơi tạm bộ câu mẫu.')}}
   pack={id:p?p.id:'mau',title:data.title||(p&&p.title)||'',items:(data.items||[]).map(norm).filter(Boolean)};
   if(!pack.items.length)pack={id:'mau',title:SAMPLE.title,items:SAMPLE.items.map(norm)}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
