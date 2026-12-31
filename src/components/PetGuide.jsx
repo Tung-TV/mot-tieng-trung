@@ -10,9 +10,8 @@ import { hinhPet, khungPet } from '../farm/petArt.js';
 import { Rong } from '../farm/Rong.jsx';
 import { beNgang, useBay } from '../farm/bay.js';
 import { beMot, useLuon } from '../farm/luon.js';
-import { useMay } from '../farm/may.js';
-import { PETS, bacCua, doc, ghi, gioNay, ngay } from '../farm/save.js';
-import { QUA_TAP, TRUYEN } from '../farm/story.js';
+import { useKho } from '../farm/kho.js';
+import { PETS } from '../farm/save.js';
 import '../styles/farm.css';
 import '../styles/pet.css';
 
@@ -32,14 +31,12 @@ export function baiTiep(stages, progress) {
 
 export function PetGuide({ path }) {
   const { user, tier, content, progress, store } = useApp(), duoc = !!user && (tier === 'student' || tier === 'staff');
-  useMay(store, duoc ? user : null);
-  if (!duoc || AN.test(path)) return null;
-  return <Di key={user.id} user={user} path={path} stages={content.stages} progress={progress} />;
+  const { s, lam } = useKho(store, duoc ? user : null);
+  if (!duoc || !s || AN.test(path)) return null;
+  return <Di key={user.id} s={s} lam={lam} path={path} stages={content.stages} progress={progress} />;
 }
 
-function Di({ user, path, stages, progress }) {
-  const [s, setS] = useState(() => doc(user));
-  useEffect(() => { const on = () => setS(doc(user)); on(); window.addEventListener('storage', on); window.addEventListener('mot-nt-moi', on); return () => { window.removeEventListener('storage', on); window.removeEventListener('mot-nt-moi', on); }; }, [user, path]);
+function Di({ s, lam, path, stages, progress }) {
   const { so, bai } = useMemo(() => baiTiep(stages, progress), [stages, progress]);
   const truoc = useRef(so);
   const [noi, setNoi] = useState(''); // '' | nhac | xong
@@ -49,13 +46,13 @@ function Di({ user, path, stages, progress }) {
   const [x, setX] = useState(12);
   const [di, setDi] = useState('');
   const trongBai = /^\/bai-hoc/.test(path);
-  const moi = Math.max(0, Math.min(so, TRUYEN.length) - (s.tap_truyen || 0));
-  const bac = bacCua(s.diem);
+  const { bang } = s, moi = bang.truyen_moi;
+  const bac = s.bac;
   const html = useMemo(() => (s.pet === 'tho' ? hinhPet(s.pet, bac, s.mon) : ''), [s.pet, bac, s.mon]);
 
   useEffect(() => { if (!window.MOT_THU) return undefined; const f = () => { setNoi(''); setNgu(false); }; addEventListener('mot-lam', f); return () => removeEventListener('mot-lam', f); }, []); // bản thử: nút xem động tác
-  // vừa học xong thêm một bài
-  useEffect(() => { if (so > truoc.current) { setNgu(false); setNoi('xong'); } truoc.current = so; }, [so]);
+  // vừa học xong thêm một bài: hỏi máy chủ xem đã mở tập truyện mới chưa
+  useEffect(() => { if (so > truoc.current) { lam('mo').catch(() => {}); setNgu(false); setNoi('xong'); } truoc.current = so; }, [so]);
   // mỗi lần mở web nhắc bài một lần
   useEffect(() => {
     let da = false; try { da = sessionStorage.getItem('mot_pet_nhac') === '1'; } catch { /* */ }
@@ -82,10 +79,10 @@ function Di({ user, path, stages, progress }) {
   const doiTat = () => { const v = !tat; setTat(v); setNoi(''); try { localStorage.setItem(TAT, v ? '1' : ''); } catch { /* */ } };
   const nut = <button type="button" role="switch" aria-checked={!tat} className={'ptg-tat' + (tat ? ' tat' : '')} aria-label={PETS[s.pet].ten + ' trên web'} title={(tat ? 'Bật ' : 'Tắt ') + PETS[s.pet].ten + ' trên web'} onClick={doiTat}><span className="mat" aria-hidden="true">{MAT[s.pet]}</span><i aria-hidden="true" /></button>;
   if (tat || (trongBai && noi !== 'xong' && !truyen)) return nut;
-  const ten = PETS[s.pet].ten, doi = s.an !== ngay(gioNay(s));
+  const ten = PETS[s.pet].ten, doi = s.an !== s.nay;
   const datNgu = (v) => { setNgu(v); setNoi(''); try { sessionStorage.setItem('mot_pet_ngu', v ? '1' : ''); } catch { /* */ } };
   const moTruyen = () => {
-    if (moi) { const a = doc(user), b = { ...a, xu: a.xu + moi * QUA_TAP, tap_truyen: (a.tap_truyen || 0) + moi }; ghi(user, b); setS(b); }
+    if (moi) lam('truyen').catch(() => {});
     setNoi(''); setTruyen(true);
   };
   const vaoHoc = () => { setNoi(''); navigate(`/bai-hoc/${bai.lv}/${bai.n}`); };
@@ -100,7 +97,7 @@ function Di({ user, path, stages, progress }) {
         {noi && (
           <div className="ptg-noi" role="status">
             <button type="button" className="nt-x" aria-label="Đóng" onClick={() => setNoi('')}>×</button>
-            {noi === 'xong' ? <><p className="z" lang="zh">太棒了！</p><p>Tài bàng le! Bạn vừa học xong một bài.{moi > 0 && <> Đã mở khoá <b>tập {(s.tap_truyen || 0) + 1}: {TRUYEN[s.tap_truyen || 0].t}</b>.</>}</p></>
+            {noi === 'xong' ? <><p className="z" lang="zh">太棒了！</p><p>Tài bàng le! Bạn vừa học xong một bài.{moi > 0 && <> Đã mở khoá <b>tập {s.tap_truyen + 1}: {bang.truyen_ke}</b>.</>}</p></>
               : <><p className="z" lang="zh">{doi ? '我饿了。' : '今天学什么？'}</p><p>{doi ? 'Wǒ è le. Mình đói rồi!' : 'Jīntiān xué shénme? Hôm nay học gì?'}</p>{bai ? <p>Hôm nay mình học <b>{bai.cap}, bài {bai.n}: {bai.ten}</b> nhé.</p> : <p>Bạn đã học hết các bài rồi!</p>}</>}
             {noi !== 'xong' && moi > 0 && <small>Có {moi} tập truyện mới chưa đọc.</small>}
             <div className="ptg-nut">
@@ -119,10 +116,10 @@ function Di({ user, path, stages, progress }) {
       </div>
       {truyen && (
         <Hop title="Cuốn sách mất chữ" onClose={() => setTruyen(false)}>
-          <p className="nt-ghi">Học xong mỗi bài là mở thêm một tập, tặng kèm {QUA_TAP} xu nông trại.</p>
+          <p className="nt-ghi">Học xong mỗi bài là mở thêm một tập, tặng kèm {bang.qua_tap} xu nông trại.</p>
           <div className="tr-ds">
-            {TRUYEN.slice(0, s.tap_truyen || 0).map((t, i) => ({ t, i })).reverse().map(({ t, i }) => <div key={i}><b>Tập {i + 1}. {t.t}</b><p>{t.v}</p><button type="button" className="z" lang="zh" onClick={() => say(t.z)}>🔊 {t.z}</button><small>{t.p}</small><small>{t.n}</small></div>)}
-            {(s.tap_truyen || 0) < TRUYEN.length && <div className="khoa">🔒 <b>Tập {(s.tap_truyen || 0) + 1}</b><p>Học xong thêm một bài để mở.</p></div>}
+            {bang.truyen.map((t, i) => ({ t, i })).reverse().map(({ t, i }) => <div key={i}><b>Tập {i + 1}. {t.t}</b><p>{t.v}</p><button type="button" className="z" lang="zh" onClick={() => say(t.z)}>🔊 {t.z}</button><small>{t.p}</small><small>{t.n}</small></div>)}
+            {s.tap_truyen < bang.truyen_tong && <div className="khoa">🔒 <b>Tập {s.tap_truyen + 1}</b><p>Học xong thêm một bài để mở.</p></div>}
           </div>
         </Hop>
       )}

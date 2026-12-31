@@ -94,3 +94,18 @@
 .nt-tui{position:absolute;z-index:4;left:16px;top:66px;border:0;border-radius:99px;background:#fff8e4;box-shadow:0 0 0 3px #c98a4f,0 4px 0 #8a5a30;color:#3a1d1a;font:inherit;font-weight:800;min-height:36px;padding:2px 13px;cursor:pointer;white-space:nowrap}.nt-tui:focus-visible{outline:4px solid #1f6fd1;outline-offset:3px}
 @media(max-width:700px){.nt-tui{left:12px;top:56px;font-size:15px}}
 @media(max-width:700px){.nt-pet:has(.nt-trung) .nt-noi{position:relative;right:auto;top:auto;width:max-content;margin-bottom:8px}.nt-pet:has(.nt-trung) .nt-noi:after{right:auto;left:50%;bottom:-6px;transform:translateX(-50%) rotate(45deg)}}
+/* Trứng rồng: hào quang xoay phía sau, vệt sáng lướt trên vỏ, sao nhấp nháy; càng ấm càng sáng */
+.nt-otrung{display:contents}.nt-otrung.rong{--sang:.75;position:relative;display:block;width:100%}.nt-otrung.s1{--sang:.88}.nt-otrung.s2{--sang:1}
+.nt-otrung.rong .nt-trung{position:relative;z-index:1;width:100%;filter:drop-shadow(0 0 5px rgba(255,214,79,.9)) drop-shadow(0 0 14px rgba(255,176,60,calc(var(--sang)*.8)))}
+.nt-otrung.rong:before,.nt-otrung.rong:after{content:"";position:absolute;left:50%;top:44%;aspect-ratio:1;border-radius:50%;pointer-events:none}
+.nt-otrung.rong:before{width:210%;translate:-50% -50%;opacity:var(--sang);background:repeating-conic-gradient(rgba(255,240,160,.95) 0 8deg,rgba(255,226,122,0) 14deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:nt-xoay 26s linear infinite}
+.nt-otrung.rong:after{width:150%;translate:-50% -50%;background:radial-gradient(closest-side,rgba(255,250,214,.95),rgba(255,205,92,.55) 45%,rgba(255,160,122,0));animation:nt-tho 2.8s ease-in-out infinite}
+.nt-otrung.rong i{position:absolute;z-index:2;width:18%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;background:#fffdf0;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:nt-sao 2.4s ease-in-out infinite}.nt-otrung.rong i:nth-of-type(3n+1){background:#ffe27a}.nt-otrung.rong i:nth-of-type(3n+2){background:#bff3ee}.nt-otrung.rong i:nth-of-type(even){width:12%}
+@keyframes nt-xoay{to{rotate:1turn}}@keyframes nt-tho{50%{scale:1.16;opacity:.72}}@keyframes nt-sao{0%,100%{scale:0;rotate:0deg}50%{scale:1;rotate:45deg}}
+/* Rồng nở: chớp sáng vàng giữa màn hình rồi hiện chú rồng */
+.nt-no{position:fixed;inset:0;z-index:110;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(circle,rgba(255,244,196,.96),rgba(120,58,20,.9) 75%);color:#3a1d1a;animation:nt-hien .5s ease-out}
+.nt-no .nt-otrung.rong{width:min(230px,52vw)}.nt-no .nt-trung{animation:nt-bung .9s cubic-bezier(.2,1.5,.4,1) both}.nt-no h3{margin:26px 0 0;font-size:28px}.nt-no p{margin:0;font-size:17px;text-wrap:balance}
+@keyframes nt-hien{from{opacity:0}}@keyframes nt-bung{from{scale:.2;opacity:0}}
+.nt-pet:has(.nt-otrung.rong) .nt-noi,.nt-pet:has(.nt-otrung.rong) .nt-btn{z-index:2;position:relative}.nt-no .nt-otrung.rong{margin-top:20px}
+.nt-no i:nth-last-of-type(-n+2){display:none}
+@media(max-width:700px){.nt-cho .nt-otrung.rong:before{width:155%}.nt-cho .nt-otrung.rong:after{width:130%}}

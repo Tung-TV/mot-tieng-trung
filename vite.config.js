@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 
 // Cloudflare Pages: nhánh khác "main" (bản xem trước) chạy chế độ lưu trên trình duyệt với dữ liệu mẫu,
 // để thử tính năng mới mà KHÔNG đụng vào database thật. Chỉ nhánh main dùng Supabase.
@@ -38,5 +38,17 @@ const devSessions = () => {
   };
 };
 
+// Cấu hình + đáp án cho bản chạy thử trên máy (nhap-cms/, không có trên GitHub; thiếu thì dùng bản mẫu trong data/).
+// Bản web thật (VITE_BACKEND=supabase) luôn nhận gói rỗng: mọi thứ này chỉ nằm ở máy chủ.
+const cauHinhThu = () => {
+  let that = false; const doc = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : 'null');
+  return {
+    name: 'mot-cau-hinh',
+    configResolved(c) { that = (process.env.VITE_BACKEND || c.env.VITE_BACKEND) === 'supabase'; },
+    resolveId: (id) => (id === 'virtual:mot-cau-hinh' ? '\0' + id : null),
+    load(id) { return id !== '\0virtual:mot-cau-hinh' ? null : that ? 'export const nongTrai = null, xepBac = null;' : `export const nongTrai = ${existsSync('nhap-cms/nong-trai.json') ? doc('nhap-cms/nong-trai.json') : doc('data/nong-trai-mau.json')}, xepBac = ${doc('nhap-cms/xep-bac.json')};`; },
+  };
+};
+
 // base './' để chạy được trên GitHub Pages / thư mục con
-export default defineConfig({ plugins: [react(), copyLessons(), devSessions()], base: './' });
+export default defineConfig({ plugins: [react(), copyLessons(), devSessions(), cauHinhThu()], base: './' });

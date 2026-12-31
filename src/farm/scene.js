@@ -1,5 +1,4 @@
 // Khung cảnh nông trại: nền vẽ sẵn (canh/ngang.jpg cho máy tính, canh/doc.jpg cho điện thoại, cùng một bố cục), ruộng và cây là ảnh rời đặt lên trên.
-import { CAY_LAI } from './lai.js';
 const URLS = import.meta.glob('./canh/*.{webp,jpg}', { eager: true, query: '?url', import: 'default' });
 export const tranh = (k) => URLS[`./canh/${k}.webp`] || URLS[`./canh/${k}.jpg`] || '';
 
@@ -19,7 +18,7 @@ const CO = { // cỡ ảnh gốc, để đặt gốc cây đúng chỗ
   baicai3: [232, 198], huluobo3: [181, 225], yumi3: [151, 252], xigua3: [249, 211],
   cao3: [174, 157], hua3: [172, 152], cai3: [164, 149], li3: [173, 187], tao3: [174, 191], mei3: [169, 190], cheng3: [171, 194], pingguo3: [175, 194], xiangjiao3: [182, 195], putao3: [163, 193], song3: [144, 200], liu3: [175, 196], gui3: [169, 195], mian3: [163, 186], dao3: [170, 184], feng3: [188, 197], lian3: [196, 125], cayto2: [129, 183],
 };
-const laLai = (k) => CAY_LAI.some((c) => c.k === k);
+const laLai = (k) => !CO[k + '2']; // cây lai chỉ có hình cây non dùng chung;
 export const tenCay = (k, buoc) => (buoc === 0 ? 'hat' : buoc === 1 ? 'mam' : buoc === 2 && laLai(k) ? 'cayto2' : k + (buoc === 2 ? 2 : 3));
 const CHO = [[0, -26], [-45, 0], [45, 0], [0, 27]]; // bốn khóm trong ô, xa vẽ trước
 /** Ô đất nghiêng tâm (0,0), kèm cây nếu có. buoc 0 = mới gieo, 1 = mầm, 2 = cây non, 3 = chín */

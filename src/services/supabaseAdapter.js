@@ -16,10 +16,10 @@ export function createSupabaseAdapter(url, anonKey) {
   session = readStored();
   const saveSession = (s) => { session = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch { /* */ } };
 
-  async function call(path, { method = 'GET', body, headers = {}, auth = true, keepalive = false } = {}) {
+  async function call(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
     if (auth && session && session.expires_at * 1000 < Date.now() + 30000) await refresh();
     const r = await fetch(url + path, {
-      method, keepalive,
+      method,
       // apikey: khoá publishable (sb_publishable_…) hoặc anon cũ. Authorization chỉ gửi khi đã đăng nhập (JWT của người dùng).
       headers: { apikey: anonKey, 'Content-Type': 'application/json', ...(auth && session ? { Authorization: 'Bearer ' + session.access_token } : {}), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -44,8 +44,16 @@ export function createSupabaseAdapter(url, anonKey) {
   const upsert = (table, row) => rest(table, { method: 'POST', body: row, headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
   const toUser = (p) => p && ({ id: p.id, name: p.name, email: p.email, role: p.role, status: p.status, createdAt: Date.parse(p.created_at), progress: p.progress || {}, avatar: p.avatar || '', providers: p.providers || [p.provider || 'email'], studentUntil: p.student_until ? Date.parse(p.student_until) : null });
   const toUp = (r) => r && ({ id: r.id, userId: r.user_id, name: r.name, email: r.email, code: r.code, amount: r.amount, months: r.months, status: r.status, createdAt: Date.parse(r.created_at), claimedAt: r.claimed_at && Date.parse(r.claimed_at), paidAt: r.paid_at && Date.parse(r.paid_at), confirmedBy: r.confirmed_by });
-  const rpc = (fn, body = {}, o = {}) => rest('rpc/' + fn, { method: 'POST', body, ...o });
-  const dungNguoi = (uid) => { if (!session || !session.user || session.user.id !== uid) throw new Error('Đã đổi tài khoản.'); };
+  const rpc = (fn, body = {}) => rest('rpc/' + fn, { method: 'POST', body });
+  async function mayChu(duong, body) {
+    if (!session) throw new Error('Bạn cần đăng nhập.');
+    if (session.expires_at * 1000 < Date.now() + 30000) await refresh();
+    if (!session) throw new Error('Phiên đăng nhập đã hết, bạn đăng nhập lại nhé.');
+    const r = await fetch(duong, { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ error: 'Máy chủ chưa sẵn sàng (' + r.status + ').' }));
+    if (!r.ok || j.error) { const e = new Error(j.error || 'Máy chủ đang bận.'); e.luat = !!j.luat; throw e; }
+    return j;
+  }
   const toSub = (r) => r && ({ id: r.id, userId: r.user_id, name: r.name, email: r.email, stageId: r.stage_id, stageKey: r.stage_key, answers: r.answers || {}, items: r.items || {}, auto: r.auto, earned: r.earned, total: r.total, manualTotal: r.manual_total, status: r.status, pct: r.pct, passed: r.passed, feedback: r.feedback, createdAt: Date.parse(r.created_at), gradedAt: r.graded_at && Date.parse(r.graded_at), gradedBy: r.graded_by });
   async function storagePut(bucket, path, body, upsert = true) {
     if (session && session.expires_at * 1000 < Date.now() + 30000) await refresh();
@@ -203,9 +211,10 @@ export function createSupabaseAdapter(url, anonKey) {
       await rest('profiles?id=eq.' + p.id, { method: 'PATCH', body: { progress: { ...p.progress, ...patch } } });
       return myProfile();
     },
-    // Nông trại (docs/migrations/007_nong-trai.sql). giu = gửi nốt khi trang đang đóng
-    async taiNongTrai(uid) { dungNguoi(uid); return rpc('my_farm'); },
-    async luuNongTrai(uid, data, rev, giu) { dungNguoi(uid); return rpc('save_farm', { p_data: data, p_rev: rev }, { keepalive: !!giu }); },
+    // Nông trại: máy chủ (functions/api/farm.js) kiểm tra luật, chấm câu hỏi và tính xu. Lỗi luật chơi có .luat = true
+    async nongTrai(viec, ts) { return mayChu('api/farm', { viec, ts }); },
+    async tangTrungRong(id) { await rpc('tang_trung_rong', { p_user: id }); },
+    async dsTrungRong() { return (await rest('farm_gifts?loai=eq.rong&select=user_id')).map((x) => x.user_id); },
     async updateProfile({ name }) { const p = await myProfile(); await rest('profiles?id=eq.' + p.id, { method: 'PATCH', body: { name } }); return myProfile(); },
     async changePassword(oldPw, newPw) {
       if (myProviders().includes('email')) await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: session.user.email, password: oldPw }, auth: false });
@@ -290,7 +299,7 @@ export function createSupabaseAdapter(url, anonKey) {
       return j;
     },
     // Bài test xếp bậc (docs/migrations/006_xep-bac.sql): đánh dấu đã học từ đầu Lộ trình tới HSK lv
-    async placementPass(lv) { await rpc('placement_pass', { p_level: lv }); return myProfile(); },
+    async nopXepBac(lv, answers) { const r = await mayChu('api/xep-bac', { level: lv, answers }); return { ...r, user: r.dat ? await myProfile() : null }; },
     async completeStage(stageId) { await rpc('complete_stage', { p_stage: stageId }); return myProfile(); },
     async mySubmissions(stageId) {
       if (!session) return [];

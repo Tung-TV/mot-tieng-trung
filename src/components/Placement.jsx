@@ -54,7 +54,7 @@ function Clip({ src }) {
   );
 }
 
-function Quiz({ lv, onDone, onBack }) {
+function Quiz({ lv, onDone, onBack, busy }) {
   const [qs, setQs] = useState(null);
   const [ins, setIns] = useState([]);
   const [err, setErr] = useState('');
@@ -66,7 +66,7 @@ function Quiz({ lv, onDone, onBack }) {
   if (err) return <div className="pl-box"><p>{err}</p><div className="row-btns"><button type="button" className="btn-s" onClick={onBack}>‹ Chọn lại</button></div></div>;
   if (!qs) return <div className="pl-box"><p className="muted">Đang chuẩn bị đề HSK{lv}…</p></div>;
   const q = qs[i], last = i === qs.length - 1, chosen = ans[q.id];
-  const finish = () => onDone(qs.filter((x) => ans[x.id] === x.a).length);
+  const finish = () => onDone(ans); // máy chủ chấm, đề tải về không có đáp án
   return (
     <div className="pl-box">
       <div className="pl-top"><span className="pl-sk">{q.sk === 'L' ? '🎧 Nghe' : '📖 Đọc'}</span><span>Câu {i + 1}/{qs.length}</span></div>
@@ -85,7 +85,7 @@ function Quiz({ lv, onDone, onBack }) {
       </div>
       <div className="row-btns pl-nav">
         {i > 0 ? <button type="button" className="btn-s" onClick={() => setI(i - 1)}>‹ Câu trước</button> : <button type="button" className="btn-s" onClick={onBack}>‹ Chọn lại bậc</button>}
-        <button type="button" className="btn-p" disabled={chosen === undefined} onClick={last ? finish : () => setI(i + 1)}>{last ? 'Nộp bài' : 'Câu tiếp ›'}</button>
+        <button type="button" className="btn-p" disabled={chosen === undefined || busy} onClick={last ? finish : () => setI(i + 1)}>{last ? 'Nộp bài' : 'Câu tiếp ›'}</button>
       </div>
     </div>
   );
@@ -105,12 +105,13 @@ export function PlacementFab() {
   if (!open && (tier !== 'student' || !user || (pl && (pl.passed || pl.beginner)) || path.startsWith('/admin'))) return null;
   const close = () => { setOpen(false); setStep('pick'); };
   const beginner = async () => { await setProgress({ placement: { beginner: true, at: Date.now() } }); close(); toast('Chúc bạn học tốt! Hãy bắt đầu từ chặng đầu tiên của Lộ trình nhé.'); };
-  const done = async (n) => {
-    setScore(n);
-    if (n < PASS) { setStep('fail'); return; }
+  const done = async (answers) => {
     setBusy(true);
-    try { setUser(await store.placementPass(lv)); await reload(); setStep('pass'); }
-    catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
+    try {
+      const r = await store.nopXepBac(lv, answers); setScore(r.dung);
+      if (!r.dat) return setStep('fail');
+      if (r.user) setUser(r.user); await reload(); setStep('pass');
+    } catch (e) { toast(e.message, 'err'); } finally { setBusy(false); }
   };
   const next = content && content.stages.find((s) => stageLevel(s) === lv + 1);
   return (
@@ -128,8 +129,8 @@ export function PlacementFab() {
               <small className="muted">Cần có loa hoặc tai nghe cho phần nghe.</small>
             </div>
           )}
-          {step === 'quiz' && <Quiz key={lv + '-' + round} lv={lv} onBack={() => setStep('pick')} onDone={done} />}
-          {step === 'quiz' && busy && <p className="muted">Đang mở Lộ trình…</p>}
+          {step === 'quiz' && <Quiz key={lv + '-' + round} lv={lv} onBack={() => setStep('pick')} onDone={done} busy={busy} />}
+          {step === 'quiz' && busy && <p className="muted">Đang chấm bài…</p>}
           {step === 'pass' && (
             <div className="pl-box pl-res ok">
               <div className="big">🎉 {score}/10</div>

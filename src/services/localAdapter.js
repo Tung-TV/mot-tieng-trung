@@ -217,11 +217,28 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
       const list = users().map((u) => (u.id === cur.id ? { ...u, progress: { ...(u.progress || {}), ...patch } } : u));
       saveUsers(list); return publicUser(list.find((u) => u.id === cur.id));
     },
-    async taiNongTrai(uid) { return read(K.farms, {})[uid] || null; },
-    async luuNongTrai(uid, data, rev) {
-      const all = read(K.farms, {}), c = all[uid];
-      if ((c ? c.rev : 0) !== rev) return { ok: false, rev: c ? c.rev : 0, data: c ? c.data : null };
-      write(K.farms, { ...all, [uid]: { rev: rev + 1, data } }); return { ok: true, rev: rev + 1 };
+    // Bản chạy thử trên máy: dùng đúng bộ luật của máy chủ với cấu hình mẫu. Bản web thật bỏ hẳn đoạn này khi đóng gói.
+    async nongTrai(viec, ts) {
+      if (import.meta.env.VITE_BACKEND === 'supabase') throw new Error('Không dùng ở bản thật.');
+      const u = require('student'), [{ lamViec, nhin, Loi }, { nongTrai: c }] = await Promise.all([import('../../functions/_lib/nong-trai.js'), import('virtual:mot-cau-hinh')]);
+      const all = read(K.farms, {}), soBai = Object.values((u.progress || {}).lessons || {}).filter((x) => x && x.s === 'done').length, now = Date.now() + (window.MOT_TUA || 0);
+      try {
+        const r = lamViec((all[u.id] || {}).data, c, viec, ts, { now, soBai, quaRong: read('mot.gifts.v1', []).includes(u.id) });
+        if (r.doi) write(K.farms, { ...read(K.farms, {}), [u.id]: { rev: ((all[u.id] || {}).rev || 0) + 1, data: r.d } });
+        return JSON.parse(JSON.stringify({ ...nhin(r.d, c, now, soBai, read('mot.gifts.v1', []).includes(u.id)), kq: r.kq }));
+      } catch (e) { if (e instanceof Loi) e.luat = true; throw e; }
+    },
+    async tangTrungRong(id) {
+      require('admin'); const ds = read('mot.gifts.v1', []), u = users().find((x) => x.id === id);
+      if (!u || !['student', 'admin', 'editor'].includes(u.role)) throw new Error('Nông trại chỉ dành cho Học viên, tài khoản này chưa phải Học viên.');
+      if (ds.includes(id)) throw new Error('Tài khoản này đã được tặng trứng rồng rồi.'); write('mot.gifts.v1', [...ds, id]);
+    },
+    async dsTrungRong() { require('admin'); return read('mot.gifts.v1', []); },
+    async nopXepBac(lv, answers) {
+      if (import.meta.env.VITE_BACKEND === 'supabase') throw new Error('Không dùng ở bản thật.');
+      const [{ cham, DAT }, { xepBac }] = await Promise.all([import('../../functions/api/xep-bac.js'), import('virtual:mot-cau-hinh')]);
+      const dung = xepBac ? cham(xepBac[lv], answers) : DAT; if (dung === null) throw new Error('Bài làm chưa đủ câu, bạn làm lại nhé.');
+      return { dung, dat: dung >= DAT, user: dung >= DAT ? await this.placementPass(lv) : null };
     },
     async updateProfile({ name }) {
       const cur = me(); if (!cur) throw new Error('Chưa đăng nhập.');

@@ -7,11 +7,6 @@ const MAU = {
 };
 export const khungPet = (loai, bac = 1) => (loai === 'mot' && bac < 3 ? '110 -6 260 352' : bac > 4 ? '66 -74 348 432' : '110 -66 260 412');
 export const BAC = ['Sơ sinh', 'Nhỏ', 'Lớn', 'Tinh anh', 'Hào quang', 'Huyền thoại'];
-export const MON = [
-  { k: 'baozi', h: '包子', p: 'bāozi', v: 'bánh bao', gia: 5, he: 1 }, { k: 'jiaozi', h: '饺子', p: 'jiǎozi', v: 'sủi cảo', gia: 10, he: 1.3 },
-  { k: 'kaoya', h: '烤鸭', p: 'kǎoyā', v: 'vịt quay', gia: 20, he: 1.7 }, { k: 'naicha', h: '奶茶', p: 'nǎichá', v: 'trà sữa', gia: 30, he: 2 },
-  { k: 'renshen', h: '人参', p: 'rénshēn', v: 'nhân sâm', gia: 45, he: 2.5 }, { k: 'xiantao', h: '仙桃', p: 'xiāntáo', v: 'đào tiên', gia: 60, he: 3 },
-];
 /** Hình món ăn, tâm (0,0), rộng khoảng 70 */
 export const hinhMon = (k) => ({
   baozi: '<path class="o" d="M-34 20C-36-4-16-10 0-18 16-10 36-4 34 20 31 34-31 34-34 20Z" fill="#fffaf0"/><path d="M0-14V-1M-13-6l6 10M13-6 7 4" stroke="#d9b48a" stroke-width="4" stroke-linecap="round"/>',
