@@ -11,7 +11,7 @@ float tr=cua(.78,.92,.03,r)*smoothstep(.8,1.,u.y);d+=tr*vec2(.024*sin(t*2.7+3.),
 float t2=smoothstep(.85,.98,r)*cua(.74,.9,.04,u.y);d.y+=t2*.03*sin(t*2.7+1.2);
 d.x/=z.x;u-=d;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)discard;gl_FragColor=texture2D(s,u)*m*w;}`;
 // [chiều dài so với khổ gốc, mép trái của bờm/khăn, tâm chân sau, chân sau bắt đầu từ]
-export const DANG = { bay: [1, 0.56, 0.415, 0.78], 'bay-ao': [1, 0.56, 0.415, 0.78], bay3: [1, 0.5, 0.42, 0.78], bay4: [1.37, 0.5, 0.47, 0.74], bay5: [1.9, 0.12, 0.42, 0.68], bay6: [2.64, 0.12, 0.33, 0.68] };
+export const DANG = { bay: [1, 0.56, 0.415, 0.78], 'bay-ao': [1, 0.56, 0.415, 0.78], bay3: [1, 0.5, 0.42, 0.78], bay4: [1.37, 0.5, 0.47, 0.74], bay5: [1.9, 0.12, 0.42, 0.68], bay6: [2.64, 0.12, 0.33, 0.68], nbay5: [1.44, 0.42, 0.48, 0.72], nbay6: [1.59, 0.38, 0.51, 0.72] };
 
 for (const t of Object.keys(DANG)) DANG[t + '-ao'] ??= DANG[t];
 

@@ -15,7 +15,7 @@ export function useDao(khung, lat, b, viec, tt) {
   const [act, setAct] = useState(''), r = useRef(tt); r.current = tt;
   useEffect(() => {
     const loi = loiDi(b, viec), { diem, noi } = loi, nha = (loi.nha + diem.length + [0, 2, -3][r.current.id % 3]) % diem.length, boi = viec === 'boi', yen = matchMedia('(prefers-reduced-motion:reduce)').matches, san = khung.current.parentElement;
-    let id, truoc = 0, o = nha, [x, y] = diem[nha], hx = x, hy = y, ds = [], kieu = '', cho = performance.now() + 1200 + Math.random() * 2500, huong = 1, nga = 0, w = san.clientWidth;
+    let id, truoc = 0, o = nha, [x, y] = diem[nha], hx = x, hy = y, ds = [], kieu = '', cho = performance.now() + 1200 + Math.random() * 2500, huong = 1, nga = 0, ne = 0, w = san.clientWidth;
     const ro = new ResizeObserver(() => { w = san.clientWidth; }); ro.observe(san);
     const dat = (k) => { if (k !== kieu) { kieu = k; setAct(k); } };
     const buoc = (ms) => {
@@ -40,8 +40,10 @@ export function useDao(khung, lat, b, viec, tt) {
       const m = nhay ? 1 : 1 - Math.exp(-dt * 3.2); hx += (x - hx) * m; hy += (y - hy) * m; // bay thì ôm cua mềm
       nga += ((boi ? 0.05 * Math.sin(ms / 620) : kieu === 'di' && !nhay ? Math.max(-0.3, Math.min(0.3, dy * 0.55)) : 0) - nga) * (1 - Math.exp(-dt * 3));
       const co = 0.78 + 0.22 * Math.max(0, Math.min(1, (hy - b.xa[0]) / (b.xa[1] - b.xa[0]))), f = w / b.w; // ở xa thì nhỏ hơn
-      e.style.transform = `translate(${hx * f}px,${hy * f}px) translate(-50%,-100%)`; e.style.setProperty('--s', co.toFixed(3)); if (viec !== 'dao') e.style.zIndex = hy < b.luoi[1] + 5 ? 1 : 7; // đứng sau ruộng thì cây che phía trước
-      e.dataset.cao = hy * f < 235 ? '1' : ''; const nua = s.menu ? 112 : 80, X = hx * f; e.style.setProperty('--lech', Math.round(Math.max(nua, Math.min(w - nua, X)) - X) + 'px'); // lời nói không tràn ra ngoài khung
+      ne += ((kieu === 'di' && !nhay && s.beBay ? 1 : 0) - ne) * (1 - Math.exp(-dt * 4)); // đang bay thì giữ cả thân trong khung, không lẹm mép
+      const cv = ne > 0.01 && lat.current && lat.current.querySelector('canvas'), nt = cv ? Math.min(w / 2, (cv.offsetWidth * s.beBay * co) / 2 + 4) : 0, Z = hx * f + (Math.max(nt, Math.min(w - nt, hx * f)) - hx * f) * ne;
+      e.style.transform = `translate(${Z}px,${hy * f}px) translate(-50%,-100%)`; e.style.setProperty('--s', co.toFixed(3)); if (viec !== 'dao') e.style.zIndex = hy < b.luoi[1] + 5 ? 1 : 7; // đứng sau ruộng thì cây che phía trước
+      e.dataset.cao = hy * f < 235 ? '1' : ''; const nua = s.menu ? 112 : 80, X = Z; e.style.setProperty('--lech', Math.round(Math.max(nua, Math.min(w - nua, X)) - X) + 'px'); // lời nói không tràn ra ngoài khung
       if (lat.current) lat.current.style.transform = `scale(${co * huong},${co}) rotate(${nga.toFixed(3)}rad)`;
     };
     id = requestAnimationFrame(buoc);

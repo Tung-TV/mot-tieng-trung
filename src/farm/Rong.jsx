@@ -19,6 +19,7 @@ const HINH = {
   b1: { cao: 236, duoi: 't' }, b3: { cao: 338, duoi: 't' }, b4: { cao: 344, duoi: 't' }, b5: { cao: 350, duoi: 'p', khong: 1, dau: 0.25 }, b6: { cao: 366, khong: 1, dau: 0.62 },
   // bề ngang lúc bay tính sao cho cái đầu to đúng bằng lúc đứng
   bay3: { rong: 512, bay: 1 }, bay4: { rong: 701, bay: 1 }, bay5: { rong: 1009, bay: 1 }, bay6: { rong: 1339, bay: 1 },
+  nbay5: { rong: 762, bay: 1 }, nbay6: { rong: 806, bay: 1 }, // thân ngắn, chỉ dùng trong nông trại
 };
 // động tác riêng của từng bậc: nhân cùng một tỉ lệ để đầu luôn to bằng lúc đứng
 const TI_LE = { 1: 1, 3: 1.03, 4: 1.05, 5: 1.12, 6: 1.12 }, DONG_TAC = ['an', 'ngu', 'vo', 'doc', 'hat', 'doi'];
@@ -55,7 +56,7 @@ const beKhung = (loai, bac) => (loai === 'mot' ? MW : RONG[bac]);
 function hinhThuong(bac, act) {
   const rieng = `b${bac}-${act}`;
   if (bac === 1) return HINH[rieng] ? rieng : 'b1';
-  if (act === 'di' || act === 'chay') return bac > 2 ? 'bay' + bac : 'bay';
+  if (act === 'di' || act === 'chay') return bac > 4 ? 'nbay' + bac : bac > 2 ? 'bay' + bac : 'bay';
   if (bac > 2) return HINH[rieng] ? rieng : 'b' + bac;
   return HINH[act] || KHUNG[act] ? act : 'dung';
 }
@@ -131,6 +132,8 @@ function hoa(c, tam, lop, cu, moi, p, t, k) {
   c.globalAlpha = 1;
 }
 
+/** Hình bay chiếm bao nhiêu phần bề ngang khung vẽ */
+export const beBay = (loai, bac) => (bac < 2 ? 0 : loai === 'mot' ? 0.75 : HINH[hinhThuong(bac, 'di')].rong / RONG[bac]);
 export const bacRong = (bac) => RONG[bac] || 460;
 export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = true }) {
   const ref = useRef(null), p = useRef({}), [co, setCo] = useState(0);
@@ -165,7 +168,7 @@ export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = t
     return () => { song = false; cancelAnimationFrame(id); };
   }, [co, bac, loai]);
   // nạp sẵn hình của bậc này để đổi động tác không bị chớp
-  useEffect(() => { (loai === 'mot' ? ['m' + bac, ...VIEC_MOT.filter((a) => bac > 1 || (a !== 'di' && a !== 'bay')).map((a) => `m${bac}-${a}`)] : bac === 2 ? ['dung', 'bay', 'an', 'vo-1', 'vo-2', 'vo-3', 'vo-4', 'doc', 'hat', 'doi', 'ngu'] : ['b' + bac, ...(bac > 2 ? ['bay' + bac] : []), ...DONG_TAC.map((a) => `b${bac}-${a}`)]).forEach((t) => anh(mac(t, ao))); if (bac < 6) anh(chonHinh(loai, bac + 1, 'vui')); }, [loai, bac, ao]);
+  useEffect(() => { (loai === 'mot' ? ['m' + bac, ...VIEC_MOT.filter((a) => bac > 1 || (a !== 'di' && a !== 'bay')).map((a) => `m${bac}-${a}`)] : bac === 2 ? ['dung', 'bay', 'an', 'vo-1', 'vo-2', 'vo-3', 'vo-4', 'doc', 'hat', 'doi', 'ngu'] : ['b' + bac, ...(bac > 2 ? ['bay' + bac, ...(bac > 4 ? ['nbay' + bac] : [])] : []), ...DONG_TAC.map((a) => `b${bac}-${a}`)]).forEach((t) => anh(mac(t, ao))); if (bac < 6) anh(chonHinh(loai, bac + 1, 'vui')); }, [loai, bac, ao]);
   return <canvas ref={ref} className={className} style={{ '--rg': beKhung(loai, bac) / 460, '--vua': vua }} width={beKhung(loai, bac)} height={H} aria-hidden="true" />;
 }
 

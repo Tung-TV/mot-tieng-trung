@@ -9,7 +9,7 @@ import { BO_CUC, cuDong, oHinh, tranh, viTri } from '../farm/scene.js';
 import { Troi, useThoiTiet } from '../farm/Troi.jsx';
 import { useDao } from '../farm/dao.js';
 import { BAC, hinhPet, khungPet } from '../farm/petArt.js';
-import { Rong, anh, coAo, coHinh } from '../farm/Rong.jsx';
+import { Rong, anh, beBay, coAo, coHinh } from '../farm/Rong.jsx';
 import '../styles/farm.css';
 import '../styles/pet.css';
 
@@ -47,7 +47,7 @@ const CO_BAC = [1, 0.6, 0.66, 0.74, 0.82, 0.9, 0.97]; // độ to ngoài vườn
 /** Một con đang ở ngoài vườn: tự nhảy, bay, bơi hay làm vườn */
 function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
   const khung = useRef(null), lat = useRef(null), bac = p.bac, rong = p.pet !== 'tho', no = p.an === nay, boi = p.viec === 'boi';
-  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac, rong, dung: !!act || dung, gap: !!act, menu: !!menu }), html = useMemo(() => (rong ? '' : hinhPet(p.pet, bac, p.mon)), [rong, p.pet, bac, p.mon]);
+  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac, rong, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: rong ? beBay(p.pet, bac) : 0 }), html = useMemo(() => (rong ? '' : hinhPet(p.pet, bac, p.mon)), [rong, p.pet, bac, p.mon]);
   const yen = no ? 'vui' : 'doi', tt = act || (di === 'boi' ? 'vui' : di) || (p.viec === 'vuon' ? 'vui' : yen), loi = LOI[act || yen];
   return (
     <div className={'nt-di ' + p.viec + (di && !act ? ' dangdi' : '') + (menu ? ' mo' : '') + (chinh ? ' chinh' : '')} ref={khung} style={{ width: b.thu[2] + 'cqw' }}>
