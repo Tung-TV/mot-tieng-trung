@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext.jsx';
 import { isLegacy, useRoute } from './router.jsx';
 import LegacyView from './pages/LegacyView.jsx';
@@ -6,6 +6,7 @@ import Lesson from './pages/Lesson.jsx';
 import Course from './pages/Course.jsx';
 import Community from './pages/Community.jsx';
 import GameRun from './pages/GameRun.jsx';
+import FarmLock from './pages/FarmLock.jsx';
 import { Header, TopNav, Banner } from './components/Header.jsx';
 import { AuthModal, ConfirmDialog, Toasts } from './components/Overlays.jsx';
 import Home from './pages/Home.jsx';
@@ -18,11 +19,18 @@ import StageDetail from './pages/StageDetail.jsx';
 import Upgrade, { UpgradeModal } from './pages/Upgrade.jsx';
 import { SupportFab } from './components/Support.jsx';
 import { PlacementFab } from './components/Placement.jsx';
+import { canLearn } from './services/model.js';
 
-const TITLES = { '/': 'Học tiếng Trung từ số 0', '/kho': 'Kho tài liệu', '/bo-thu': 'Học 214 bộ thủ', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/hskk-trung-cap': 'HSKK trung cấp', '/hskk-cao-cap': 'HSKK cao cấp', '/cau-shadowing': '600 câu Shadowing', '/dia-diem-thi': 'Địa điểm thi HSK', '/tro-choi-nghe': 'Trò chơi luyện nghe' };
+// Nông trại và thú cưng chỉ dành cho Học viên nên tách riêng, người khác không phải tải.
+// Web vừa cập nhật mà trang còn mở bản cũ thì tệp cũ không còn: báo tải lại chứ không để trắng trang.
+const TaiLai = () => <section className="sk soon"><div className="soon-e">🔄</div><h2>Chưa mở được nông trại</h2><p>Web vừa được cập nhật hoặc mạng yếu, bạn tải lại trang nhé.</p><div className="soon-a"><button className="btn-p" type="button" onClick={() => location.reload()}>Tải lại</button></div></section>;
+const Farm = lazy(() => import('./pages/Farm.jsx').catch(() => ({ default: TaiLai })));
+const PetGuide = lazy(() => import('./components/PetGuide.jsx').then((m) => ({ default: m.PetGuide })).catch(() => ({ default: () => null })));
+
+const TITLES = { '/': 'Học tiếng Trung từ số 0', '/kho': 'Kho tài liệu', '/bo-thu': 'Học 214 bộ thủ', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/hskk-trung-cap': 'HSKK trung cấp', '/hskk-cao-cap': 'HSKK cao cấp', '/cau-shadowing': '600 câu Shadowing', '/dia-diem-thi': 'Địa điểm thi HSK', '/tro-choi-nghe': 'Trò chơi luyện nghe', '/nong-trai': 'Nông trại' };
 
 function Shell() {
-  const { content, error } = useApp();
+  const { content, error, user } = useApp();
   const path = useRoute();
   const isAdmin = path === '/admin' || path.startsWith('/admin/');
 
@@ -46,12 +54,13 @@ function Shell() {
   else if (path === '/khoa-hoc') page = <Course />;
   else if (path === '/cong-dong') page = <Community />;
   else if (path === '/tro-choi-nghe') page = <GameRun />;
+  else if (path === '/nong-trai') page = canLearn(user) ? <Suspense fallback={<section className="sk soon"><p>Đang mở nông trại…</p></section>}><Farm /></Suspense> : <FarmLock />;
   else if (isLegacy(path)) page = <LegacyView path={path} />;
   else page = <ComingSoon path={path} />;
 
   return (
     <div className={'page' + (isAdmin ? ' page-adm' : '')}>
-      <Header />
+      <Header path={path} />
       {!isAdmin && <TopNav path={path} />}
       {!isAdmin && path === '/' && <Banner />}
       {page}
@@ -59,7 +68,8 @@ function Shell() {
       <AuthModal />
       <UpgradeModal />
       {!isAdmin && <SupportFab />}
-      {!isAdmin && <PlacementFab />}
+      {!isAdmin && path !== '/nong-trai' && <PlacementFab />}
+      {!isAdmin && canLearn(user) && <Suspense fallback={null}><PetGuide path={path} /></Suspense>}
       <ConfirmDialog />
       <Toasts />
     </div>

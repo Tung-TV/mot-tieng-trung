@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { hrefOf, navigate } from '../router.jsx';
 import { ROLE_LABEL } from '../services/util.js';
+import '../styles/farm-link.css';
 import { NotificationBell } from './Notifications.jsx';
 
 const NAV = [
@@ -16,7 +17,7 @@ const navKey = (p) => (/^\/bai-hoc/.test(p) ? '/khoa-hoc' : /^\/(on-tap|bo-thu|l
 const navOn = (p, r) => { const k = navKey(p); return k === r || (r !== '/' && k.startsWith(r + '/')); };
 const styleObj = (s) => Object.fromEntries(s.split(';').map((x) => x.split(':')));
 
-export function Header() {
+export function Header({ path }) {
   const { user, auth, setAuthOpen, content, tier } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -34,6 +35,10 @@ export function Header() {
     <header className="topbar">
       <a className="brand" href="#/" aria-label="Mọt Tiếng Trung - Trang chủ"><img src={img.logo} alt="Mọt Tiếng Trung - Kho tài liệu tự học" /></a>
       <div className="acct">
+        {(tier === 'student' || tier === 'staff') && <a className="farm-lk" href="#/nong-trai" aria-label="Nông trại" aria-current={path === '/nong-trai' ? 'page' : undefined}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a1d1a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21v-9" /><path d="M12 13C12 8 8.500 6 4 6c0 5 3 7.500 8 7" /><path d="M12 11c0-4.500 3-7 8-7 0 5-3 7.500-8 7" /><path d="M6 21h12" /></svg>
+          <span>Nông trại</span>
+        </a>}
         <a className="com" href="#/cong-dong">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><circle cx="17" cy="9" r="2.4" /><path d="M17.5 14.2c2.2.3 3.5 2 3.5 4.3" /></svg>
           Cộng đồng
