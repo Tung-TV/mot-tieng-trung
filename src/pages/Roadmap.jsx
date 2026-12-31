@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import { navigate } from '../router.jsx';
 import RoadmapGift from '../components/RoadmapGift.jsx';
 import MOUNTAIN from '../data/mountain.svg.js';
-import { byButton, canEnterStage, stageLevel, stageStates } from '../services/model.js';
-import { Boxes, Chip, InfoBlock, Sections, BrText } from '../components/StageParts.jsx';
+import GIFT from '../components/giftBtn.js';
+import { Prep, LevelTest } from '../components/RoadmapKit.jsx';
+import { byButton, canEnterStage, isHskLevel, lessonState, stageLevel, stageStates } from '../services/model.js';
+import { Chip, InfoBlock, LessonList, Sections, BrText } from '../components/StageParts.jsx';
 
 const PHASES = [['Bắt đầu', 'Chuẩn bị', '#7fc8a9'], ['Nhập môn', 'Pinyin', '#ecb857'], ['HSK 1–3', 'Sơ cấp', '#74b5e4'], ['HSK 4–6', 'Trung cấp', '#b86fa3'], ['HSK 7–9', 'Cao cấp', '#c0392b']];
 
@@ -12,11 +14,7 @@ function GiftCta() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="rm-cta" onClick={() => setOpen(true)}>
-        <span className="gf">🎁</span>
-        <span className="tx"><b>NHẬN NGAY LỘ TRÌNH</b><small>Làm nhiệm vụ nhỏ · nhận file Lộ trình học tiếng Trung cho người mới</small></span>
-        <span className="ar">›</span>
-      </button>
+      <button type="button" className="ltc" onClick={() => setOpen(true)} dangerouslySetInnerHTML={{ __html: GIFT }} />
       {open && <RoadmapGift onClose={() => setOpen(false)} />}
     </>
   );
@@ -53,25 +51,67 @@ export function useStageStates() {
   return tier === 'staff' ? st.map((x) => (x.state === 'locked' ? { ...x, state: 'open' } : x)) : st;
 }
 
+/** Thẻ một cấp HSK: bìa giáo trình, số từ / ngữ pháp, tiến độ, danh sách bài */
+function HskCard({ s, stt, lockNote, onOpen, cardRef }) {
+  const { content, progress, tier } = useApp();
+  const [more, setMore] = useState(false);
+  const paid = tier === 'student' || tier === 'staff', lv = stageLevel(s), n = (s.lessons || []).length;
+  const seen = s.lessons.filter((_, i) => lessonState(progress, lv + '-' + (i + 1)) !== 'new').length;
+  const buy = (content.settings.affiliate || {})[s.affKey], free = s.freeLessons || [];
+  // “378 từ trong 15 bài học. Mốc cộng dồn…” → “378 từ”
+  const facts = (s.info || []).filter((r) => r[0] !== 'Giáo trình').map((r) => r[1].split(/ trong | theo |\. /)[0].replace(/^[≈+ ]+/, '')).filter((x) => /\d/.test(x) && x.length < 28);
+  return (
+    <article ref={cardRef} className={'hk' + (more ? ' mo' : '')} style={{ '--c': s.color }}>
+      <div className="hk-t">
+        {s.cover ? <img src={s.cover} alt={'Bìa giáo trình ' + s.title} loading="lazy" /> : <span className="e" aria-hidden="true">{s.emoji}</span>}
+        <div>
+          <span className="hk-k">{s.emoji} {s.key}</span>
+          <h3>{s.title}</h3>
+          <p><BrText text={s.desc} /></p>
+          <div className="hk-m">
+            <span>📖 {n} bài</span>{facts.map((f) => <span key={f}>{f}</span>)}
+            {buy && <a href={buy} target="_blank" rel="sponsored nofollow noopener">🛒 Mua giáo trình</a>}
+            {!paid && free.length > 0 && <span className="fr">🎁 Học thử bài {free.join(', ')}</span>}
+          </div>
+          <div className="hk-p"><div className="bar"><i style={{ width: Math.round((seen / n) * 100) + '%' }} /></div><small>{stt.state === 'passed' ? '✓ Đã qua bài kiểm tra' + (stt.best != null ? ' · ' + stt.best + '%' : '') : 'Đã vào học ' + seen + '/' + n + ' bài'}{stt.state === 'locked' ? ' · 🔒 ' + lockNote : ''}</small></div>
+        </div>
+      </div>
+      {more && <LessonList s={s} open />}
+      <div className="hk-b">
+        <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Thu gọn ▴' : 'Xem ' + n + ' bài học ▾'}</button>
+        <button type="button" className="v" onClick={onOpen}>{!paid && !s.free ? '🔒 Vào chặng · Học viên' : stt.state === 'locked' ? '🔒 Vào chặng' : stt.state === 'passed' ? 'Ôn lại chặng ›' : 'Vào chặng & kiểm tra ›'}</button>
+      </div>
+    </article>
+  );
+}
+
 function LearnerRoadmap() {
-  const { content, progress, setProgress, setLibQuery, toast, tier, setUpgradeOpen, user } = useApp();
+  const { content, progress, toast, tier, setUpgradeOpen, user } = useApp();
   const paid = tier === 'student' || tier === 'staff';
   const { stages, settings } = content;
   const states = useStageStates();
   const rows = useRef({});
-  const owned = progress.owned || [];
   const passedN = states.filter((x) => x.state === 'passed').length;
   const pct = stages.length ? Math.round((passedN / stages.length) * 100) : 0;
   const curIdx = Math.max(0, states.findIndex((x) => x.state === 'open'));
   const cur = stages[curIdx];
   const open = (s, i) => (!canEnterStage(s, tier) ? setUpgradeOpen(true) : states[i].state === 'locked' ? toast((byButton(stages[i - 1]) ? 'Hoàn thành chặng “' : 'Đạt bài kiểm tra chặng “') + stages[i - 1].key + '” để mở chặng này.', 'err') : navigate('/lo-trinh/' + s.id));
-  const toggleOwned = (k) => setProgress({ owned: owned.includes(k) ? owned.filter((x) => x !== k) : [...owned, k] });
-  const goLib = (keyword) => { setLibQuery(keyword || ' '); navigate('/'); };
   const jump = (id) => {
     const r = rows.current[id]; if (!r) return;
     r.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const c = r.querySelector('.stage'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+    const c = r.querySelector('.stage') || r; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
   };
+
+  // bấm một bậc ở trang chủ → cuộn tới đúng chặng
+  useEffect(() => {
+    const id = sessionStorage.getItem('mot-toi-chang'); if (!id) return undefined;
+    sessionStorage.removeItem('mot-toi-chang');
+    const t = setTimeout(() => jump(id), 350); return () => clearTimeout(t);
+  }, []);
+  const lockNote = (i) => (i > 0 ? (byButton(stages[i - 1]) ? 'Hoàn thành' : 'Qua bài kiểm tra') + ' “' + stages[i - 1].key + '” để mở' : '');
+  // các chặng HSK có bài học đứng liền nhau gom thành một nhóm thẻ
+  const isCard = (s) => isHskLevel(stageLevel(s)) && (s.lessons || []).length > 0;
+  const groups = stages.reduce((a, s, i) => { const l = a[a.length - 1]; if (isCard(s) && l && l.card) l.ix.push(i); else a.push({ card: isCard(s), ix: [i] }); return a; }, []);
 
   return (
     <section className="rm" aria-label="Lộ trình học tiếng Trung">
@@ -96,6 +136,8 @@ function LearnerRoadmap() {
         </div>
       </div>
 
+      <LevelTest stages={stages} onGo={(l) => stages[l] && jump(stages[l].id)} />
+
       <div className="sk jr">
         <div><b>Lộ trình của bạn 🚩</b><div className="cur">Đang học: <b>{cur ? cur.key + ' · ' + cur.title : '—'}</b> · đã qua {passedN}/{stages.length} chặng</div></div>
         <button className="dk" type="button" onClick={() => cur && navigate('/lo-trinh/' + cur.id)}>Tiếp tục học ›</button>
@@ -111,8 +153,20 @@ function LearnerRoadmap() {
       </div>
 
       <div className="tl">
-        {stages.map((s, i) => {
-          const stt = states[i], next = stages[i + 1], locked = stt.state === 'locked';
+        {groups.map((g) => {
+          const i = g.ix[0], s = stages[i], stt = states[i], next = stages[g.ix[g.ix.length - 1] + 1], locked = stt.state === 'locked';
+          if (g.card) {
+            const last = stages[g.ix[g.ix.length - 1]];
+            return (
+              <div key="hsk" className="row" style={{ '--a': s.color, '--b': next ? next.color : '#f2c94c' }}>
+                <div className={'node' + (g.ix.includes(curIdx) ? ' cur' : '')} style={{ background: s.color }}><span className="ne">🎓</span><span className="nk">HSK {stageLevel(s)}{last !== s ? '–' + stageLevel(last) : ''}</span></div>
+                <div className="hk-w">
+                  <div className="hk-g">{g.ix.map((k) => <HskCard key={stages[k].id} s={stages[k]} stt={states[k]} lockNote={lockNote(k)} onOpen={() => open(stages[k], k)} cardRef={(el) => (rows.current[stages[k].id] = el)} />)}</div>
+                  <p className="hk-n">Mua giáo trình qua link là ủng hộ Mọt: Mọt nhận hoa hồng nhỏ từ cửa hàng, giá bạn trả không đổi.</p>
+                </div>
+              </div>
+            );
+          }
           return (
             <div key={s.id} ref={(el) => (rows.current[s.id] = el)} className={'row' + (i === 0 ? ' first' : '')} style={{ '--a': s.color, '--b': next ? next.color : '#f2c94c' }}>
               <div className={'node' + (i === curIdx ? ' cur' : '')} style={{ background: s.color, color: s.whiteText ? '#fff' : undefined }}>
@@ -124,7 +178,7 @@ function LearnerRoadmap() {
                 {(s.info || []).length > 0 && <InfoBlock s={s} settings={settings} />}
                 <Sections s={s} />
                 {(s.boxes || []).length > 0
-                  ? <Boxes s={s} settings={settings} owned={owned} toggleOwned={toggleOwned} />
+                  ? <Prep settings={settings} documents={content.documents} />
                   : <div className="chips">{(s.chips || []).map((c) => <Chip key={c} label={c} settings={settings} />)}</div>}
                 <div className="sbar"><div className="bar" style={{ flex: 1 }}><i style={{ width: stt.state === 'passed' ? '100%' : stt.state === 'open' ? '40%' : 0 }} /></div>{STATE_LABEL[stt.pending && stt.state !== 'passed' ? 'pending' : stt.state]}{stt.best != null ? ' · điểm cao nhất ' + stt.best + '%' : ''}</div>
                 {locked ? (

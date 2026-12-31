@@ -15,11 +15,13 @@ function pickVoice() {
 if (typeof window !== 'undefined' && window.speechSynthesis) speechSynthesis.onvoiceschanged = pickVoice;
 
 export const canSpeak = () => typeof window !== 'undefined' && !!window.speechSynthesis;
-export function say(text, rate = 0.8) {
+/** done (nếu có): gọi khi đọc xong */
+export function say(text, rate = 0.8, done) {
   if (!canSpeak() || !text) return false;
   pickVoice(); speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'zh-CN'; if (voice) u.voice = voice; u.rate = rate;
+  if (done) u.onend = u.onerror = () => done();
   speechSynthesis.speak(u); return true;
 }
 export const stopSay = () => { try { speechSynthesis.cancel(); } catch { /* */ } };

@@ -39,13 +39,13 @@ Nút **“Tiếp tục với Google”** hiện trong hộp Đăng nhập / Tạ
 1. Google Cloud Console › APIs & Services › Credentials › *Create OAuth client ID* › loại **Web application**.
    - *Authorized redirect URIs*: `https://<project-ref>.supabase.co/auth/v1/callback`
 2. Supabase › Authentication › Providers › **Google** › bật, dán Client ID + Client Secret.
-3. Supabase › Authentication › URL Configuration › thêm địa chỉ web của bạn (vd. `https://mot.pages.dev/`, `http://localhost:5173/`) vào *Redirect URLs*.
+3. Supabase › Authentication › URL Configuration › thêm địa chỉ web của bạn (vd. `https://dia-chi-web-cua-ban/`, `http://localhost:5173/`) vào *Redirect URLs*.
 4. Chạy lại `docs/supabase.sql` (đã thêm cột `avatar`, `provider`; chạy lại không mất dữ liệu).
 
 Bấm nút → chuyển sang Google → quay về đúng trang đang xem, đã đăng nhập. Người mới được tạo hồ sơ vai trò *Học viên*, lấy tên + ảnh đại diện từ Google.
 
 **Cách B: chế độ lưu trên trình duyệt**
-1. Tạo OAuth client ID loại **Web application** như trên, nhưng điền *Authorized JavaScript origins* = địa chỉ web (vd. `http://localhost:5173`, `https://mot.pages.dev`). Không cần redirect URI.
+1. Tạo OAuth client ID loại **Web application** như trên, nhưng điền *Authorized JavaScript origins* = địa chỉ web (vd. `http://localhost:5173`, `https://dia-chi-web-cua-ban`). Không cần redirect URI.
 2. Thêm vào `.env`: `VITE_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com`, rồi build lại.
 
 Lưu ý cách B: trang kiểm tra token có đúng do Google cấp cho Client ID của bạn và còn hạn, nhưng chữ ký token chỉ kiểm được ở máy chủ. Vì mọi dữ liệu vốn nằm trong trình duyệt nên cách này hợp cho bản thử; khi có nhiều người dùng thật hãy dùng cách A.

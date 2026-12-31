@@ -62,7 +62,7 @@ export default function MyLibrary() {
         <div className="head"><span>Tài liệu đã lưu <small>{docs.length} tài liệu</small></span></div>
         <div className="grid">
           {docs.length ? docs.map((d, k) => <DocCard onLocked={locked} key={d.id} doc={d} idx={k} hot={hot.has(d.id)} maxDl={maxDl} saved onSave={() => toggleSave(d.id)} onDownload={() => download(d.id)} />)
-            : <p className="empty">Chưa có tài liệu nào. Bấm ♡ trên thẻ tài liệu ở <a href="#/">Kho tài liệu</a> để lưu lại.</p>}
+            : <p className="empty">Chưa có tài liệu nào. Bấm ♡ trên thẻ tài liệu ở <a href="#/kho">Kho tài liệu</a> để lưu lại.</p>}
         </div>
       </main>
 

@@ -1,7 +1,7 @@
 // Sinh ảnh minh hoạ SVG cho thẻ tài liệu — chuyển nguyên từ file HTML gốc, thêm lọc ký tự an toàn
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const col = (v) => (/^#[0-9a-f]{3,8}$/i.test(v || '') ? v : '#3b82d6');
-export const FM={PDF:{c:"#d93025",l:"PDF"},PPT:{c:"#e8590c",l:"PPT"},SHEET:{c:"#1e8e3e",l:"SHEET"},DOCX:{c:"#2b6cb0",l:"DOCX"}};
+export const FM={PDF:{c:"#d93025",l:"PDF"},PPT:{c:"#e8590c",l:"PPT"},SHEET:{c:"#1e8e3e",l:"SHEET"},DOCX:{c:"#2b6cb0",l:"DOCX"},VIDEO:{c:"#7c3aed",l:"VIDEO"},AUDIO:{c:"#0891b2",l:"AUDIO"},FONT:{c:"#6b7280",l:"FONT"}};
 export function ficon(f,w){var m=FM[f]||FM.PDF,c=m.c,l=m.l,fs=l.length>4?8.5:11;return '<svg width="'+w+'" height="'+Math.round(w*1.17)+'" viewBox="0 0 48 56" aria-hidden="true"><path d="M6 3h26l13 13v37a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#fff" stroke="'+c+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 3v13h13" fill="#ececec" stroke="'+c+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 14h14M11 20h10" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round"/><rect x="4" y="29" width="41" height="17" rx="2.5" fill="'+c+'"/><text x="24.5" y="41" font-size="'+fs+'" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">'+l+'</text></svg>'}
 export function art(a,i){var k=a[0],l1=esc(a[1]),l2=esc(a[2]),ch=esc(a[3]),c=col(a[4]),s='',id='k'+i;
 function T(x,y,v,fs,fill,wt,op,anc){return '<text x="'+x+'" y="'+y+'" font-size="'+fs+'" text-anchor="'+(anc||"middle")+'" fill="'+fill+'" font-weight="'+(wt||700)+'" opacity="'+(op||1)+'" font-family="system-ui,sans-serif">'+v+'</text>'}

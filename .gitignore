@@ -2,3 +2,6 @@ node_modules
 dist
 .env
 ban-thu/
+
+# gói nội dung nhập vào CMS (có bài học của học viên) — không đưa lên GitHub
+nhap-cms/

@@ -5,14 +5,14 @@ import { ROLE_LABEL } from '../services/util.js';
 import { NotificationBell } from './Notifications.jsx';
 
 const NAV = [
-  { r: '/', cls: 'n1', s: '--bg1:#d6e9fd;--bg2:#b9d8f8;--tc:#1f4f9a;--sc:#c1440e', ck: '#3b82d6', b: ['KHO TÀI LIỆU', 'TIẾNG TRUNG'], sm: 'MIỄN PHÍ 100%', img: 'nav1', sh: 'Tài liệu' },
+  { r: '/kho', cls: 'n1', s: '--bg1:#d6e9fd;--bg2:#b9d8f8;--tc:#1f4f9a;--sc:#c1440e', ck: '#3b82d6', b: ['KHO TÀI LIỆU', 'TIẾNG TRUNG'], sm: 'MIỄN PHÍ 100%', img: 'nav1', sh: 'Tài liệu' },
   { r: '/lo-trinh', cls: 'n2', s: '--bg1:#fde5b8;--bg2:#fbd08a;--tc:#b3541a;--sc:#5a3a1a', ck: '#f0a030', b: ['LỘ TRÌNH HỌC', 'TIẾNG TRUNG'], sm: 'DÀNH CHO NGƯỜI MỚI', img: 'nav2', sh: 'Lộ trình' },
   { r: '/khoa-hoc', cls: 'n5', s: '--bg1:#ef4b3a;--bg2:#b3241b;--tc:#fff;--sc:#fff', ck: '#ffd24a', b: ['KHÓA HỌC', 'HSK 1–6'], sm: 'Chỉ 1K/ngày', hot: true, emoji: '🎓', sh: 'Khóa học' },
   { r: '/on-tap', cls: 'n3', s: '--bg1:#d8f3d3;--bg2:#bde8b6;--tc:#1f7a2f;--sc:#2f5d34', ck: '#3fae49', b: ['ÔN TẬP', 'TIẾNG TRUNG'], sm: 'Luyện từ vựng, nghe, nói, đọc, viết', img: 'nav3', sh: 'Ôn tập' },
   { r: '/cong-dong', cls: 'n4', s: '--bg1:#f1dcf8;--bg2:#e4c3f1;--tc:#7b2f9c;--sc:#7b2f9c', ck: '#a855c7', b: ['CỘNG ĐỒNG', 'HỌC TIẾNG TRUNG'], sm: 'GIAO LƯU & CHIA SẺ', img: 'nav4', sh: 'Cộng đồng' },
 ];
 // trang luyện tập thuộc mục Ôn tập; bài học thuộc Lộ trình
-const navKey = (p) => (/^\/bai-hoc/.test(p) ? '/khoa-hoc' : /^\/(on-tap|luyen-go|shadowing|pinyin|bai-tap-pinyin|thi-hsk|dia-diem-thi|hskk|de-thi|lam-bai)/.test(p) ? '/on-tap' : p);
+const navKey = (p) => (/^\/bai-hoc/.test(p) ? '/khoa-hoc' : /^\/(on-tap|bo-thu|luyen-go|shadowing|pinyin|bai-tap-pinyin|thi-hsk|dia-diem-thi|hskk|cau-shadowing|de-thi|lam-bai)/.test(p) ? '/on-tap' : p);
 const navOn = (p, r) => { const k = navKey(p); return k === r || (r !== '/' && k.startsWith(r + '/')); };
 const styleObj = (s) => Object.fromEntries(s.split(';').map((x) => x.split(':')));
 

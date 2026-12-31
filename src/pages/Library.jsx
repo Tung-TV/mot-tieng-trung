@@ -5,7 +5,7 @@ import DonateBox from '../components/DonateBox.jsx';
 import { nrm, shownDl } from '../services/util.js';
 import { navigate } from '../router.jsx';
 
-const TB = [['ALL', 'Tất cả'], ['PDF', 'PDF'], ['PPT', 'PPT'], ['SHEET', 'SHEET'], ['DOCX', 'DOCX']];
+const TB = [['ALL', 'Tất cả'], ['PDF', 'PDF'], ['PPT', 'PPT'], ['SHEET', 'SHEET'], ['DOCX', 'DOCX'], ['VIDEO', 'VIDEO'], ['AUDIO', 'AUDIO'], ['FONT', 'FONT']];
 const PER = 12;
 
 export function useDocActions() {
@@ -60,6 +60,7 @@ export default function Library() {
 
   return (
     <div id="v-kho">
+      <button className="back" type="button" onClick={() => navigate('/')}>‹ Trang chủ</button>
       <section className="hero hero2" id="hero-kho">
         <span className="tag">Kho tài liệu cùng Mọt</span>
         <h1>Khám phá tài liệu cùng <span>MỌT TIẾNG TRUNG</span></h1>
@@ -82,7 +83,7 @@ export default function Library() {
         <DonateBox zoom={zoom} setZoom={setZoom} />
         <main className="panel">
           <div className="tabs" role="toolbar" aria-label="Lọc theo định dạng">
-            {TB.map(([f, l]) => (
+            {TB.filter(([f]) => f === 'ALL' || docs.some((d) => d.format === f)).map(([f, l]) => (
               <button key={f} type="button" className={'tab' + (tab === f ? ' on' : '')} onClick={() => { setTab(f); setPage(1); }}>
                 {f === 'ALL' ? <span className="ti" aria-hidden="true">🗂️</span> : <FileIcon f={f} w={15} />}
                 {l}<span className="ct">{f === 'ALL' ? docs.length : docs.filter((d) => d.format === f).length}</span>

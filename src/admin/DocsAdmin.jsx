@@ -36,6 +36,7 @@ function DocForm({ initial, onSave, onClose }) {
         </div>
         <div>
           <div className="art-prev" style={{ '--fc': d.art.color }}><div className="cd-img"><DocArt doc={d} idx="preview" /></div></div>
+          <Field label="Ảnh bìa (tuỳ chọn)" hint="Link ảnh hoặc tệp có sẵn trong web, VD kho/c01.jpg. Để trống thì dùng ảnh minh hoạ vẽ sẵn bên dưới."><input value={d.cover || ''} onChange={(e) => set('cover', e.target.value.trim())} /></Field>
           <Field label="Kiểu ảnh minh hoạ">
             <select value={d.art.kind} onChange={(e) => setArt('kind', e.target.value)}>{ARTKIND.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select>
           </Field>

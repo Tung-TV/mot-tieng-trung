@@ -21,8 +21,8 @@ function textToVocab(t = '') {
   });
   return out;
 }
-const blank = (lv, n) => ({ id: lv + '-' + n, level: lv, n, title: '', vi: '', free: false, videos: [], vocab: [], write: '', grammar: [], quiz: [], speak: [] });
-const TAB = [['chung', 'Chung & video'], ['vocab', 'Từ vựng'], ['write', 'Luyện viết'], ['grammar', 'Ngữ pháp'], ['quiz', 'Bài tập'], ['speak', 'Luyện nói']];
+const blank = (lv, n) => ({ id: lv + '-' + n, level: lv, n, title: '', vi: '', free: false, videos: [], vocab: [], write: '', grammar: [], quiz: [], speak: [], reading: null });
+const TAB = [['chung', 'Chung & video'], ['vocab', 'Từ vựng'], ['write', 'Luyện viết'], ['grammar', 'Ngữ pháp'], ['quiz', 'Bài tập'], ['speak', 'Luyện nói'], ['read', 'Bài đọc']];
 
 function GrammarEdit({ g, onChange, onDel, i }) {
   const set = (k, v) => onChange({ ...g, [k]: v });
@@ -38,6 +38,29 @@ function GrammarEdit({ g, onChange, onDel, i }) {
       <Field label="Mẹo"><input value={g.tip || ''} onChange={(e) => set('tip', e.target.value)} /></Field>
       <button type="button" className="btn-d small" onClick={onDel}>Xoá điểm ngữ pháp</button>
     </div>
+  );
+}
+
+// Bài đọc: tiêu đề, các câu (dòng trống = xuống đoạn), câu hỏi trắc nghiệm
+const readRows = (x = []) => x.map((s) => (s ? s.join(' | ') : '')).join('\n');
+const textToRead = (t) => t.split('\n').map((l) => (l.trim() ? textToRows(l)[0] : null)).filter((s, i, a) => s || (a[i - 1] && i < a.length - 1));
+function ReadEdit({ r, onChange }) {
+  const v = r || { t: ['', '', ''], x: [], q: [] };
+  const setQ = (i, q) => onChange({ ...v, q: v.q.map((y, j) => (j === i ? q : y)) });
+  return (
+    <>
+      <Field label="Tiêu đề — “中文 | nghĩa | pinyin”"><input defaultValue={(v.t || []).join(' | ')} onBlur={(e) => onChange({ ...v, t: textToRows(e.target.value || ' | ')[0] || ['', '', ''] })} /></Field>
+      <Field label="Bài đọc — mỗi dòng một câu “中文 | pinyin từng chữ | nghĩa”" hint="Dòng trống = xuống đoạn (HSK4 trở lên). Hội thoại: bắt đầu bằng “老师：…”, phần nghĩa bắt đầu bằng “Thầy: …”."><textarea rows={12} defaultValue={readRows(v.x)} onBlur={(e) => onChange({ ...v, x: textToRead(e.target.value) })} /></Field>
+      {(v.q || []).map((q, i) => (
+        <div key={i} className="sec-edit">
+          <Field label={'Câu hỏi ' + (i + 1) + ' — “中文 | pinyin | nghĩa”'}><input defaultValue={[q.q, q.p, q.v].join(' | ')} onBlur={(e) => { const [a, p, m] = textToRows(e.target.value || ' | ')[0]; setQ(i, { ...q, q: a, p, v: m }); }} /></Field>
+          <Field label="Lựa chọn — mỗi dòng “đáp án | pinyin”, thêm * ở đầu đáp án đúng"><textarea rows={3} defaultValue={(q.o || []).map((o, j) => (j === q.a ? '*' : '') + o + (q.op && q.op[j] ? ' | ' + q.op[j] : '')).join('\n')} onBlur={(e) => { const ls = textToRows(e.target.value, 2); setQ(i, { ...q, o: ls.map((x) => x[0].replace(/^\*/, '').trim()), op: ls.map((x) => x[1]), a: Math.max(0, ls.findIndex((x) => x[0].startsWith('*'))) }); }} /></Field>
+          <Field label="Giải thích"><input defaultValue={q.why || ''} onBlur={(e) => setQ(i, { ...q, why: e.target.value })} /></Field>
+          <button type="button" className="btn-d small" onClick={() => onChange({ ...v, q: v.q.filter((_, j) => j !== i) })}>Xoá câu hỏi</button>
+        </div>
+      ))}
+      <button type="button" className="btn-s small" onClick={() => onChange({ ...v, q: [...(v.q || []), { q: '', p: '', v: '', o: ['', ''], a: 0, why: '', op: [] }] })}>+ Thêm câu hỏi</button>
+    </>
   );
 }
 
@@ -111,6 +134,7 @@ function LessonEditor({ initial, onSave, onClose }) {
           </>
         )}
         {tab === 'speak' && <Field label="Câu luyện nói — mỗi dòng “中文 | pinyin | nghĩa”"><textarea rows={12} defaultValue={rowsToText(l.speak)} onBlur={(e) => set('speak', textToRows(e.target.value))} /></Field>}
+        {tab === 'read' && <ReadEdit r={l.reading} onChange={(x) => set('reading', x)} />}
         <div className="form-act"><button type="button" className="btn-s" onClick={onClose}>Huỷ</button><button className="btn-p" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu bài học'}</button></div>
       </form>
     </Modal>
@@ -158,7 +182,7 @@ export default function LessonsAdmin() {
           <button type="button" className="btn-s" onClick={exportLv} disabled={!list}>⬇ Xuất {levelName(stage, lv)}</button>
         </div>
       </div>
-      <p className="note-box">Mỗi bài: video bài giảng (ghim giữa trang) + 5 phần ôn tập. Tên bài sửa ở đây sẽ cập nhật luôn danh sách bài trong lộ trình. Bài đánh dấu <b>🎁 Miễn phí</b> ai cũng học được; còn lại chỉ Học viên. Dữ liệu gốc từ bản HTML nằm ở thư mục <code>data/lessons</code> của dự án — dùng nút “Nhập dữ liệu” để đưa vào lần đầu.</p>
+      <p className="note-box">Mỗi bài: video bài giảng (ghim giữa trang) + 6 phần ôn tập. Tên bài sửa ở đây sẽ cập nhật luôn danh sách bài trong lộ trình. Bài đánh dấu <b>🎁 Miễn phí</b> ai cũng học được; còn lại chỉ Học viên. Dữ liệu gốc từ bản HTML nằm ở thư mục <code>data/lessons</code> của dự án — dùng nút “Nhập dữ liệu” để đưa vào lần đầu.</p>
       <div className="seg">
         {levels.map((s) => <button key={s.id} type="button" className={stageLevel(s) === lv ? 'on' : ''} onClick={() => setLv(stageLevel(s))}>{s.title} · {s.key}</button>)}
         <button type="button" className="seg-add" onClick={() => setAddLv(true)} title="Thêm cấp mới">＋ Thêm cấp</button>
@@ -166,7 +190,7 @@ export default function LessonsAdmin() {
       {!list ? <p className="muted">Đang tải…</p> : (
         <div className="tbl-wrap">
           <table className="tbl-adm">
-            <thead><tr><th>Bài</th><th>Tên bài</th><th>Video</th><th>Từ vựng</th><th>Viết</th><th>Ngữ pháp</th><th>Bài tập</th><th>Nói</th><th>Quyền</th><th /></tr></thead>
+            <thead><tr><th>Bài</th><th>Tên bài</th><th>Video</th><th>Từ vựng</th><th>Viết</th><th>Ngữ pháp</th><th>Bài tập</th><th>Nói</th><th>Đọc</th><th>Quyền</th><th /></tr></thead>
             <tbody>
               {[...rows, ...extra].map((l) => (
                 <tr key={l.id} className={l.missing ? 'row-miss' : ''}>
@@ -178,6 +202,7 @@ export default function LessonsAdmin() {
                   <td>{(l.grammar || []).length || '—'}</td>
                   <td>{(l.quiz || []).length || '—'}</td>
                   <td>{(l.speak || []).length || '—'}</td>
+                  <td>{l.reading ? '📖' : '—'}</td>
                   <td>{l.missing ? <span className="pill-s off">Chưa có nội dung</span> : l.free ? <span className="pill-s on">🎁 Miễn phí</span> : <span className="pill-s warn">⭐ Học viên</span>}</td>
                   <td className="acts"><button type="button" className="btn-s small" onClick={() => setEdit(l)}>{l.missing ? 'Soạn' : 'Sửa'}</button></td>
                 </tr>

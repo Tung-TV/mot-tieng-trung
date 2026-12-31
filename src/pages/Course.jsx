@@ -12,6 +12,7 @@ const PARTS = [['🎬', 'Video bài giảng', 'Xem ngay trên web, ghim video kh
   'Nghe hiểu': 'Nghe từ và chọn nghĩa đúng, luyện phản xạ tai nghe',
   'Ngữ pháp': 'Điểm ngữ pháp kèm ví dụ có giọng đọc và bài tập',
   'Luyện nói': 'Nói theo câu mẫu, máy nhận giọng và chấm độ giống',
+  'Bài đọc': 'Bài đọc ngắn dùng từ mới của bài, nghe từng câu, trả lời câu hỏi có giải thích',
 }[t]])];
 const FAQ = [
   ['Học trên thiết bị nào?', 'Máy tính, điện thoại, máy tính bảng — chỉ cần trình duyệt. Tiến độ lưu theo tài khoản nên đổi thiết bị vẫn học tiếp đúng chỗ.'],
@@ -66,8 +67,8 @@ export default function Course() {
         <div className="kc-hero-l">
           <span className="kc-badge">KHOÁ HỌC MỌT TIẾNG TRUNG</span>
           <h1>Trọn bộ <mark>HSK 1–6</mark><br />học là đỗ HSK</h1>
-          <p>Học theo giáo trình chuẩn HSK 3.0: mỗi bài có video bài giảng ngay trên web và 5 phần ôn tập — viết, từ vựng, nghe, ngữ pháp, nói. Học đến đâu, Mọt nhớ tiến độ đến đó.</p>
-          <div className="kc-stats"><span><b>{levels.length}</b> cấp</span><span><b>{total}</b> bài học</span><span><b>6</b> phần mỗi bài</span></div>
+          <p>Học theo giáo trình chuẩn HSK 3.0: mỗi bài có video bài giảng ngay trên web và 6 phần ôn tập — viết, từ vựng, nghe, ngữ pháp, nói, đọc. Học đến đâu, Mọt nhớ tiến độ đến đó.</p>
+          <div className="kc-stats"><span><b>{levels.length}</b> cấp</span><span><b>{total}</b> bài học</span><span><b>7</b> phần mỗi bài</span></div>
           <div className="row-btns">
             {cta}
             {!paid && firstFree && <button type="button" className="btn-s" onClick={() => navigate('/bai-hoc/' + stageLevel(firstFree) + '/' + firstFree.freeLessons[0])}>Học thử miễn phí</button>}

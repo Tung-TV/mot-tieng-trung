@@ -78,3 +78,34 @@ body:has(.page:not(.page-adm)){background-image:linear-gradient(rgba(214,203,170
   .page:not(.page-adm) .nv.n5 .nv-e{width:30px;height:30px;font-size:18px}
   .page:not(.page-adm) .nv.n5 .n5-pill{font-size:11px;padding:1px 7px;white-space:nowrap}
 }
+
+/* Ảnh bìa sách trên thẻ tài liệu (bản HTML mới) */
+/* ===== Kho tài liệu: bìa thật từ Excel ===== */
+.cd-img.has{height:230px}
+.cd-bk{position:relative;z-index:1;display:block;height:188px;aspect-ratio:3/4;max-width:78%;border-radius:6px 10px 10px 6px;background:#fff;padding:3px;box-shadow:0 14px 22px rgba(0,0,0,.38),-5px 0 0 rgba(0,0,0,.18) inset;transform:perspective(700px) rotateY(-9deg) rotate(-1.5deg);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;overflow:hidden}
+.cd-bk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent);z-index:2;pointer-events:none}
+.cd-bk::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-18deg);z-index:3;pointer-events:none}
+.cd-bk img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff;border-radius:4px}
+.cd:hover .cd-bk{transform:perspective(700px) rotateY(0) rotate(0) scale(1.07) translateY(-4px);box-shadow:0 20px 30px rgba(0,0,0,.45)}
+.cd:hover .cd-bk::after{animation:shine .9s ease}
+@media (max-width:560px){.cd-img.has{height:200px}}
+@media (max-width:560px){.cd-bk{height:162px}}
+@media (prefers-reduced-motion:reduce){.cd-bk,.cd:hover .cd-bk{transition:none}}
+@media (prefers-reduced-motion:reduce){.cd:hover .cd-bk::after{animation:none}}
+
+/* Trang luyện tập: khung riêng phủ kín trang, dưới các nút nổi và hộp thoại của web */
+.co-khung,.co-khung body{overflow:hidden}
+.luyen{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;z-index:5;background:var(--bg);opacity:0;pointer-events:none}
+.luyen.on{opacity:1;pointer-events:auto}
+
+/* Nút quay lại (bản HTML mới) */
+.rm .back,.sd-nav .back,#v-kho>.back{display:inline-flex;align-items:center;min-height:42px;padding:6px 16px;border:1px solid #ddd2b8;border-radius:12px;background:#fffdf8;color:#2b2a22;font:700 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 1px 2px rgba(60,45,10,.08),0 3px 10px rgba(60,45,10,.07);cursor:pointer}
+.rm .back:hover,.sd-nav .back:hover,#v-kho>.back:hover{border-color:#c4201d}
+.rm .back:focus-visible,.sd-nav .back:focus-visible,#v-kho>.back:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+#v-kho>.back{margin:18px 0 14px}
+
+/* Khung video: có ảnh bìa phía sau trong lúc trình phát tải, báo rõ khi không tải được */
+.lv-player{background-size:cover;background-position:center}
+.lv-dead{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:#fff;background:rgba(20,18,12,.88)}
+.lv-dead p{margin:0;max-width:46ch;line-height:1.5}.lv-dead div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lv-player.docked .lv-dead p{display:none}

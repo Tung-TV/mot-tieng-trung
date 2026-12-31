@@ -7,6 +7,7 @@ import Course from './pages/Course.jsx';
 import Community from './pages/Community.jsx';
 import { Header, TopNav, Banner } from './components/Header.jsx';
 import { AuthModal, ConfirmDialog, Toasts } from './components/Overlays.jsx';
+import Home from './pages/Home.jsx';
 import Library from './pages/Library.jsx';
 import Roadmap from './pages/Roadmap.jsx';
 import MyLibrary from './pages/MyLibrary.jsx';
@@ -17,7 +18,7 @@ import Upgrade, { UpgradeModal } from './pages/Upgrade.jsx';
 import { SupportFab } from './components/Support.jsx';
 import { PlacementFab } from './components/Placement.jsx';
 
-const TITLES = { '/': 'Kho tài liệu', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/dia-diem-thi': 'Địa điểm thi HSK' };
+const TITLES = { '/': 'Học tiếng Trung từ số 0', '/kho': 'Kho tài liệu', '/bo-thu': 'Học 214 bộ thủ', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/hskk-trung-cap': 'HSKK trung cấp', '/hskk-cao-cap': 'HSKK cao cấp', '/cau-shadowing': '600 câu Shadowing', '/dia-diem-thi': 'Địa điểm thi HSK' };
 
 function Shell() {
   const { content, error } = useApp();
@@ -25,7 +26,7 @@ function Shell() {
   const isAdmin = path === '/admin' || path.startsWith('/admin/');
 
   useEffect(() => {
-    document.title = 'Mọt Tiếng Trung - ' + (isAdmin ? 'Quản trị' : TITLES[path] || (path.startsWith('/lo-trinh/') ? 'Chi tiết chặng' : /^\/bai-hoc/.test(path) ? 'Bài học' : /^\/(de-thi|lam-bai|thi-hsk)/.test(path) ? 'Thi thử HSK' : 'Kho tài liệu'));
+    document.title = 'Mọt Tiếng Trung - ' + (isAdmin ? 'Quản trị' : TITLES[path] || TITLES[path.replace(/(-\d+)+$/, '')] || (path.startsWith('/lo-trinh/') ? 'Chi tiết chặng' : /^\/bai-hoc/.test(path) ? 'Bài học' : /^\/(de-thi|lam-bai|thi-hsk)/.test(path) ? 'Thi thử HSK' : 'Kho tài liệu'));
     if (!isAdmin && !/^\/(lam-bai|de-thi)/.test(path)) window.scrollTo(0, 0);
   }, [path, isAdmin]);
 
@@ -34,7 +35,8 @@ function Shell() {
 
   let page;
   if (isAdmin) page = <AdminLayout path={path} />;
-  else if (path === '/') page = <Library />;
+  else if (path === '/') page = <Home />;
+  else if (path === '/kho') page = <Library />;
   else if (path === '/lo-trinh') page = <Roadmap />;
   else if (path.startsWith('/lo-trinh/')) page = <StageDetail id={decodeURIComponent(path.slice('/lo-trinh/'.length))} />;
   else if (path === '/kho-cua-toi') page = <MyLibrary />;

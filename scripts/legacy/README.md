@@ -1,3 +1,5 @@
+> Đã thay bằng `scripts/luyen` (31/12/2026). Giữ lại để tham khảo.
+
 # Chuyển các tính năng luyện tập từ bản HTML gốc
 
 Các trang Ôn tập, Bảng Pinyin, Luyện thi HSK, Luyện gõ, Shadowing, HSKK, Khoá học, Cộng đồng và trang Bài học

@@ -17,9 +17,9 @@ export default function DocCard({ doc, idx, hot, maxDl, saved, onSave, onDownloa
   const a = doc.art || {}, m = FM[doc.format] || FM.PDF;
   return (
     <article className="cd" style={{ '--fc': a.color, animationDelay: idx * 0.045 + 's' }}>
-      <div className="cd-img">
+      <div className={'cd-img' + (doc.cover ? ' has' : '')}>
         {hasHan(a.ch) && <span className="cd-wm" aria-hidden="true">{a.ch}</span>}
-        <DocArt doc={doc} idx={doc.id} />
+        {doc.cover ? <span className="cd-bk"><img src={doc.cover} alt={'Ảnh bìa: ' + doc.name} loading="lazy" decoding="async" /></span> : <DocArt doc={doc} idx={doc.id} />}
         <span className="cd-fmt" style={{ '--fm': m.c }}><span dangerouslySetInnerHTML={{ __html: ficon(doc.format, 16) }} /><b>{m.l}</b></span>
         {doc.access === 'student' ? <span className="cd-tag pro">⭐ HỌC VIÊN</span> : hot ? <span className="cd-tag hot">🔥 HOT</span> : null}
         <span className="cd-kind">{docKind(doc.url)}</span>

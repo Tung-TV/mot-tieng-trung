@@ -10,7 +10,7 @@ export default function ComingSoon({ path }) {
       <div className="soon-e">{p.e}</div>
       <h2>{p.t}</h2>
       <p>{p.d}</p>
-      <div className="soon-a"><a className="btn-p" href="#/">Về Kho tài liệu</a><a className="btn-s" href="#/lo-trinh">Xem lộ trình học</a></div>
+      <div className="soon-a"><a className="btn-p" href="#/kho">Về Kho tài liệu</a><a className="btn-s" href="#/lo-trinh">Xem lộ trình học</a></div>
     </section>
   );
 }

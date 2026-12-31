@@ -1,69 +1,46 @@
-// Các tính năng luyện tập (Ôn tập, Pinyin, Luyện thi HSK, Luyện gõ, Shadowing, HSKK, Khoá học, Cộng đồng, Bài học)
-// chạy bằng mã gốc của bản HTML, nạp khi cần từ public/legacy/ (dữ liệu nặng tách thành gói, chỉ tải khi mở đúng trang).
+// Các trang luyện tập (Ôn tập, Pinyin, 214 bộ thủ, Luyện thi HSK, Luyện gõ, Shadowing, HSKK) chạy bằng mã gốc của
+// bản HTML trong một khung riêng phủ kín trang: public/luyen (tạo bằng scripts/luyen/build.py).
+// Khung có sẵn thanh đầu trang giống hệt web; tài khoản, ngân hàng, link cộng đồng lấy từ đây qua window.__mot.
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext.jsx';
-import { navigate } from '../router.jsx';
-import { giftOf } from '../services/model.js';
-
-export const LG_V = '20261201a';
-let loading = null;
-
-/** Nạp engine (một lần). bank: thông tin chuyển khoản lấy từ CMS */
-export function loadLegacy(bank, comm) {
-  if (comm) window.__MOT_COMM = comm;
-  if (bank) window.__MOT_BANK = { name: bank.name || '', number: bank.number || '', owner: bank.owner || '', qr: bank.qr || '' };
-  if (window.__lgReady) return Promise.resolve();
-  if (loading) return loading;
-  window.__LG_V = LG_V;
-  window.__LG_BASE = 'legacy/';
-  loading = new Promise((res, rej) => {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'legacy/lg.css?v=' + LG_V;
-    document.head.appendChild(css);
-    window.__lgOnReady = res;
-    const s = document.createElement('script');
-    s.src = 'legacy/engine.js?v=' + LG_V;
-    s.onerror = () => { loading = null; rej(new Error('Không tải được phần luyện tập. Kiểm tra mạng rồi thử lại nhé.')); };
-    document.head.appendChild(s);
-  });
-  return loading;
-}
-
-function Host({ path }) {
-  const { content, setLibQuery, tier } = useApp();
-  // tài khoản chưa là Học viên: ẩn nút vào bài học trên trang Khoá học
-  useEffect(() => { window.__lgGuest = tier !== 'student' && tier !== 'staff'; const r = document.getElementById('lg'); if (r) r.classList.toggle('lg-guest', window.__lgGuest); }, [tier, path]);
-  const slot = useRef(null);
-  const [err, setErr] = useState('');
-  const [ready, setReady] = useState(!!window.__lgReady);
-
-  useEffect(() => {
-    window.__motUpgrade = () => navigate('/nang-cap');
-    window.__motLib = (k) => { setLibQuery && setLibQuery(k); navigate('/'); };
-  }, [setLibQuery]);
-
-  useEffect(() => {
-    let alive = true, r = null;
-    loadLegacy(content.settings.bank, Object.fromEntries(giftOf(content.settings).tasks.filter((t) => t.url).map((t) => [t.k, t.url]))).then(() => {
-      if (!alive) return;
-      r = document.getElementById('lg');
-      if (r && slot.current) { slot.current.appendChild(r); r.classList.add('on'); r.classList.toggle('lg-guest', !!window.__lgGuest); }
-      setReady(true);
-      window.__lgRoute && window.__lgRoute();
-    }, (e) => alive && setErr(e.message));
-    return () => { alive = false; if (r) { r.classList.remove('on'); document.body.appendChild(r); } };
-  }, [content.settings.bank]);
-
-  useEffect(() => { if (ready && window.__lgRoute) window.__lgRoute(); }, [path, ready]);
-
-  return (
-    <div className="lg-slot" ref={slot}>
-      {!ready && !err && <div className="lg-load"><span className="spin" />Đang tải phần luyện tập…</div>}
-      {err && <section className="sk soon"><div className="soon-e">⚠️</div><h2>Chưa tải được</h2><p>{err}</p><div className="soon-a"><button className="btn-p" type="button" onClick={() => location.reload()}>Thử lại</button></div></section>}
-    </div>
-  );
-}
+import { navigate, syncHash } from '../router.jsx';
+import { communityOf } from '../services/model.js';
 
 export default function LegacyView({ path }) {
-  return <Host path={path} />;
+  const { content, user, tier, auth, setAuthOpen } = useApp();
+  const frame = useRef(null);
+  const [src] = useState(() => 'luyen/index.html#' + path.slice(1));
+  const [ready, setReady] = useState(false);
+  const bank = content.settings.bank || {};
+
+  // đặt trước khi khung nạp mã (gán ngay lúc vẽ, không đợi effect)
+  window.__mot = {
+    go: navigate,
+    sync: syncHash,
+    bank: { name: bank.name, number: bank.number, owner: bank.owner, qr: /^(data:|https?:|\/)/.test(bank.qr || '') ? bank.qr : bank.qr ? '../' + bank.qr : '' },
+    comm: Object.fromEntries(communityOf(content.settings).platforms.filter((p) => p.url).map((p) => [p.k, p.url])),
+    user: user ? { name: user.name || '', ini: (user.name || '?').trim().charAt(0).toUpperCase() } : null,
+    menu: () => (user ? [
+      tier === 'staff' ? ['🛠️ Trang quản trị (CMS)', () => navigate('/admin')] : ['📚 Kho của tôi', () => navigate('/kho-cua-toi')],
+      ...(tier === 'student' ? [['🪜 Lộ trình của tôi', () => navigate('/lo-trinh')]] : tier === 'staff' ? [] : [['🎓 Đăng ký Khoá học', () => navigate('/nang-cap')]]),
+      ['Đăng xuất', () => auth.logout()],
+    ] : [['Đăng nhập', () => setAuthOpen('login')], ['Tạo tài khoản', () => setAuthOpen('register')]]),
+  };
+  useEffect(() => { try { frame.current.contentWindow.motTK(); } catch { /* khung chưa nạp xong */ } }, [user]);
+
+  // trang ngoài đổi địa chỉ (bấm link, nút Quay lại) → khung đi theo. Phải đưa địa chỉ đầy đủ: '#…' gọi từ đây sẽ tính theo trang ngoài
+  useEffect(() => {
+    try { const w = frame.current.contentWindow; if (w.MOT_V && w.location.hash !== '#' + path.slice(1)) w.location.replace(w.location.href.split('#')[0] + '#' + path.slice(1)); } catch { /* */ }
+  }, [path]);
+  useEffect(() => {
+    document.documentElement.classList.add('co-khung');
+    return () => { document.documentElement.classList.remove('co-khung'); delete window.__mot; };
+  }, []);
+
+  return (
+    <>
+      {!ready && <div className="lg-load"><span className="spin" />Đang tải phần luyện tập…</div>}
+      <iframe ref={frame} className={'luyen' + (ready ? ' on' : '')} src={src} title="Luyện tập tiếng Trung" allow="microphone; autoplay; clipboard-write; fullscreen; encrypted-media; picture-in-picture" onLoad={() => setReady(true)} />
+    </>
+  );
 }
