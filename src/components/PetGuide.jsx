@@ -10,6 +10,7 @@ import { hinhPet, khungPet } from '../farm/petArt.js';
 import { Rong } from '../farm/Rong.jsx';
 import { beNgang, useBay } from '../farm/bay.js';
 import { beMot, useLuon } from '../farm/luon.js';
+import { useMay } from '../farm/may.js';
 import { PETS, bacCua, doc, ghi, gioNay, ngay } from '../farm/save.js';
 import { QUA_TAP, TRUYEN } from '../farm/story.js';
 import '../styles/farm.css';
@@ -30,14 +31,15 @@ export function baiTiep(stages, progress) {
 }
 
 export function PetGuide({ path }) {
-  const { user, tier, content, progress } = useApp();
-  if (!user || (tier !== 'student' && tier !== 'staff') || AN.test(path)) return null;
+  const { user, tier, content, progress, store } = useApp(), duoc = !!user && (tier === 'student' || tier === 'staff');
+  useMay(store, duoc ? user : null);
+  if (!duoc || AN.test(path)) return null;
   return <Di key={user.id} user={user} path={path} stages={content.stages} progress={progress} />;
 }
 
 function Di({ user, path, stages, progress }) {
   const [s, setS] = useState(() => doc(user));
-  useEffect(() => { const on = () => setS(doc(user)); on(); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, [user, path]);
+  useEffect(() => { const on = () => setS(doc(user)); on(); window.addEventListener('storage', on); window.addEventListener('mot-nt-moi', on); return () => { window.removeEventListener('storage', on); window.removeEventListener('mot-nt-moi', on); }; }, [user, path]);
   const { so, bai } = useMemo(() => baiTiep(stages, progress), [stages, progress]);
   const truoc = useRef(so);
   const [noi, setNoi] = useState(''); // '' | nhac | xong

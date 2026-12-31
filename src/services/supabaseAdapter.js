@@ -16,10 +16,10 @@ export function createSupabaseAdapter(url, anonKey) {
   session = readStored();
   const saveSession = (s) => { session = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch { /* */ } };
 
-  async function call(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
+  async function call(path, { method = 'GET', body, headers = {}, auth = true, keepalive = false } = {}) {
     if (auth && session && session.expires_at * 1000 < Date.now() + 30000) await refresh();
     const r = await fetch(url + path, {
-      method,
+      method, keepalive,
       // apikey: khoá publishable (sb_publishable_…) hoặc anon cũ. Authorization chỉ gửi khi đã đăng nhập (JWT của người dùng).
       headers: { apikey: anonKey, 'Content-Type': 'application/json', ...(auth && session ? { Authorization: 'Bearer ' + session.access_token } : {}), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -44,7 +44,8 @@ export function createSupabaseAdapter(url, anonKey) {
   const upsert = (table, row) => rest(table, { method: 'POST', body: row, headers: { Prefer: 'resolution=merge-duplicates,return=representation' } });
   const toUser = (p) => p && ({ id: p.id, name: p.name, email: p.email, role: p.role, status: p.status, createdAt: Date.parse(p.created_at), progress: p.progress || {}, avatar: p.avatar || '', providers: p.providers || [p.provider || 'email'], studentUntil: p.student_until ? Date.parse(p.student_until) : null });
   const toUp = (r) => r && ({ id: r.id, userId: r.user_id, name: r.name, email: r.email, code: r.code, amount: r.amount, months: r.months, status: r.status, createdAt: Date.parse(r.created_at), claimedAt: r.claimed_at && Date.parse(r.claimed_at), paidAt: r.paid_at && Date.parse(r.paid_at), confirmedBy: r.confirmed_by });
-  const rpc = (fn, body = {}) => rest('rpc/' + fn, { method: 'POST', body });
+  const rpc = (fn, body = {}, o = {}) => rest('rpc/' + fn, { method: 'POST', body, ...o });
+  const dungNguoi = (uid) => { if (!session || !session.user || session.user.id !== uid) throw new Error('Đã đổi tài khoản.'); };
   const toSub = (r) => r && ({ id: r.id, userId: r.user_id, name: r.name, email: r.email, stageId: r.stage_id, stageKey: r.stage_key, answers: r.answers || {}, items: r.items || {}, auto: r.auto, earned: r.earned, total: r.total, manualTotal: r.manual_total, status: r.status, pct: r.pct, passed: r.passed, feedback: r.feedback, createdAt: Date.parse(r.created_at), gradedAt: r.graded_at && Date.parse(r.graded_at), gradedBy: r.graded_by });
   async function storagePut(bucket, path, body, upsert = true) {
     if (session && session.expires_at * 1000 < Date.now() + 30000) await refresh();
@@ -202,6 +203,9 @@ export function createSupabaseAdapter(url, anonKey) {
       await rest('profiles?id=eq.' + p.id, { method: 'PATCH', body: { progress: { ...p.progress, ...patch } } });
       return myProfile();
     },
+    // Nông trại (docs/migrations/007_nong-trai.sql). giu = gửi nốt khi trang đang đóng
+    async taiNongTrai(uid) { dungNguoi(uid); return rpc('my_farm'); },
+    async luuNongTrai(uid, data, rev, giu) { dungNguoi(uid); return rpc('save_farm', { p_data: data, p_rev: rev }, { keepalive: !!giu }); },
     async updateProfile({ name }) { const p = await myProfile(); await rest('profiles?id=eq.' + p.id, { method: 'PATCH', body: { name } }); return myProfile(); },
     async changePassword(oldPw, newPw) {
       if (myProviders().includes('email')) await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: session.user.email, password: oldPw }, auth: false });

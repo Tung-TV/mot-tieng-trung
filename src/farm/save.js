@@ -1,4 +1,4 @@
-// Lưu nông trại. BẢN THỬ: lưu trong trình duyệt theo tài khoản, chưa đồng bộ giữa các máy và chưa chống sửa xu.
+// Lưu nông trại trong trình duyệt theo tài khoản; may.js gửi lên máy chủ để đổi máy vẫn còn. Chưa chống sửa xu.
 // Trước khi cho xu mua được thứ có giá trị phải chuyển phần tính xu lên máy chủ (xem docs đề cương, mục 11).
 import { cropOf } from './crops.js';
 import { roiManh } from './lai.js';
@@ -44,6 +44,15 @@ export const AM_DU = 3;
 export const PETS = { mot: { ten: 'Mọt con', h: '书虫', p: 'shūchóng', v: 'mọt sách' }, tho: { ten: 'Thỏ con', h: '小兔', p: 'xiǎotù', v: 'thỏ con' }, rong: { ten: 'Rồng con', h: '小龙', p: 'xiǎolóng', v: 'rồng con' } };
 export const noTrung = () => { const k = Object.keys(PETS); return k[Math.floor(Math.random() * k.length)]; };
 
+// Bản thô + dấu đồng bộ cho may.js. ban = số hiệu lần sửa chưa gửi lên (0 = đã gửi hết)
+const lay1 = (k) => { try { const t = localStorage.getItem(k); if (t) return JSON.parse(t); } catch { /* bị chặn */ } return nho[k] || null; };
+const dat1 = (k, v) => { nho[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* */ } };
+export const docTho = (uid) => { const s = lay1('mot_farm_' + uid); return s && Array.isArray(s.o) ? s : null; };
+export const dau = (uid) => lay1('mot_farm_' + uid + '_m') || { rev: 0, ban: 0 };
+export const datDau = (uid, v) => dat1('mot_farm_' + uid + '_m', v);
+/** Ghi bản lấy từ máy chủ, báo cho nông trại và thú cưng đang mở đọc lại */
+export const viet = (uid, s) => { dat1('mot_farm_' + uid, s); dispatchEvent(new Event('mot-nt-moi')); };
+
 export function doc(user) {
   try {
     let t = null;
@@ -54,7 +63,7 @@ export function doc(user) {
     return chuan({ ...moi(), ...s, xu: Math.max(0, Math.floor(+s.xu || 0)), pet: PETS[s.pet] ? s.pet : '', diem: Math.max(0, +s.diem || 0), o });
   } catch { return moi(); }
 }
-export const ghi = (user, x) => { const s = dongBo(x); nho[KEY(user)] = s; try { localStorage.setItem(KEY(user), JSON.stringify(s)); } catch { /* hết chỗ hoặc bị chặn: vẫn chơi được trong phiên này */ } return s; };
+export const ghi = (user, x) => { const s = dongBo(x); nho[KEY(user)] = s; try { localStorage.setItem(KEY(user), JSON.stringify(s)); } catch { /* hết chỗ hoặc bị chặn: vẫn chơi được trong phiên này */ } if (user) { const m = dau(user.id); datDau(user.id, { rev: m.rev || 0, ban: (m.ban || 0) + 1 + Math.random() }); dispatchEvent(new CustomEvent('mot-nt-ghi', { detail: user.id })); } return s; };
 export const gioNay = (s) => Date.now() + (s.tua || 0);
 /** Ngày theo giờ Việt Nam, đổi lúc 0 giờ */
 export const ngay = (ms) => new Date(ms + 7 * GIO).toISOString().slice(0, 10);

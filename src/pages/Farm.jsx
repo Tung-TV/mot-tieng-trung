@@ -11,6 +11,7 @@ import { BO, CAY_LAI, GIA_BO, HANG, MANH, TI_LE, ghep, giaGhep } from '../farm/l
 import { useDao } from '../farm/dao.js';
 import { BAC, MON, hinhPet, khungPet } from '../farm/petArt.js';
 import { Rong, anh, coAo, coHinh } from '../farm/Rong.jsx';
+import { useTrangThaiMay } from '../farm/may.js';
 import '../styles/farm.css';
 import '../styles/pet.css';
 
@@ -221,14 +222,16 @@ function LaiCay({ s, sua, onClose }) {
 }
 
 export default function Farm() {
-  const { user } = useApp();
-  return <SanVuon key={user ? user.id : 'khach'} user={user} />;
+  const { user, store } = useApp(), may = useTrangThaiMay(store, user);
+  if (may.cho) return <section className="sk soon"><p>Đang mở nông trại của bạn…</p></section>;
+  return <SanVuon key={user ? user.id : 'khach'} user={user} may={may.tt} />;
 }
 
+const LUU = { xong: 'Nông trại được lưu theo tài khoản, đổi máy vẫn còn.', dang: 'Đang lưu nông trại theo tài khoản…', loi: 'Chưa lưu được lên tài khoản, web sẽ tự thử lại. Bạn vẫn chơi tiếp được trên máy này.', chua: 'Nông trại được lưu trên trình duyệt này: đổi máy sẽ chưa thấy, xoá dữ liệu trình duyệt là mất.' };
 const HEP = '(max-width:700px)';
 const OVe = memo(({ uot, k, buoc }) => <Svg viewBox="-100 -96 200 172" html={oHinh(uot, k, buoc)} />);
 
-function SanVuon({ user }) {
+function SanVuon({ user, may }) {
   const { tier, toast } = useApp();
   const [s, setS] = useState(() => doc(user));
   const [, nhip] = useState(0);
@@ -251,7 +254,7 @@ function SanVuon({ user }) {
   const now = gioNay(s);
   useEffect(() => { const t = setInterval(() => nhip((x) => x + 1), 15000); return () => clearInterval(t); }, []);
   // mở nông trại ở tab khác thì tab này lấy theo bản mới nhất, không ghi đè
-  useEffect(() => { const on = () => setS(doc(user)); window.addEventListener('storage', on); return () => window.removeEventListener('storage', on); }, [user]);
+  useEffect(() => { const on = () => setS(doc(user)); window.addEventListener('storage', on); window.addEventListener('mot-nt-moi', on); return () => { window.removeEventListener('storage', on); window.removeEventListener('mot-nt-moi', on); }; }, [user]);
   const sua = (f) => { setS(ghi(user, f(doc(user)))); };
   const datO = (x, i, v) => x.o.map((p, j) => (j === i ? v : p));
 
@@ -305,7 +308,7 @@ function SanVuon({ user }) {
       </div>
       <nav className={'nt-nut' + (doc_ ? ' duoi' : '')} aria-label="Chức năng nông trại">{NUT.map(([k, t, f]) => <button key={k} type="button" onClick={f}><img src={tranh(k)} alt="" /><span>{t}</span></button>)}</nav>
       <p className="nt-ghi">Gieo hạt, trả lời đúng để tưới, rồi hái bán lấy xu nông trại.{hocVien && s.pet && ' Bấm vào thú cưng để cho ăn hoặc tập.'}</p>
-      <p className="nt-ghi">Nông trại được lưu trên trình duyệt này: đổi máy sẽ chưa thấy, xoá dữ liệu trình duyệt là mất.</p>
+      <p className="nt-ghi">{LUU[may]}</p>
       {(import.meta.env.DEV || window.MOT_THU) && <p className="nt-ghi"><button type="button" className="nt-btn phu" onClick={() => sua((x) => ({ ...x, tua: (x.tua || 0) + 6 * 3600e3 }))}>⏩ Tua 6 giờ</button>{' '}<button type="button" className="nt-btn phu" onClick={() => sua((x) => ({ ...x, tua: (x.tua || 0) + 24 * 3600e3 }))}>⏩ Tua 1 ngày</button>{' '}<button type="button" className="nt-btn phu" onClick={() => sua((x) => ({ ...x, trung: 1, am: 0 })) || setXemTrung(true)}>🥚 Lấy trứng mới</button>{' '}{hocVien && <button type="button" className="nt-btn phu" onClick={() => sua((x) => themCon({ ...x, trung: 0, am: 0 }, 'rong', 100))}>🐲 Gọi rồng con</button>}{' '}{hocVien && <button type="button" className="nt-btn phu" onClick={() => sua((x) => themCon({ ...x, trung: 0, am: 0 }, 'mot', 100))}>🐞 Gọi mọt con</button>}{' '}{s.pet && <button type="button" className="nt-btn phu" onClick={() => sua((x) => ({ ...x, diem: NGUONG[bacCua(x.diem) % 6] }))}>⭐ Đổi bậc</button>}{' '}<button type="button" className="nt-btn phu" onClick={() => sua((x) => ({ ...x, xu: x.xu + 200 }))}>+200 xu</button>{' '}<button type="button" className="nt-btn phu" onClick={() => { sua((x) => { const chu = { ...x.chu }; Object.values(MANH).flat().forEach((z) => { chu[z] = (chu[z] || 0) + 1; }); return { ...x, chu }; }); toast('Đã thêm mỗi mảnh chữ một cái.'); }}>🧩 Tặng mảnh chữ</button>{' '}<button type="button" className="nt-btn phu" onClick={doiTroi}>🌦️ Đổi thời tiết</button>{hocVien && s.pet && <>{' '}<select className="nt-btn phu" aria-label="Xem thử động tác" value="" onChange={(e) => setThuDT({ a: e.target.value })}><option value="">🎬 Xem động tác</option>{[['an', 'Ăn'], ['ngu', 'Ngủ'], ['vo', 'Võ'], ['doc', 'Đọc sách'], ['hat', 'Hát'], ['doi', 'Đói'], ['chay', 'Bay tại chỗ']].map(([a, t]) => <option key={a} value={a}>{t}</option>)}</select></>} Các nút này chỉ có ở bản thử.</p>}
 
       {tui && <Tui s={s} onGhep={() => { setTui(false); setLai(true); }} onClose={() => setTui(false)} />}

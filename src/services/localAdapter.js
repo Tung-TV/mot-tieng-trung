@@ -4,7 +4,7 @@ import { hashPassword, newSalt } from './crypto.js';
 import { checkGoogleClaims, decodeJwt } from './google.js';
 import { DEFAULT_SUPPORT, DEFAULT_PLAN, allQuestions, byButton, gradeAuto, hasTest, isManual, newTxnCode, normTest, passPct, pctOf, qPoints, stageStates, testFromLessons, tierOf, viewFor, canEnterStage, canOpenLesson, stageLevel, canRenew } from './model.js';
 
-const K = { db: 'mot.db.v1', users: 'mot.users.v1', session: 'mot.session.v1', upgrades: 'mot.upgrades.v1', subs: 'mot.subs.v1', lessons: 'mot.lessons.v1', leads: 'mot.leads.v1', sid: 'mot.sid.v1' };
+const K = { db: 'mot.db.v1', users: 'mot.users.v1', session: 'mot.session.v1', upgrades: 'mot.upgrades.v1', subs: 'mot.subs.v1', lessons: 'mot.lessons.v1', leads: 'mot.leads.v1', sid: 'mot.sid.v1', farms: 'mot.farms.v1' };
 const mem = {}; // dự phòng khi localStorage bị chặn
 const ls = {
   get(k) { try { const v = localStorage.getItem(k); return v == null ? mem[k] ?? null : v; } catch { return mem[k] ?? null; } },
@@ -216,6 +216,12 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
       const cur = me(); if (!cur) return null;
       const list = users().map((u) => (u.id === cur.id ? { ...u, progress: { ...(u.progress || {}), ...patch } } : u));
       saveUsers(list); return publicUser(list.find((u) => u.id === cur.id));
+    },
+    async taiNongTrai(uid) { return read(K.farms, {})[uid] || null; },
+    async luuNongTrai(uid, data, rev) {
+      const all = read(K.farms, {}), c = all[uid];
+      if ((c ? c.rev : 0) !== rev) return { ok: false, rev: c ? c.rev : 0, data: c ? c.data : null };
+      write(K.farms, { ...all, [uid]: { rev: rev + 1, data } }); return { ok: true, rev: rev + 1 };
     },
     async updateProfile({ name }) {
       const cur = me(); if (!cur) throw new Error('Chưa đăng nhập.');
