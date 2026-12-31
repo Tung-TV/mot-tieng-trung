@@ -1,0 +1,150 @@
+{
+ "title": "Câu mẫu HSK1 · giọng máy đọc",
+ "level": "HSK1",
+ "items": [
+  {
+   "text": "苹果",
+   "pinyin": "píngguǒ",
+   "vi": "quả táo",
+   "o": [
+    "quả táo",
+    "quả chuối",
+    "con mèo"
+   ],
+   "a": 0,
+   "n": "苹果 píngguǒ = quả táo. Thanh 2 nối thanh 3."
+  },
+  {
+   "text": "老师",
+   "pinyin": "lǎoshī",
+   "vi": "giáo viên",
+   "o": [
+    "giáo viên",
+    "bác sĩ",
+    "học sinh"
+   ],
+   "a": 0,
+   "n": "老师 lǎoshī là giáo viên. Học sinh là 学生 xuésheng, bác sĩ là 医生 yīshēng."
+  },
+  {
+   "text": "妈",
+   "pinyin": "mā",
+   "vi": "mẹ",
+   "o": [
+    "mā",
+    "mǎ",
+    "mà"
+   ],
+   "a": 0,
+   "n": "Thanh 1 (mā) đọc cao và ngang. mǎ (马, ngựa) xuống rồi lên; mà (骂, mắng) đi từ cao xuống thấp."
+  },
+  {
+   "text": "喝水",
+   "pinyin": "hē shuǐ",
+   "vi": "uống nước",
+   "o": [
+    "uống nước",
+    "ăn cơm",
+    "đi ngủ"
+   ],
+   "a": 0,
+   "n": "喝 hē = uống, 水 shuǐ = nước. Ăn cơm là 吃饭 chī fàn."
+  },
+  {
+   "text": "十八",
+   "pinyin": "shíbā",
+   "vi": "mười tám",
+   "o": [
+    "18",
+    "80",
+    "8"
+   ],
+   "a": 0,
+   "n": "十 đứng trước 八 nên là 18. Còn 80 là 八十 bāshí: số đứng trước 十 là hàng chục."
+  },
+  {
+   "text": "买",
+   "pinyin": "mǎi",
+   "vi": "mua",
+   "o": [
+    "mua",
+    "bán",
+    "đến"
+   ],
+   "a": 0,
+   "n": "买 mǎi (thanh 3) = mua; 卖 mài (thanh 4) = bán. Chỉ khác nhau ở thanh điệu!"
+  },
+  {
+   "text": "你叫什么名字？",
+   "pinyin": "Nǐ jiào shénme míngzi?",
+   "vi": "Bạn tên là gì?",
+   "o": [
+    "我叫王明",
+    "我八岁",
+    "我是老师"
+   ],
+   "a": 0,
+   "n": "Hỏi tên (叫什么名字) thì trả lời 我叫 + tên."
+  },
+  {
+   "text": "你几岁了？",
+   "pinyin": "Nǐ jǐ suì le?",
+   "vi": "Bạn mấy tuổi rồi?",
+   "o": [
+    "我七岁",
+    "我在家",
+    "我很好"
+   ],
+   "a": 0,
+   "n": "几岁 hỏi tuổi → 我 + số + 岁."
+  },
+  {
+   "text": "今天星期几？",
+   "pinyin": "Jīntiān xīngqī jǐ?",
+   "vi": "Hôm nay thứ mấy?",
+   "o": [
+    "星期三",
+    "三点",
+    "三月"
+   ],
+   "a": 0,
+   "n": "星期几 hỏi thứ trong tuần. 三点 là 3 giờ, 三月 là tháng 3."
+  },
+  {
+   "text": "你去哪儿？",
+   "pinyin": "Nǐ qù nǎr?",
+   "vi": "Bạn đi đâu?",
+   "o": [
+    "去学校",
+    "去年",
+    "很冷"
+   ],
+   "a": 0,
+   "n": "哪儿 nǎr = ở đâu → trả lời bằng địa điểm: 去学校 (đến trường). 去年 là “năm ngoái”."
+  },
+  {
+   "text": "这个多少钱？",
+   "pinyin": "Zhège duōshao qián?",
+   "vi": "Cái này bao nhiêu tiền?",
+   "o": [
+    "五块",
+    "五个",
+    "五点"
+   ],
+   "a": 0,
+   "n": "多少钱 hỏi giá → dùng 块 kuài (đồng). 个 là lượng từ, 点 là giờ."
+  },
+  {
+   "text": "你喜欢喝茶吗？",
+   "pinyin": "Nǐ xǐhuan hē chá ma?",
+   "vi": "Bạn có thích uống trà không?",
+   "o": [
+    "我很喜欢",
+    "我不是",
+    "他没有"
+   ],
+   "a": 0,
+   "n": "Câu hỏi 吗 với 喜欢 → trả lời 喜欢 / 不喜欢. 不是 đi với 是, 没有 đi với 有."
+  }
+ ]
+}

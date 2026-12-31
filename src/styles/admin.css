@@ -144,3 +144,6 @@ textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .sched-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .sched-day{width:100px}.sched-text{flex:1;min-width:220px}.sched-url{min-width:220px}
 .seg-add{border-style:dashed!important;font-weight:800!important}
+/* đáp án trong form: nút chọn đáp án đúng giữ nhỏ, ô chữ chia đều phần còn lại */
+.form .q-opts .q-opt input[type=radio]:not([type=checkbox]){width:18px;height:18px;padding:0;flex:none;border:0}
+.form .q-opt input:not([type=radio]):not([type=checkbox]){flex:1 1 0;width:auto;min-width:0}

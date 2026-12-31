@@ -10,12 +10,14 @@ import UpgradesAdmin from './UpgradesAdmin.jsx';
 import GradingAdmin from './GradingAdmin.jsx';
 import LessonsAdmin from './LessonsAdmin.jsx';
 import StatsAdmin from './StatsAdmin.jsx';
+import GamesAdmin from './GamesAdmin.jsx';
 
 const MENU = [
   { p: '/admin', l: '📊 Tổng quan', c: Dashboard },
   { p: '/admin/tai-lieu', l: '📄 Tài liệu', c: DocsAdmin },
   { p: '/admin/lo-trinh', l: '🪜 Lộ trình học', c: StagesAdmin },
   { p: '/admin/bai-hoc', l: '🎬 Bài học (Khoá học)', c: LessonsAdmin },
+  { p: '/admin/game-nghe', l: '🎮 Game nghe', c: GamesAdmin, admin: true },
   { p: '/admin/cham-bai', l: '📝 Chấm bài', c: GradingAdmin },
   { p: '/admin/thong-ke', l: '📈 Thống kê học tập', c: StatsAdmin, admin: true },
   { p: '/admin/tai-khoan', l: '👥 Tài khoản', c: UsersAdmin, admin: true },

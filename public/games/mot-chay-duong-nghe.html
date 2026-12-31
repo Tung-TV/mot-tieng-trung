@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mọt chạy đường nghe</title>
+<meta name="claude:search" content="Game chạy vô tận luyện nghe tiếng Trung HSK1: nhân vật chạy trên con đường 3 làn, nghe một câu rồi rẽ vào làn có biển ghi đáp án đúng. Chọn sai sẽ gặp đá lăn, lửa hoặc lợn rừng và mất một mạng, kèm thẻ giải thích. Phong cách giống Subway Surfers với khung cảnh núi non buổi bình minh và biển gỗ đỏ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#131417);--ink:light-dark(#1d1a16,#efe7da);--mute:light-dark(#6b6155,#a69c8e);--red:#c8371e;--gold:#e8b44a;--lac:#7a1c10;--zh:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.zh{font-family:var(--zh)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add("embed")</script>
+<style>
+.embed .top{display:none}.embed .wrap{padding:8px 6px}.embed .game{width:min(100%,560px)}
+.top{max-width:560px;margin:0 auto;padding:14px 16px 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;line-height:1.1;font-weight:800}
+.top small{color:var(--mute);font-size:13px}
+</style>
+<header class="top"><h1>Mọt chạy đường nghe</h1><small>Luyện nghe · 12 câu mỗi lượt</small></header>
+
+<style>
+.wrap{padding:0 10px 18px}
+.game{position:relative;width:min(100%,calc(82vh * .64),560px);aspect-ratio:9/14;margin:0 auto;border-radius:18px;overflow:hidden;background:#f3c79b;box-shadow:0 0 0 4px var(--lac),0 0 0 7px var(--gold),0 18px 40px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff8ea;font-weight:700;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.hearts{letter-spacing:2px;font-size:19px;color:#ff5a3c}.hearts i{font-style:normal;opacity:.25}
+.hud .sp{flex:1}
+.hud button{min-height:40px;padding:0 12px;border:0;border-radius:20px;background:rgba(30,18,10,.55);color:#fff8ea;font-weight:700;font-size:14px}
+.hud button:disabled{opacity:.4}
+.tbar{position:absolute;left:12px;right:12px;top:56px;height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden}
+.tbar b{display:block;height:100%;width:0;background:var(--gold)}
+.sub{position:absolute;left:50%;top:126px;transform:translateX(-50%);max-width:92%;min-width:68%;padding:8px 14px;border-radius:12px;background:rgba(255,250,240,.93);color:#2a1d16;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.sub .zh{font-size:24px;font-weight:700;display:block;line-height:1.3}.sub small{color:#7a6c5c;font-size:13px}
+.listen{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:6px 14px;border-radius:20px;background:rgba(122,28,16,.85);color:#fff3dc;font-size:14px;font-weight:700;white-space:nowrap}
+.bar{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bar button{min-height:58px;padding:6px 4px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(#c8371e,#9e2512);color:#fff3dc;font-weight:700;font-size:16px;line-height:1.2;box-shadow:0 3px 0 #5c150b}
+.bar button .zh{font-size:19px}.bar button small{display:block;font-size:12px;font-weight:600;opacity:.85}.bar button.blk{background:#5b4a3c;border-color:#8a7a68;box-shadow:0 3px 0 #2e241b;font-size:22px}
+.bar button[aria-pressed=true]{background:linear-gradient(#f6cd6a,#e0a23a);color:#3a1a08;box-shadow:0 3px 0 #8a5a14;transform:translateY(-3px)}
+.tnote{position:absolute;left:10px;right:10px;bottom:80px;padding:8px 12px;border-radius:10px;background:rgba(30,18,10,.85);color:#fff3dc;font-size:14px;text-align:center}
+.tnote[hidden],.bar[hidden],.sub[hidden],.listen[hidden],.tbar[hidden]{display:none}
+</style>
+<main class="wrap">
+<div class="game" id="game">
+  <canvas id="cv" aria-label="Đường chạy"></canvas>
+  <div class="hud"><span class="hearts" id="hearts">♥♥♥</span><span id="qn">Câu 0/12</span><span class="sp"></span><span id="score">0 điểm</span><button id="again" disabled>Nghe lại</button></div>
+  <div class="tbar" id="tbar" hidden><b id="tfill"></b></div>
+  <div class="listen" id="listen" hidden>Đang nghe… chọn làn đi!</div>
+  <div class="sub" id="sub" hidden></div>
+  <div class="tnote" id="note" hidden></div>
+  <div class="bar" id="bar" hidden></div>
+
+<style>
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,12,8,.55)}
+.ov[hidden]{display:none}
+.card{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#fff8ec;color:#2a1d16;border-radius:16px;padding:20px 18px;border:3px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{margin:0 0 6px;font-size:26px;line-height:1.1;font-weight:800;color:var(--lac)}
+.card p{margin:6px 0;font-size:15px}
+.card ul{margin:8px 0;padding-left:20px;font-size:15px}
+.card .big{font-size:34px;font-weight:700;line-height:1.2;margin:4px 0 0}
+.card .py{color:#8a3a1c;font-size:17px}
+.card .ok{background:#f3e6c8;border-radius:10px;padding:8px 10px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--red);color:#fff3dc;font-weight:800;font-size:16px;box-shadow:0 3px 0 #5c150b}
+.btn.alt{background:#e9dcc2;color:#3a2a1a;box-shadow:0 3px 0 #b9a888}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;margin:6px 0;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.note{font-size:13px;color:#7a6c5c}
+.miss{list-style:none;padding:0}.miss li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eadcc2}
+.miss li span{flex:1}.miss button{min-height:36px;padding:0 10px;border-radius:8px;border:0;background:#e9dcc2;font-weight:700}
+.pks{display:grid;gap:6px;margin:6px 0 10px}.pk{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:2px solid #eadcc2;border-radius:10px;cursor:pointer}
+.pk:has(input:checked){border-color:var(--red);background:#fdeee0}.pk input{margin-top:3px;width:18px;height:18px;accent-color:var(--red)}.pk b{display:block;font-size:15px}.pk small{color:#7a6c5c;font-size:13px}
+.btn:disabled{opacity:.5}
+.warn{background:#fde3d6;color:#7a1c10;border-radius:10px;padding:8px 10px;font-size:14px}
+</style>
+  <div class="ov" id="ov">
+    <div class="card" id="card">
+      <h2>Mọt chạy đường nghe</h2>
+      <p>Nghe câu tiếng Trung, rồi rẽ vào làn có <b>biển đúng</b> trước khi tới nơi.</p>
+      <ul>
+        <li>Đổi làn: phím ← →, vuốt trái/phải, hoặc chạm đáp án ở dưới.</li>
+        <li>Không chọn thì cứ chạy thẳng làn đang đi.</li>
+        <li>Sai: đá lăn, lửa, lợn rừng… mất 1 mạng. Có 3 mạng.</li>
+        <li>Tự đổi làn đúng +10, chạy thẳng mà đúng chỉ +3.</li>
+      </ul>
+      <p><b>Chọn bộ câu</b></p>
+      <div class="pks" id="packs"><p class="note">Đang tải danh sách bộ câu…</p></div>
+      <label class="tog"><input type="checkbox" id="optSlow"><span>Nghe chậm hơn</span></label>
+      <label class="tog"><input type="checkbox" id="optSub"><span>Hiện chữ khi nghe (bộ giọng máy, điểm ×½)</span></label>
+      <p class="note">Nên đeo tai nghe. Mỗi lượt 12 câu ngẫu nhiên trong bộ.</p>
+      <div class="row"><button class="btn" id="start">Bắt đầu chạy</button></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+{
+/* Bộ câu: games/nghe/index.json liệt kê các bộ; mỗi bộ là 1 file JSON (xem games/nghe/README.md).
+   Mỗi câu: audio (mp3, đường dẫn tính từ gốc web) + start/end (giây) — hoặc text (giọng trình duyệt đọc) — kèm o (2–3 đáp án), a (vị trí đáp án đúng). */
+const SAMPLE={title:'Câu mẫu HSK1 · giọng máy',items:[
+{text:'苹果',pinyin:'píngguǒ',vi:'quả táo',o:['quả táo','quả chuối','con mèo'],a:0},
+{text:'喝水',pinyin:'hē shuǐ',vi:'uống nước',o:['uống nước','ăn cơm','đi ngủ'],a:0},
+{text:'你去哪儿？',pinyin:'Nǐ qù nǎr?',vi:'Bạn đi đâu?',o:['去学校','去年','很冷'],a:0}]};
+const ROOT=new URL('../',location.href).href;
+const $=id=>document.getElementById(id);
+const game=$('game'),cv=$('cv'),g=cv.getContext('2d');
+const isZh=s=>/[一-鿿]/.test(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W=0,H=0,hy=0,mts=[];
+function seeded(n){let s=n;return()=>(s=(s*16807)%2147483647)/2147483647}
+function size(){const r=game.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;hy=H*.36;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  const rnd=seeded(7);mts=[0,1,2].map(l=>{const p=[];for(let i=0;i<=14;i++)p.push([i/14*W,hy-(0.05+rnd()*(.16-l*.04))*H*(1-l*.15)]);return p})}
+const ro=new ResizeObserver(size);ro.observe(game);size();
+
+const F=4,R=.9,DFAR=14;
+const proj=(X,d)=>{const s=F/(F+d);return{x:W/2+X*W*.3*s,y:hy+(H-hy)*s,s}};
+let state='title',dist=0,speed=0,phase=0,lane=1,runX=0,signD=DFAR,laneLabels=[],lanePy=[],correctLane=0,startLane=1,tA=0,T=3,qi=0,hearts=3,score=0,combo=0,replays=0,missed=[],anim=null,floaters=[],subs=false,slow=false,good=0,shake=0;
+let Q=[],packs=[],pack=null,packId='',perRun=12,idx=[],cfg=null,idxDone=false;
+
+/* ---------- giọng trình duyệt (cho câu chỉ có text) ---------- */
+let voice=null,sid=0,keep=null,ttsBad=false;
+function noSound(){if(!ttsBad){ttsBad=true;note('Máy chưa phát được tiếng đọc nên game hiện chữ thay. Thử tải lại trang hoặc mở lại trình duyệt.')}if(state==='listen'||state==='approach')showSub(Q[qi],true)}
+let noteT=0;function note(m){const n=$('note');n.textContent=m;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,6000)}
+function pickVoice(){if(!('speechSynthesis'in window))return 0;const v=speechSynthesis.getVoices(),zh=v.filter(x=>/^zh[-_]CN/i.test(x.lang));
+  voice=['Tingting','Li-Mu','Yu-shu','Google 普通话','Xiaoxiao'].map(n=>zh.find(x=>x.name.includes(n))).find(Boolean)||zh.find(x=>!/Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/.test(x.name))||zh[0]||v.find(x=>/^zh/i.test(x.lang))||null;return v.length}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+/* Chrome (nhất là trên Mac) bỏ mất câu mới nếu gọi speak() ngay sau cancel(): dừng câu cũ, chờ một nhịp rồi mới đọc; bị ngắt thì đọc lại 1 lần */
+function speak(text,cb){const my=++sid,rate=slow?.7:.9,est=(600+text.length*330/rate);let done=false,tm,tries=0;
+  const fin=()=>{if(done||my!==sid)return;done=true;clearTimeout(tm);cb&&cb()};
+  const fallback=()=>{clearTimeout(tm);tm=setTimeout(fin,est)};
+  tm=setTimeout(fin,est+2500);
+  if(!('speechSynthesis'in window)){noSound();fallback();return}
+  const go=()=>{if(my!==sid)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=rate;u.onend=fin;let started=false;u.onstart=()=>{started=true};keep=u;setTimeout(()=>{if(!started&&my===sid&&!done)noSound()},1800);
+      u.onerror=e=>{if(my!==sid)return;if((e.error==='interrupted'||e.error==='canceled')&&tries++<1){setTimeout(go,180);return}fallback()};
+      speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){fallback()}};
+  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,180)}else go()}catch(e){fallback()}}
+
+/* ---------- phát câu: mp3 trước, không có thì giọng trình duyệt, cuối cùng hiện chữ ---------- */
+const aud=new Audio();aud.preload='auto';let aEnd=null,aFin=null,aTm=0;
+aud.addEventListener('timeupdate',()=>{if(aEnd!=null&&aud.currentTime>=aEnd){aud.pause();const f=aFin;aFin=null;f&&f()}});
+aud.addEventListener('ended',()=>{const f=aFin;aFin=null;f&&f()});
+function stopAll(){sid++;aFin=null;clearTimeout(aTm);try{aud.pause()}catch(e){}try{if('speechSynthesis'in window&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}}
+function play(q,cb){stopAll();
+  if(!q.audio){if(q.text)speak(q.text,cb);else setTimeout(()=>cb&&cb(),800);return}
+  const my=++sid;let started=false;const fin=()=>{if(my!==sid)return;sid++;clearTimeout(aTm);cb&&cb()};
+  const fail=()=>{if(my!==sid)return;aFin=null;if(q.text){speak(q.text,cb)}else{note('Không tải được file nghe của câu này. Bạn cứ chọn thử nhé!');showSub(q,true);setTimeout(fin,1500)}};
+  aFin=fin;aEnd=q.end!=null?+q.end:null;
+  const url=/^(https?:|data:|blob:)/.test(q.audio)?q.audio:ROOT+q.audio.replace(/^\//,'');
+  aud.onerror=fail;aud.onplaying=()=>{started=true};
+  const go=()=>{try{aud.currentTime=+q.start||0}catch(e){}aud.playbackRate=slow?.85:1;const p=aud.play();if(p&&p.catch)p.catch(fail)};
+  if(aud.src!==url){aud.src=url;aud.addEventListener('loadedmetadata',go,{once:true});aud.load()}else go();
+  aTm=setTimeout(()=>{if(!started&&my===sid)note('Đang tải file nghe… mạng hơi chậm.')},3500)}
+function preload(q){if(q&&q.audio){const a=new Audio();a.preload='auto';a.src=/^(https?:|data:|blob:)/.test(q.audio)?q.audio:ROOT+q.audio.replace(/^\//,'')}}
+
+/* ---------- bộ câu ---------- */
+function norm(it){const o=(it.o||[]).map(String);if(o.length<2||o.length>3||!(it.a>=0&&it.a<o.length))return null;
+  return{audio:it.audio||'',start:it.start||0,end:it.end==null?null:it.end,text:it.text||'',pinyin:it.pinyin||'',vi:it.vi||'',q:it.q||'',o,py:Array.isArray(it.py)?it.py:[],a:+it.a,n:it.n||''}}
+async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json()}
+/* Danh sách bộ = bộ có sẵn (nghe/index.json, bật/tắt trong CMS) + bộ soạn trong CMS › Game nghe (web gửi sang qua postMessage) */
+async function loadIndex(){try{const ix=await getJSON('nghe/index.json');idx=(ix.packs||[]).filter(p=>p&&p.file);perRun=ix.perRun||12}catch(e){idx=[]}idxDone=true;merge()}
+function merge(){const b=(cfg&&cfg.builtin)||{};
+  packs=idx.filter(p=>p.id in b?!!b[p.id]:p.on!==false);
+  if(cfg){if(cfg.perRun)perRun=+cfg.perRun;packs=(cfg.packs||[]).filter(p=>p&&p.on&&p.items&&p.items.length).map(p=>({id:p.id,title:p.title,desc:p.desc,items:p.items})).concat(packs)}
+  let saved='';try{saved=localStorage.getItem('mot-run-pack')||''}catch(e){}
+  if(!packs.some(p=>p.id===packId))packId=(packs.find(p=>p.id===saved)||packs[0]||{}).id||'';
+  if(pack&&!packs.some(p=>p.id===pack.id))pack=null;
+  if(state==='title'||$('packs'))renderPacks()}
+addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.motGameCfg===undefined)return;cfg=e.data.motGameCfg||{};pack=null;if(idxDone)merge()});
+if(parent!==window)parent.postMessage({motGame:'cfg?'},'*');
+function renderPacks(){const box=$('packs');if(!box)return;
+  box.innerHTML=packs.length?packs.map(p=>`<label class="pk"><input type="radio" name="pk" value="${esc(p.id)}" ${p.id===packId?'checked':''}><span><b>${esc(p.title)}</b><small>${esc(p.desc||'')}</small></span></label>`).join(''):'<p class="note">Chưa tải được danh sách bộ câu, sẽ chơi bộ câu mẫu.</p>';
+  $('start').disabled=false}
+async function loadPack(){const p=packs.find(x=>x.id===packId);let data=SAMPLE;
+  if(p&&p.items)data=p;else if(p){try{data=await getJSON('nghe/'+p.file)}catch(e){note('Không tải được bộ câu, chơi tạm bộ câu mẫu.')}}
+  pack={id:p?p.id:'mau',title:data.title||(p&&p.title)||'',items:(data.items||[]).map(norm).filter(Boolean)};
+  if(!pack.items.length)pack={id:'mau',title:SAMPLE.title,items:SAMPLE.items.map(norm)}}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- HUD ---------- */
+function hud(){ $('hearts').innerHTML='♥'.repeat(hearts)+'<i>'+'♥'.repeat(3-hearts)+'</i>';
+  $('qn').textContent='Câu '+Math.min(qi+1,Q.length||1)+'/'+(Q.length||perRun); $('score').textContent=score+' điểm';
+  $('again').disabled=!(state==='listen'||state==='approach')||replays>=2;
+  [...$('bar').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===lane))}
+function setLane(i){if(!(state==='listen'||state==='approach'))return;lane=Math.max(0,Math.min(2,i));hud()}
+function showSub(q,force){const s=$('sub');const showText=q.text&&(force||subs||ttsBad);
+  if(!showText&&!q.q){s.hidden=true;return}
+  s.innerHTML=(q.q?`<small>Nghe rồi chọn Đúng hay Sai:</small><span class="zh">${esc(q.q)}</span>`:'')+(showText?`<span class="zh">${esc(q.text)}</span><small>${esc(q.pinyin)}</small>`:'');s.hidden=false}
+
+/* ---------- lượt chơi ---------- */
+let prefSub=false,prefSlow=false,warnNoVoice=false,busy=false;
+async function startGame(){if(busy)return;busy=true;const oS=$('optSub'),oL=$('optSlow');if(oS)prefSub=oS.checked;if(oL)prefSlow=oL.checked;
+  const ck=document.querySelector('input[name=pk]:checked');if(ck){packId=ck.value;try{localStorage.setItem('mot-run-pack',packId)}catch(e){}}
+  const b=$('start')||$('re');if(b){b.disabled=true;b.textContent='Đang tải…'}
+  if(!pack||pack.id!==packId)await loadPack();busy=false;
+  Q=shuffle(pack.items.slice()).slice(0,perRun);
+  qi=0;hearts=3;score=0;combo=0;missed=[];lane=1;runX=0;anim=null;floaters=[];warnNoVoice=false;subs=prefSub;slow=prefSlow;
+  const n=pickVoice();$('ov').hidden=true;
+  if(Q.some(q=>!q.audio)&&(!('speechSynthesis'in window)||(n>0&&!voice))){subs=true;warnNoVoice=true}
+  nextQ()}
+function nextQ(){if(qi>=Q.length||hearts<=0)return end();
+  const q=Q[qi];replays=0;startLane=lane;preload(Q[qi+1]);
+  const k=q.o.length;let slots;
+  do{slots=k===3?shuffle([0,1,2]):(Math.random()<.5?[0,null,1]:[1,null,0])}while(slots.indexOf(q.a)===lane&&Math.random()<.8);
+  laneLabels=slots.map(j=>j==null?null:q.o[j]);lanePy=slots.map(j=>j==null?'':(q.py[j]||''));correctLane=slots.indexOf(q.a);
+  const ml=Math.max(...q.o.map(s=>s.length));T=q.q?4.2:3+Math.min(1.6,ml*.18);signD=DFAR;state='listen';
+  $('bar').innerHTML=laneLabels.map((t,i)=>t==null?`<button data-i="${i}" class="blk" aria-label="Làn bị chặn">✕</button>`:`<button data-i="${i}"><span class="${isZh(t)?'zh':''}">${esc(t)}</span>${lanePy[i]?`<small>${esc(lanePy[i])}</small>`:''}</button>`).join('');
+  $('bar').hidden=false;$('listen').hidden=false;$('tbar').hidden=true;showSub(q);
+  hud();play(q,toApproach)}
+function toApproach(){if(state==='listen'){state='approach';tA=0;$('listen').hidden=true;$('tbar').hidden=false;hud()}}
+function resolve(){const q=Q[qi];
+  if(lane===correctLane){combo++;let p=lane!==startLane?10:3;if(subs&&q.text)p=Math.ceil(p/2);if(combo>=3)p+=2;score+=p;good++;
+    floaters.push({t:0,txt:'+'+p+(combo>=3?' combo!':''),c:'#ffd76a'});state='pass';tA=0}
+  else{combo=0;hearts--;missed.push({q,pick:laneLabels[lane]});state='hit';tA=0;anim={type:['rock','fire','boar'][qi%3],t:0};shake=.5}
+  $('bar').hidden=true;$('listen').hidden=true;$('tbar').hidden=true;$('sub').hidden=true;hud()}
+const ans=q=>q.o[q.a]+(q.py[q.a]?' ('+q.py[q.a]+')':'');
+function showCard(){const q=Q[qi],m=missed[missed.length-1];state='card';
+  const lab=['Đá lăn!','Lửa cháy!','Lợn rừng chặn đường!'][qi%3];
+  const heard=q.text?`<p>Câu vừa nghe:</p><p class="big zh">${esc(q.text)}</p><p class="py">${esc(q.pinyin)}</p><p>${esc(q.vi)}</p>`:(q.q?`<p>Câu cần chọn Đúng/Sai:</p><p class="big zh" style="font-size:24px">${esc(q.q)}</p>`:`<p>Nghe lại đoạn hội thoại rồi để ý đáp án đúng nhé.</p>`);
+  $('card').innerHTML=`<h2>${lab}</h2>${heard}
+  <div class="ok">Đáp án đúng: <b class="zh">${esc(ans(q))}</b><br>Bạn chọn: ${m.pick==null?'làn bị chặn':esc(m.pick)}</div>${q.n?`<p>${esc(q.n)}</p>`:''}
+  <div class="row"><button class="btn alt" id="hear">Nghe lại</button><button class="btn" id="go">${hearts>0?'Chạy tiếp':'Xem kết quả'}</button></div>`;
+  $('ov').hidden=false;$('hear').onclick=()=>play(q);$('go').onclick=()=>{stopAll();$('ov').hidden=true;qi++;nextQ()};$('go').focus()}
+function end(){state='end';stopAll();const key='mot-run-best-'+(pack?pack.id:'');let best=0;try{best=+localStorage.getItem(key)||0;if(score>best){localStorage.setItem(key,score);best=score}}catch(e){best=Math.max(best,score)}
+  const done=Math.min(qi+(hearts>0?0:1),Q.length),right=done-missed.length;
+  $('card').innerHTML=`<h2>${hearts>0?'Về đích!':'Hết mạng rồi'}</h2><p class="big">${score} điểm</p><p>${esc(pack?pack.title:'')} · Đúng ${right}/${done} câu · Kỷ lục: ${best}</p>
+  ${(warnNoVoice||ttsBad)?'<p class="warn">Máy này chưa phát được giọng đọc tiếng Trung nên game đã hiện chữ thay cho tiếng. Các bộ “file nghe thật” không bị ảnh hưởng.</p>':''}
+  ${missed.length?'<p><b>Câu cần nghe lại</b></p><ul class="miss">'+missed.map((m,i)=>`<li><span>${m.q.text?`<b class="zh">${esc(m.q.text)}</b> · ${esc(m.q.vi)}`:m.q.q?`<b class="zh">${esc(m.q.q)}</b> · ${m.q.a===0?'Đúng':'Sai'}`:`Đáp án: <b class="zh">${esc(ans(m.q))}</b>`}</span><button data-m="${i}">Nghe</button></li>`).join('')+'</ul>':'<p>Không sai câu nào. Giỏi quá!</p>'}
+  <div class="row"><button class="btn" id="re">Chơi lại</button><button class="btn alt" id="pick">Đổi bộ câu</button></div>`;
+  $('ov').hidden=false;$('bar').hidden=true;
+  $('card').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>play(missed[+b.dataset.m].q));
+  $('re').onclick=startGame;$('pick').onclick=()=>{$('card').innerHTML=TITLE;bindTitle()};$('re').focus();hud()}
+
+/* ---------- input ---------- */
+const TITLE=$('card').innerHTML;
+function bindTitle(){$('start').onclick=startGame;const s=$('optSub'),l=$('optSlow');if(s)s.checked=prefSub;if(l)l.checked=prefSlow;renderPacks()}
+bindTitle();$('start').disabled=true;loadIndex();
+$('again').onclick=()=>{if(replays>=2)return;replays++;score=Math.max(0,score-2);const q=Q[qi];
+  if(state==='listen')play(q,toApproach);else play(q);hud()};
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLane(+b.dataset.i)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a'){setLane(lane-1);e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='d'){setLane(lane+1);e.preventDefault()}});
+let sx=null;cv.addEventListener('pointerdown',e=>{sx=e.clientX});
+cv.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>25)setLane(lane+(dx>0?1:-1));
+  else{const x=e.clientX-cv.getBoundingClientRect().left;setLane(x<W/3?0:x>W*2/3?2:1)}});
+
+/* ---------- drawing ---------- */
+function bg(){const s=g.createLinearGradient(0,0,0,hy);s.addColorStop(0,'#f0a877');s.addColorStop(1,'#fbe2b8');g.fillStyle=s;g.fillRect(0,0,W,hy+2);
+  g.fillStyle='rgba(255,246,220,.9)';g.beginPath();g.arc(W*.7,hy-H*.08,H*.05,0,7);g.fill();
+  ['#9fb0b8','#6d8392','#3e5566'].forEach((c,l)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,hy+1);mts[l].forEach(([x,y])=>g.lineTo(x,y+l*H*.025));g.lineTo(W,hy+1);g.fill()});
+  g.fillStyle='#7e8a4c';g.fillRect(0,hy,W,H-hy)}
+function road(){const a=proj(-1.55,0),b=proj(1.55,0),c=proj(1.55,80),d=proj(-1.55,80);
+  g.fillStyle='#cdb894';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c.x,c.y);g.lineTo(d.x,d.y);g.fill();
+  g.strokeStyle='#8c6f4c';g.lineWidth=3;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(d.x,d.y);g.moveTo(b.x,b.y);g.lineTo(c.x,c.y);g.stroke();
+  const off=dist%1.6;g.strokeStyle='rgba(120,90,60,.25)';g.lineWidth=1;
+  for(let k=0;k<30;k++){const z=k*1.6-off;if(z<0)continue;const l=proj(-1.55,z),r=proj(1.55,z);g.beginPath();g.moveTo(l.x,l.y);g.lineTo(r.x,r.y);g.stroke()}
+  const o2=dist%2;g.strokeStyle='#fff4dc';
+  for(const X of[-.5,.5])for(let k=0;k<20;k++){const z=k*2-o2;if(z<-1)continue;const p=proj(X,Math.max(0,z)),q=proj(X,z+1);g.lineWidth=Math.max(1,5*p.s);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}
+  const o3=dist%5;
+  for(let k=12;k>=0;k--){const z=k*5-o3;if(z<0)continue;for(const X of[-2.1,2.1]){const p=proj(X,z),h=H*.22*p.s;
+    g.strokeStyle='#4a2c18';g.lineWidth=Math.max(1,4*p.s);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x,p.y-h);g.stroke();
+    g.fillStyle='#d8341c';g.beginPath();g.ellipse(p.x,p.y-h,10*p.s+1,13*p.s+1,0,0,7);g.fill();g.fillStyle='#f3b13c';g.fillRect(p.x-4*p.s,p.y-h+11*p.s,8*p.s,4*p.s)}}}
+function signs(){if(!(state==='listen'||state==='approach'||state==='pass'))return;if(signD<-.6)return;
+  for(let i=0;i<3;i++){const X=i-1,p=proj(X,Math.max(signD,-.5)),bw=W*.3*p.s*.86,bh=bw*.46,top=p.y-bh*2.6;
+    g.strokeStyle='#4a2c18';g.lineWidth=Math.max(1,5*p.s);g.beginPath();g.moveTo(p.x-bw*.38,p.y);g.lineTo(p.x-bw*.38,top+bh);g.moveTo(p.x+bw*.38,p.y);g.lineTo(p.x+bw*.38,top+bh);g.stroke();
+    g.fillStyle=i===lane&&state!=='pass'?'#e9a83a':'#b8321f';g.strokeStyle='#f2c55c';g.lineWidth=Math.max(1,3*p.s);
+    g.beginPath();g.roundRect(p.x-bw/2,top,bw,bh,bh*.18);g.fill();g.stroke();
+    const t=laneLabels[i];if(t==null){g.fillStyle='#5b4a3c';g.fillRect(p.x-bw/2,top,bw,bh);g.strokeStyle='#f2c55c';g.lineWidth=Math.max(1,3*p.s);for(let k=0;k<4;k++){g.beginPath();g.moveTo(p.x-bw/2+k*bw/4,top+bh);g.lineTo(p.x-bw/2+(k+1)*bw/4,top);g.stroke()}continue}let fs=bh*.46;g.font=`700 ${fs}px ${isZh(t)?'"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif':'"Be Vietnam Pro",sans-serif'}`;
+    const w=g.measureText(t).width;if(w>bw*.88){fs*=bw*.88/w;g.font=g.font.replace(/[\d.]+px/,fs+'px')}
+    if(fs>=6){g.fillStyle=i===lane&&state!=='pass'?'#3a1a08':'#fff3dc';g.textAlign='center';g.textBaseline='middle';g.fillText(t,p.x,top+bh/2)}}}
+function runner(){const p=proj(runX,R),h=H*.15,x=p.x+(shake>0?Math.sin(phase*30)*6:0),y=p.y,sw=Math.sin(phase);
+  g.lineCap='round';g.strokeStyle='#2a2340';g.lineWidth=h*.1;
+  g.beginPath();g.moveTo(x-h*.08,y-h*.42);g.lineTo(x-h*.1+sw*h*.08,y-h*.05*(1+sw));g.moveTo(x+h*.08,y-h*.42);g.lineTo(x+h*.1-sw*h*.08,y-h*.05*(1-sw));g.stroke();
+  g.strokeStyle='#f0c9a0';g.lineWidth=h*.07;g.beginPath();g.moveTo(x-h*.2,y-h*.72);g.lineTo(x-h*.27,y-h*.52-sw*h*.08);g.moveTo(x+h*.2,y-h*.72);g.lineTo(x+h*.27,y-h*.52+sw*h*.08);g.stroke();
+  g.fillStyle='#2f5d8a';g.beginPath();g.roundRect(x-h*.2,y-h*.82,h*.4,h*.44,h*.1);g.fill();
+  g.fillStyle='#c8371e';g.beginPath();g.roundRect(x-h*.15,y-h*.78,h*.3,h*.3,h*.06);g.fill();
+  g.fillStyle='#f2c55c';g.fillRect(x-h*.1,y-h*.66,h*.2,h*.04);
+  g.fillStyle='#2a1d16';g.beginPath();g.arc(x,y-h*.94,h*.15,0,7);g.fill();
+  g.fillStyle='#c8371e';g.fillRect(x-h*.15,y-h*.97,h*.3,h*.05)}
+function hazard(dt){if(!anim)return;anim.t+=dt;const p=proj(runX,R),t=Math.min(1,anim.t/.7);
+  if(anim.type==='rock'){const z=R+(1-t)*7,q=proj(runX,z),r=H*.09*q.s*1.4;g.fillStyle='#7c7468';g.beginPath();g.arc(q.x,q.y-r,r,0,7);g.fill();
+    g.strokeStyle='#5a5348';g.lineWidth=2;g.beginPath();g.arc(q.x,q.y-r,r*.6,anim.t*12,anim.t*12+2);g.stroke()}
+  else if(anim.type==='fire'){for(let k=0;k<7;k++){const fx=p.x+(k-3)*H*.03,fh=H*.12*t*(.7+.3*Math.sin(anim.t*20+k));
+    g.fillStyle=k%2?'#ff7a1a':'#ffc23a';g.beginPath();g.moveTo(fx-H*.025,p.y);g.quadraticCurveTo(fx,p.y-fh*1.3,fx+H*.025,p.y);g.fill()}}
+  else{const z=R+(1-t)*6,q=proj(runX+.4*(1-t),z),s=H*.11*q.s*1.3;g.fillStyle='#4a3020';g.beginPath();g.ellipse(q.x,q.y-s*.5,s,s*.55,0,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(q.x-s*.35,q.y-s*.6,s*.08,0,7);g.arc(q.x+s*.35,q.y-s*.6,s*.08,0,7);g.fill();
+    g.strokeStyle='#f3ead8';g.lineWidth=Math.max(1,s*.08);g.beginPath();g.moveTo(q.x-s*.2,q.y-s*.25);g.lineTo(q.x-s*.3,q.y-s*.05);g.moveTo(q.x+s*.2,q.y-s*.25);g.lineTo(q.x+s*.3,q.y-s*.05);g.stroke()}}
+function fl(dt){floaters=floaters.filter(f=>(f.t+=dt)<1);floaters.forEach(f=>{const p=proj(runX,R);g.globalAlpha=1-f.t;g.fillStyle=f.c;g.font='800 24px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillText(f.txt,p.x,p.y-H*.2-f.t*40);g.globalAlpha=1})}
+
+let last=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  const v=(DFAR-R)/T;
+  if(state==='listen')speed=2.2;
+  else if(state==='approach'){speed=v;tA+=dt;signD-=v*dt;$('tfill').style.width=Math.min(100,tA/T*100)+'%';if(signD<=R)resolve()}
+  else if(state==='pass'){speed=v;signD-=v*dt;tA+=dt;if(tA>.45){qi++;nextQ()}}
+  else if(state==='hit'){speed=0;tA+=dt;if(tA>1.1){anim=null;showCard()}}
+  else speed=state==='title'?1.5:0;
+  dist+=speed*dt;phase+=speed*dt*2.4;shake=Math.max(0,shake-dt);
+  runX+=((lane-1)-runX)*Math.min(1,dt*12);
+  bg();road();signs();if(anim&&anim.type==='fire')runner();hazard(dt);if(!anim||anim.type!=='fire')runner();fl(dt);
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+if(document.documentElement.classList.contains("embed")&&parent!==window){const tell=()=>parent.postMessage({motGame:"h",h:document.body.scrollHeight},"*");const ro2=new ResizeObserver(tell);ro2.observe(document.body);tell()}
+}
+</script>
+</body>
+</html>

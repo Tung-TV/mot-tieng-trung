@@ -5,6 +5,7 @@ import LegacyView from './pages/LegacyView.jsx';
 import Lesson from './pages/Lesson.jsx';
 import Course from './pages/Course.jsx';
 import Community from './pages/Community.jsx';
+import GameRun from './pages/GameRun.jsx';
 import { Header, TopNav, Banner } from './components/Header.jsx';
 import { AuthModal, ConfirmDialog, Toasts } from './components/Overlays.jsx';
 import Home from './pages/Home.jsx';
@@ -18,7 +19,7 @@ import Upgrade, { UpgradeModal } from './pages/Upgrade.jsx';
 import { SupportFab } from './components/Support.jsx';
 import { PlacementFab } from './components/Placement.jsx';
 
-const TITLES = { '/': 'Học tiếng Trung từ số 0', '/kho': 'Kho tài liệu', '/bo-thu': 'Học 214 bộ thủ', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/hskk-trung-cap': 'HSKK trung cấp', '/hskk-cao-cap': 'HSKK cao cấp', '/cau-shadowing': '600 câu Shadowing', '/dia-diem-thi': 'Địa điểm thi HSK' };
+const TITLES = { '/': 'Học tiếng Trung từ số 0', '/kho': 'Kho tài liệu', '/bo-thu': 'Học 214 bộ thủ', '/lo-trinh': 'Lộ trình học', '/kho-cua-toi': 'Kho của tôi', '/on-tap': 'Ôn tập', '/cong-dong': 'Cộng đồng', '/nang-cap': 'Đăng ký Khoá học', '/khoa-hoc': 'Khóa học HSK1–6', '/pinyin': 'Bảng Pinyin', '/bai-tap-pinyin': 'Bài tập Pinyin', '/thi-hsk': 'Luyện thi HSK', '/luyen-go': 'Luyện gõ từ vựng', '/shadowing': 'Luyện shadowing', '/hskk-so-cap': 'HSKK sơ cấp', '/hskk-trung-cap': 'HSKK trung cấp', '/hskk-cao-cap': 'HSKK cao cấp', '/cau-shadowing': '600 câu Shadowing', '/dia-diem-thi': 'Địa điểm thi HSK', '/tro-choi-nghe': 'Trò chơi luyện nghe' };
 
 function Shell() {
   const { content, error } = useApp();
@@ -44,6 +45,7 @@ function Shell() {
   else if (/^\/bai-hoc\/\d+\/\d+$/.test(path)) { const [, , lv, n] = path.split('/'); page = <Lesson key={path} lv={+lv} n={+n} />; }
   else if (path === '/khoa-hoc') page = <Course />;
   else if (path === '/cong-dong') page = <Community />;
+  else if (path === '/tro-choi-nghe') page = <GameRun />;
   else if (isLegacy(path)) page = <LegacyView path={path} />;
   else page = <ComingSoon path={path} />;
 
