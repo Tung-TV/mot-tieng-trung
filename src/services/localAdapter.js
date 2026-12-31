@@ -223,17 +223,17 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
       const u = require('student'), [{ lamViec, nhin, Loi }, { nongTrai: c }] = await Promise.all([import('../../functions/_lib/nong-trai.js'), import('virtual:mot-cau-hinh')]);
       const all = read(K.farms, {}), soBai = Object.values((u.progress || {}).lessons || {}).filter((x) => x && x.s === 'done').length, now = Date.now() + (window.MOT_TUA || 0);
       try {
-        const r = lamViec((all[u.id] || {}).data, c, viec, ts, { now, soBai, quaRong: read('mot.gifts.v1', []).includes(u.id) });
+        const r = lamViec((all[u.id] || {}).data, c, viec, ts, { now, soBai, quaRong: read('mot.gifts.v1', []).filter((x) => x === u.id).length });
         if (r.doi) write(K.farms, { ...read(K.farms, {}), [u.id]: { rev: ((all[u.id] || {}).rev || 0) + 1, data: r.d } });
-        return JSON.parse(JSON.stringify({ ...nhin(r.d, c, now, soBai, read('mot.gifts.v1', []).includes(u.id)), kq: r.kq }));
+        return JSON.parse(JSON.stringify({ ...nhin(r.d, c, now, soBai, read('mot.gifts.v1', []).filter((x) => x === u.id).length), kq: r.kq }));
       } catch (e) { if (e instanceof Loi) e.luat = true; throw e; }
     },
     async tangTrungRong(id) {
       require('admin'); const ds = read('mot.gifts.v1', []), u = users().find((x) => x.id === id);
       if (!u || !['student', 'admin', 'editor'].includes(u.role)) throw new Error('Nông trại chỉ dành cho Học viên, tài khoản này chưa phải Học viên.');
-      if (ds.includes(id)) throw new Error('Tài khoản này đã được tặng trứng rồng rồi.'); write('mot.gifts.v1', [...ds, id]);
+      write('mot.gifts.v1', [...ds, id]);
     },
-    async dsTrungRong() { require('admin'); return read('mot.gifts.v1', []); },
+    async dsTrungRong() { require('admin'); return read('mot.gifts.v1', []).reduce((o, x) => ({ ...o, [x]: (o[x] || 0) + 1 }), {}); },
     async nopXepBac(lv, answers) {
       if (import.meta.env.VITE_BACKEND === 'supabase') throw new Error('Không dùng ở bản thật.');
       const [{ cham, DAT }, { xepBac }] = await Promise.all([import('../../functions/api/xep-bac.js'), import('virtual:mot-cau-hinh')]);

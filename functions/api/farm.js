@@ -12,9 +12,9 @@ export async function onRequestPost({ request, env }) {
     const { viec, ts } = await request.json().catch(() => ({}));
     for (let lan = 0; lan < 3; lan++) {
       const m = await sb(env, 'farm_open', auth, {}), now = Date.now();
-      const r = lamViec(m.data, m.config, String(viec), ts, { now, rnd: nhoNgau, soBai: m.so_bai, quaRong: m.qua_rong === true });
+      const r = lamViec(m.data, m.config, String(viec), ts, { now, rnd: nhoNgau, soBai: m.so_bai, quaRong: Number(m.qua_rong) || 0 });
       if (r.doi && !(await sb(env, 'farm_commit', auth, { p_data: r.d, p_rev: m.rev }))) continue; // máy khác vừa lưu: đọc lại, làm lại
-      return json({ ...nhin(r.d, m.config, now, m.so_bai, m.qua_rong === true), kq: r.kq });
+      return json({ ...nhin(r.d, m.config, now, m.so_bai, Number(m.qua_rong) || 0), kq: r.kq });
     }
     return json({ error: 'Nông trại đang bận, bạn thử lại nhé.' }, 409);
   } catch (e) {

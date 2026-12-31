@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { uonBay } from './gio.js';
 import { NHAY, TREN } from './dao.js';
 import { GOC, MW, TI_BAY, VIEC_MOT, hinhMot, uonMot } from './mot.js';
-// rồng: b1, dung, bay3…; mọt: m1, m2-bay…; tên không trùng nhau nên để chung một kho
-const URLS = Object.fromEntries(Object.entries(import.meta.glob('./{rong,mot}/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().slice(0, -5), v]));
+import { TI_THO, VIEC_THO, buocNhay, hinhTho, uonTho } from './tho.js';
+// rồng: b1, dung, bay3…; mọt: m1, m2-bay…; thỏ: t1, t2-bay…; tên không trùng nhau nên để chung một kho
+const URLS = Object.fromEntries(Object.entries(import.meta.glob('./{rong,mot,tho}/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().slice(0, -5), v]));
 const kho = {};
 export const anh = (k) => { if (!kho[k]) { const i = new Image(); i.src = URLS[k]; kho[k] = i; } return kho[k]; };
 
@@ -27,9 +28,11 @@ for (const b in TI_LE) for (const a of DONG_TAC) HINH[`b${b}-${a}`] = { ti: TI_L
 // đòn võ của Rồng non là hoạt hình thật nhiều khung: neo = bàn chân trụ nằm ở đâu theo bề ngang hình
 const KHUNG = { vo: [['vo-1', 0], ['vo-2', 0.62], ['vo-3', 0.7], ['vo-4', 0.77], ['vo-3', 1.12], ['vo-2', 1.2], ['vo-1', 1.32]] }, VONG = 2.1;
 Object.assign(HINH, { 'vo-1': { ti: 1.085, neo: 0.5, duoi: 't' }, 'vo-2': { ti: 1.085, neo: 0.568, duoi: 't' }, 'vo-3': { ti: 1.085, neo: 0.547, duoi: 't' }, 'vo-4': { ti: 1.085, neo: 0.507, duoi: 't' } });
-const khungNay = (ten, t) => { const ds = KHUNG[ten]; if (!ds) return ten; let kq = ds[0][0]; for (const [k, luc] of ds) if (t % VONG >= luc) kq = k; return kq; };
+const khungNay = (ten, t) => { const ds = KHUNG[ten]; if (!ds) return ten; let kq = ds[0][0]; for (const [k, luc] of ds) if (t % (ds.vong || VONG) >= luc) kq = k; return kq; };
 export const coAo = () => true;
 for (const b in GOC) for (const a of ['', ...VIEC_MOT.map((v) => '-' + v)]) HINH[`m${b}${a}`] = { ti: (GOC[b][0] / GOC[b][1]) * (a === '-bay' ? TI_BAY : 1), khong: a === '-bay' ? 1 : 0 };
+for (const b in TI_THO) for (const a of ['', ...VIEC_THO.map((v) => '-' + v), '-nhay']) HINH[`t${b}${a}`] = { ti: TI_THO[b], khong: a === '-bay' ? 1 : 0 };
+for (const b of [2, 3, 4, 5, 6]) { KHUNG[`t${b}-nhay`] = buocNhay(b); KHUNG[`t${b}-nhay-ao`] = buocNhay(b, '-ao'); }
 // hình mặc áo gấm: cùng khổ, cùng tư thế với hình thường, tên thêm -ao. Hình nào chưa có thì dùng hình thường
 for (const t in HINH) if (!/ao$/.test(t) && !HINH[t + '-ao']) HINH[t + '-ao'] = HINH[t];
 KHUNG['vo-ao'] = KHUNG.vo.map(([k, l]) => [k + '-ao', l]);
@@ -51,8 +54,8 @@ function hinhCo(ten, k) {
   return { e: thuAnh(ten, w * k), rong: w, dai: im.naturalHeight * f };
 }
 
-const chonHinh = (loai, bac, act, ao) => mac((loai === 'mot' ? hinhMot : hinhThuong)(bac, act), ao);
-const beKhung = (loai, bac) => (loai === 'mot' ? MW : RONG[bac]);
+const chonHinh = (loai, bac, act, ao) => mac((loai === 'mot' ? hinhMot : loai === 'tho' ? hinhTho : hinhThuong)(bac, act), ao);
+const beKhung = (loai, bac) => (loai === 'rong' ? RONG[bac] : MW);
 function hinhThuong(bac, act) {
   const rieng = `b${bac}-${act}`;
   if (bac === 1) return HINH[rieng] ? rieng : 'b1';
@@ -67,6 +70,7 @@ const NHIP = { ngu: [0.014, 1.15, 0, 0], hat: [0.005, 2.6, 11, 1.7], an: [0.005,
 function uon(c, tam, ten, act, t, k) {
   ten = khungNay(ten, t); const o = hinhCo(ten, k), h = HINH[ten]; if (!o) return null;
   if (/^m/.test(ten)) return uonMot(c, tam, o.e, ten, o.rong, o.dai, act, t, k, W, H, DAT);
+  if (/^t/.test(ten)) return uonTho(c, tam, o.e, ten, o.rong, o.dai, act, t, k, W, H, DAT);
   const im = o.e, w = o.rong, ch = o.dai, f = ch / im.height, x0 = h.neo ? W / 2 - 14 - w * h.neo : (W - w) / 2;
   const di = act === 'di' || act === 'chay', bong = h.bay || h.khong;
   let len = bong ? 26 + S(t * 1.25) * 8 : 0;
@@ -133,7 +137,9 @@ function hoa(c, tam, lop, cu, moi, p, t, k) {
 }
 
 /** Hình bay chiếm bao nhiêu phần bề ngang khung vẽ */
-export const beBay = (loai, bac) => (bac < 2 ? 0 : loai === 'mot' ? 0.75 : HINH[hinhThuong(bac, 'di')].rong / RONG[bac]);
+export const beBay = (loai, bac) => (bac < 2 || loai === 'tho' ? 0 : loai === 'mot' ? 0.75 : HINH[hinhThuong(bac, 'di')].rong / RONG[bac]);
+/** Hình đại diện của một con: tên tệp trong kho hình */
+export const hinhDung = (p) => anh(coHinh((p.pet === 'mot' ? 'm' + p.bac : p.pet === 'tho' ? 't' + p.bac : p.bac === 2 ? 'dung' : 'b' + p.bac) + (p.mac ? '-ao' : ''))).src;
 export const bacRong = (bac) => RONG[bac] || 460;
 export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = true }) {
   const ref = useRef(null), p = useRef({}), [co, setCo] = useState(0);
@@ -168,7 +174,7 @@ export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = t
     return () => { song = false; cancelAnimationFrame(id); };
   }, [co, bac, loai]);
   // nạp sẵn hình của bậc này để đổi động tác không bị chớp
-  useEffect(() => { (loai === 'mot' ? ['m' + bac, ...VIEC_MOT.filter((a) => bac > 1 || (a !== 'di' && a !== 'bay')).map((a) => `m${bac}-${a}`)] : bac === 2 ? ['dung', 'bay', 'an', 'vo-1', 'vo-2', 'vo-3', 'vo-4', 'doc', 'hat', 'doi', 'ngu'] : ['b' + bac, ...(bac > 2 ? ['bay' + bac, ...(bac > 4 ? ['nbay' + bac] : [])] : []), ...DONG_TAC.map((a) => `b${bac}-${a}`)]).forEach((t) => anh(mac(t, ao))); if (bac < 6) anh(chonHinh(loai, bac + 1, 'vui')); }, [loai, bac, ao]);
+  useEffect(() => { (loai === 'mot' ? ['m' + bac, ...VIEC_MOT.filter((a) => bac > 1 || (a !== 'di' && a !== 'bay')).map((a) => `m${bac}-${a}`)] : loai === 'tho' ? ['t' + bac, ...VIEC_THO.filter((a) => bac > 1 || (a !== 'bay' && a !== 'thu')).map((a) => `t${bac}-${a}`)] : bac === 2 ? ['dung', 'bay', 'an', 'vo-1', 'vo-2', 'vo-3', 'vo-4', 'doc', 'hat', 'doi', 'ngu'] : ['b' + bac, ...(bac > 2 ? ['bay' + bac, ...(bac > 4 ? ['nbay' + bac] : [])] : []), ...DONG_TAC.map((a) => `b${bac}-${a}`)]).forEach((t) => anh(mac(t, ao))); if (bac < 6) anh(chonHinh(loai, bac + 1, 'vui')); }, [loai, bac, ao]);
   return <canvas ref={ref} className={className} style={{ '--rg': beKhung(loai, bac) / 460, '--vua': vua }} width={beKhung(loai, bac)} height={H} aria-hidden="true" />;
 }
 

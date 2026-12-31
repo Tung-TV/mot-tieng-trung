@@ -10,7 +10,7 @@ function duong(noi, tu, den) {
   const kq = []; for (let k = den; k !== tu; k = truoc[k]) kq.unshift(k); return kq;
 }
 
-/** khung = thẻ di chuyển, lat = thẻ quay mặt. Trả về '' (đứng nghỉ) | 'tung' (nhảy) | 'di' (bay; Sơ sinh là nhảy trong vỏ trứng) | 'boi' */
+/** khung = thẻ di chuyển, lat = thẻ quay mặt. tt.chay = chỉ nhảy, không bay (thỏ). Trả về '' (đứng nghỉ) | 'tung' (nhảy) | 'di' (bay; Sơ sinh là nhảy trong vỏ trứng) | 'boi' */
 export function useDao(khung, lat, b, viec, tt) {
   const [act, setAct] = useState(''), r = useRef(tt); r.current = tt;
   useEffect(() => {
@@ -25,7 +25,7 @@ export function useDao(khung, lat, b, viec, tt) {
       if (s.dung) { if (kieu && (!nhay || duoiDat || s.gap)) dat(''); cho = ms + 2500; huong = 1; }
       else if (!kieu && ms > cho && !yen && (boi || ds.length || duoiDat)) {
         if (!ds.length) { ds = duong(noi, o, (o + 1 + Math.floor(Math.random() * (diem.length - 1))) % diem.length); }
-        const bay = !boi && (viec !== 'vuon' || s.bac > 4) && (s.bac > 4 || (s.bac > 1 && s.rong && Math.random() < 0.55)); if (boi) dat('boi'); else if (bay || duoiDat) dat(bay || s.bac < 2 ? 'di' : 'tung');
+        const bay = !boi && !s.chay && (viec !== 'vuon' || s.bac > 4) && (s.bac > 4 || (s.bac > 1 && s.rong && Math.random() < 0.55)); if (boi) dat('boi'); else if (bay || duoiDat) dat(bay || s.bac < 2 ? 'di' : 'tung');
       }
       let dy = 0;
       if (kieu && ds.length && !(nhay && duoiDat)) { // nhảy thì chỉ tiến lên lúc đang ở trên không

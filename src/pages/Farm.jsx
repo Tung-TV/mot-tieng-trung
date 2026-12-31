@@ -7,11 +7,10 @@ import { PETS, VIEC, conLai, oDat, raVuon } from '../farm/save.js';
 import { useKho } from '../farm/kho.js';
 import { BO_CUC, cuDong, oHinh, tranh, viTri } from '../farm/scene.js';
 import { Troi, useThoiTiet } from '../farm/Troi.jsx';
+import { CO_THO } from '../farm/tho.js';
 import { useDao } from '../farm/dao.js';
-import { BAC, hinhPet, khungPet } from '../farm/petArt.js';
-import { Rong, anh, beBay, coAo, coHinh } from '../farm/Rong.jsx';
+import { Rong, anh, beBay, coAo, coHinh, hinhDung } from '../farm/Rong.jsx';
 import '../styles/farm.css';
-import '../styles/pet.css';
 
 /** Câu hỏi do máy chủ ra và máy chủ chấm. hoi = { loai, i, mon }; onDung(kết quả) khi trả lời đúng và bấm nút */
 function CauHoi({ lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
@@ -41,13 +40,14 @@ function CauHoi({ lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
 const TAP = [['chay', '🏃', 'Chạy bộ', '跑步', '加油！', 'Jiāyóu! Cố lên!'], ['vo', '🥋', 'Võ thuật', '武术', '看我的！', 'Kàn wǒ de! Xem mình đây!'], ['doc', '📖', 'Đọc sách', '读书', '这本书很好看。', 'Zhè běn shū hěn hǎokàn. Sách hay quá.'], ['hat', '🎤', 'Ca hát', '唱歌', '我喜欢唱歌！', 'Wǒ xǐhuan chànggē! Mình thích hát!']];
 const LOI = { ngu: ['晚安！', 'Wǎn’ān! Ngủ ngon nhé!'], vui: ['你好！', 'Nǐ hǎo! Chào bạn!'], nhay: ['真开心！', 'Zhēn kāixīn! Vui quá!'], an: ['真好吃！', 'Zhēn hǎochī! Ngon quá!'], doi: ['我饿了。', 'Wǒ è le. Mình đói rồi.'], ...Object.fromEntries(TAP.map((t) => [t[0], [t[4], t[5]]])) };
 
+const BAC = ['Sơ sinh', 'Nhỏ', 'Lớn', 'Tinh anh', 'Hào quang', 'Huyền thoại'];
 const TEN_BAC = (pet) => (pet === 'rong' ? ['Sơ sinh', 'Rồng non', ...BAC.slice(2)] : BAC);
 const CO_BAC = [1, 0.6, 0.66, 0.74, 0.82, 0.9, 0.97]; // độ to ngoài vườn: trứng nhỏ nhất, mỗi bậc một lớn
 
 /** Một con đang ở ngoài vườn: tự nhảy, bay, bơi hay làm vườn */
 function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
-  const khung = useRef(null), lat = useRef(null), bac = p.bac, rong = p.pet !== 'tho', no = p.an === nay, boi = p.viec === 'boi';
-  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac, rong, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: rong ? beBay(p.pet, bac) : 0 }), html = useMemo(() => (rong ? '' : hinhPet(p.pet, bac, p.mon)), [rong, p.pet, bac, p.mon]);
+  const khung = useRef(null), lat = useRef(null), bac = p.bac, tho = p.pet === 'tho', no = p.an === nay, boi = p.viec === 'boi';
+  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac, rong: !tho, chay: tho, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: beBay(p.pet, bac) });
   const yen = no ? 'vui' : 'doi', tt = act || (di === 'boi' ? 'vui' : di) || (p.viec === 'vuon' ? 'vui' : yen), loi = LOI[act || yen];
   return (
     <div className={'nt-di ' + p.viec + (di && !act ? ' dangdi' : '') + (menu ? ' mo' : '') + (chinh ? ' chinh' : '')} ref={khung} style={{ width: b.thu[2] + 'cqw' }}>
@@ -55,8 +55,7 @@ function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
       {chinh && !menu && <div className="nt-noi" role="status"><b lang="zh">{loi[0]}</b><span>{loi[1]}</span></div>}
       {boi && <i className="nt-song" aria-hidden="true" />}
       <button type="button" className="nt-thu" aria-label={(chinh ? 'Vuốt ve ' : 'Chăm ') + PETS[p.pet].ten} onClick={() => onBam(p, loi)}>
-        <span className="nt-lat" ref={lat}>{rong ? <Rong loai={p.pet} bac={bac} act={tt === 'nhay' ? 'vui' : tt} ao={p.mac === 'aogam' && coAo(bac)} className={'rong' + (tt === 'nhay' ? ' nhay' : '')} vua={CO_BAC[bac]} />
-          : <Svg viewBox={khungPet(p.pet, bac)} className={'pet b' + bac + ' ' + (tt === 'nhay' ? 'vui nhay' : tt === 'tung' ? 'di' : tt)} html={html} />}</span>
+        <span className="nt-lat" ref={lat}><Rong loai={p.pet} bac={bac} act={tt === 'nhay' ? 'vui' : tt} ao={p.mac === 'aogam' && coAo(bac)} className={'rong' + (tt === 'nhay' ? ' nhay' : '')} vua={CO_BAC[bac] * (tho ? CO_THO : 1)} /></span>
       </button>
       {p.viec === 'vuon' && !di && !act && <img className="nt-binh" src={tranh('binhtuoi')} alt="" />}
     </div>
@@ -126,22 +125,36 @@ function RongNo({ onClose }) {
   );
 }
 /** Ấp trứng: mỗi ngày một câu đúng, đủ số ngày thì nở. Trứng rồng do Mọt tặng, có ánh lấp lánh */
-function Trung({ t, am_du, onAp }) {
+function Trung({ t, am_du, onAp, chon, gon }) {
   const am = Math.min(t.am, 2), rong = t.k === 'rong';
   return (
     <div className="nt-pet">
-      <div className="nt-noi" role="status"><b>{(rong ? ['Mọt tặng bạn trứng rồng!', 'Vảy rồng sáng lên rồi!', 'Rồng sắp nở rồi!'] : ['Trứng đang lạnh', 'Có tiếng động!', 'Sắp nở rồi!'])[am]}</b><span>{t.ap ? `Hôm nay ấp rồi, mai ấp tiếp nhé. Đã ấm ${t.am}/${am_du}` : `Đã ấm ${t.am}/${am_du}. Mỗi ngày ấp một lần`}</span></div>
+      {!gon && <div className="nt-noi" role="status"><b>{(rong ? ['Mọt tặng bạn trứng rồng!', 'Vảy rồng sáng lên rồi!', 'Rồng sắp nở rồi!'] : ['Trứng đang lạnh', 'Có tiếng động!', 'Sắp nở rồi!'])[am]}</b><span>{t.ap ? `Hôm nay ấp rồi, mai ấp tiếp nhé. Đã ấm ${t.am}/${am_du}` : `Đã ấm ${t.am}/${am_du}. Mỗi ngày ấp một lần`}</span></div>}
       <span className={'nt-otrung' + (rong ? ' rong s' + am : '')}>
         <img className={'nt-trung a' + am} src={hinhTrung(t)} alt={rong ? 'Trứng rồng' : 'Trứng'} />
         {rong && <Sao />}
       </span>
-      <button type="button" className="nt-btn" disabled={t.ap} onClick={onAp}>{t.ap ? '🌙 Mai ấp tiếp' : '🔥 Ấp trứng'}</button>
+      {gon ? <span className="nt-am" role="status">🌙 Đã ấm {t.am}/{am_du}</span> : <button type="button" className="nt-btn" disabled={t.ap} onClick={onAp}>{t.ap ? '🌙 Mai ấp tiếp' : chon ? '🥚 Chọn trứng để ấp' : '🔥 Ấp trứng'}</button>}
     </div>
   );
 }
 
 /** Chỗ quản lý: tất cả thú cưng đang có, giao việc và chọn con để chăm */
-function QuanLy({ s, lam, toast, onClose }) {
+/** Kho trứng: mỗi lúc ấp một quả, những quả khác nằm chờ */
+function KhoTrung({ s, onAp }) {
+  const dang = s.trung.find((t) => t.dang), ds = s.trung.flatMap((t) => (t.dang ? [{ ...t, so: 1 }, ...(t.so > 1 ? [{ ...t, dang: false, am: 0, so: t.so - 1 }] : [])] : [t]));
+  return (<>
+    <h4 className="lc-hang">Kho trứng<small>mỗi lần ấp một quả, đủ {s.bang.am_du} ngày thì nở</small></h4>
+    <div className="ql">{ds.map((t) => (
+      <div key={t.k + t.dang} className="ql-trung">
+        <img src={hinhTrung(t)} alt="" />
+        <span><b>{t.k === 'rong' ? 'Trứng rồng được tặng' : 'Trứng thường'}{t.so > 1 && ` × ${t.so}`}</b><small>{t.dang ? `Đang ấp, đã ấm ${t.am}/${s.bang.am_du} ngày` : dang ? 'Chờ quả đang ấp nở' : 'Chưa ấp'}</small></span>
+        {(t.dang || !dang) && <button type="button" className="nt-btn phu" disabled={t.ap} onClick={() => onAp(t.k)}>{t.ap ? 'Mai ấp' : t.dang ? 'Ấp tiếp' : 'Ấp quả này'}</button>}
+      </div>))}</div>
+  </>);
+}
+
+function QuanLy({ s, lam, toast, onClose, onAp }) {
   const TOI_DA = s.bang.toi_da, hong = (e) => toast(e.message, 'err');
   const ra = raVuon(s).length;
   const giao = (p, v) => {
@@ -152,20 +165,20 @@ function QuanLy({ s, lam, toast, onClose }) {
   };
   return (
     <Hop title="Thú cưng của bạn" onClose={onClose}>
-      <p className="nt-ghi" style={{ margin: '0 0 10px' }}>Đang ở vườn {ra}/{TOI_DA} con. Mỗi con một việc, những con còn lại nghỉ trong nhà.</p>
+      {s.pet && <p className="nt-ghi" style={{ margin: '0 0 10px' }}>Đang ở vườn {ra}/{TOI_DA} con. Mỗi con một việc, những con còn lại nghỉ trong nhà.</p>}
       <div className="ql">{s.thu.map((p) => {
         const { bac, tu, den } = p, ten = PETS[p.pet].ten, chinh = p.id === s.chinh;
         return (
           <div key={p.id} className={'ql-con' + (chinh ? ' chinh' : '')}>
-            <span className="ql-hinh">{p.pet !== 'tho' ? <img src={anh(coHinh((p.pet === 'mot' ? 'm' + bac : bac === 2 ? 'dung' : 'b' + bac) + (p.mac ? '-ao' : ''))).src} alt="" /> : <Svg viewBox={khungPet(p.pet, bac)} className="pet vui" html={hinhPet(p.pet, bac, p.mon)} />}</span>
+            <span className="ql-hinh"><img src={hinhDung(p)} alt="" /></span>
             <span className="ql-ten"><b>{ten}</b> <em lang="zh">{PETS[p.pet].h}</em><small>Bậc {bac}: {TEN_BAC(p.pet)[bac - 1]} · {den ? `${p.diem}/${den} điểm` : 'bậc cao nhất'} · {p.an === s.nay ? 'đã no' : 'đang đói'}</small><i className="nt-tien"><i style={{ width: (den ? Math.min(100, ((p.diem - tu) / (den - tu)) * 100) : 100) + '%' }} /></i></span>
             {chinh ? <span className="ql-dang">Đang chăm</span> : p.viec && <button type="button" className="nt-btn phu" onClick={() => { lam('cham', { id: p.id }).catch(hong); onClose(); }}>Chăm</button>}
             <span className="ql-viec" role="group" aria-label={'Việc của ' + ten}>{Object.entries(VIEC).map(([v, [i, t]]) => <button key={v} type="button" aria-pressed={p.viec === v} onClick={() => giao(p, v)}><i aria-hidden="true">{i}</i>{t}</button>)}</span>
           </div>
         );
       })}
-        {s.trung.map((t) => <button key={t.k} type="button" className="ql-trung" onClick={onClose}><img src={hinhTrung(t)} alt="" /><span><b>{t.k === 'rong' ? 'Trứng rồng được tặng' : 'Trứng đang ấp'}</b><small>Đã ấm {t.am}/{s.bang.am_du}, {t.ap ? 'mai ấp tiếp' : 'hôm nay chưa ấp'}</small></span></button>)}
       </div>
+      {s.trung.length > 0 && <KhoTrung s={s} onAp={onAp} />}
     </Hop>
   );
 }
@@ -246,7 +259,8 @@ function SanVuon({ s, loi, lam }) {
   const [bay, setBay] = useState({}); // chữ bay lên khi tưới, hái: ô → { t, id }
   const [doc_, setDoc] = useState(() => matchMedia(HEP).matches);
   useEffect(() => { const m = matchMedia(HEP), on = () => setDoc(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
-  const trung = s.trung.find((t) => !t.ap) || (s.pet ? null : s.trung[0]); // có thú rồi thì ấp xong là cất trứng đi cho thoáng vườn
+  const dangAp = s.trung.find((t) => t.dang), trung = dangAp || (s.pet ? null : s.trung[0]), chonTrung = !dangAp && s.trung.length > 1; // quả đang ấp nằm ở vườn tới khi nở, những quả khác ở trong kho
+  const khoTrung = s.trung.reduce((n, t) => n + t.so, 0) - (trung ? 1 : 0);
   const b = doc_ ? BO_CUC.doc : BO_CUC.ngang, dong = useMemo(() => cuDong(b), [b]);
   const choThu = { left: (b.thu[0] / b.w) * 100 + '%', bottom: 100 - (b.thu[1] / b.h) * 100 + '%', '--w': b.thu[2] + 'cqw' };
   useEffect(() => { const t = setInterval(() => nhip((x) => x + 1), 15000); return () => clearInterval(t); }, []);
@@ -289,9 +303,9 @@ function SanVuon({ s, loi, lam }) {
           );
         })}
         {s.pet && <Dan s={s} lam={lam} toast={toast} b={b} />}
-        {trung && <div className="nt-cho nt-bang" style={choThu}><Trung key={trung.k} t={trung} am_du={bang.am_du} onAp={() => setAp(trung.k)} /></div>}
+        {trung && <div className="nt-cho nt-bang" style={choThu}><Trung key={trung.k} t={trung} am_du={bang.am_du} chon={chonTrung} gon={!!s.pet && trung.ap} onAp={() => (chonTrung ? setQuanLy(true) : setAp(trung.k))} /></div>}
       </div>
-      <nav className={'nt-nut' + (doc_ ? ' duoi' : '')} aria-label="Chức năng nông trại">{NUT.map(([k, t, f]) => <button key={k} type="button" onClick={f}><img src={tranh(k)} alt="" /><span>{t}</span></button>)}</nav>
+      <nav className={'nt-nut' + (doc_ ? ' duoi' : '')} aria-label="Chức năng nông trại">{NUT.map(([k, t, f]) => <button key={k} type="button" onClick={f}><img src={tranh(k)} alt="" /><span>{t}</span>{k === 'trung0' && khoTrung > 0 && <i className="nt-so" aria-label={`${khoTrung} trứng trong kho`}>{khoTrung}</i>}</button>)}</nav>
       <p className="nt-ghi">Gieo hạt, trả lời đúng để tưới, rồi hái bán lấy xu nông trại.{s.pet && ' Bấm vào thú cưng để cho ăn hoặc tập.'}</p>
       <p className="nt-ghi" role="status">{loi || 'Nông trại được lưu theo tài khoản, đổi máy vẫn còn.'}</p>
       {tui && <Tui s={s} onGhep={() => { setTui(false); setLai(true); }} onClose={() => setTui(false)} />}
@@ -299,7 +313,7 @@ function SanVuon({ s, loi, lam }) {
       {ap && <CauHoi key={'ap' + ap} lam={lam} hoi={{ loai: 'trung', trung: ap }} tieuDe={ap === 'rong' ? 'Ấp trứng rồng' : 'Ấp trứng'} sai="Trứng chưa ấm thêm." nut="🔥 Sưởi ấm trứng" onClose={() => setAp('')}
         onDung={(kq) => { setAp(''); if (kq.no === 'rong') setRongNo(true); else if (kq.no) toast(`Trứng nở rồi! Chào ${PETS[kq.no].ten}.`); }} />}
       {rongNo && <RongNo onClose={() => setRongNo(false)} />}
-      {quanLy && <QuanLy s={s} lam={lam} toast={toast} onClose={() => setQuanLy(false)} />}
+      {quanLy && <QuanLy s={s} lam={lam} toast={toast} onClose={() => setQuanLy(false)} onAp={(k) => { setQuanLy(false); setAp(k); }} />}
       {gieo !== null && (
         <Hop title="Chọn hạt giống" onClose={() => setGieo(null)}>
           <div className="nt-hat">{bang.lai.filter((c) => s.hat[c.k] > 0).map((c) => (

@@ -30,7 +30,8 @@ function doiCu(d, c, now, soBai) {
   const o = m.o.map((_, i) => { const p = d.o[i], cay = p && cayCua(c, p.k); return cay && !cay.lai ? { k: p.k, n: so(p.n, cay.tuoi), t: Math.min(now, +p.t || now) } : null; });
   return { ...m, xu: so(d.xu, t.xu), o, thu, chinh, trung: { ...m.trung, thuong: { am: thu.length ? 0 : so(d.am, c.am_du - 1), ap: '', no: thu.length ? 1 : 0 } }, do: d.do && d.do.aogam ? { aogam: 1 } : {}, chin: loc(d.chin, (k) => cayCua(c, k), t.chin), hat: loc(d.hat, (k) => c.lai.some((x) => x.k === k), t.hat), chu: loc(d.chu, (z) => Object.keys(c.hang).some((h) => manhHang(c, h).includes(z)), t.chu), tap_truyen: Math.min(so(d.tap_truyen), soBai, c.truyen.length) };
 }
-export function chuan(d, c, now, soBai) { return !d || !Array.isArray(d.o) ? moi(c) : d.v === 2 ? structuredClone(d) : doiCu(d, c, now, soBai); }
+const v2 = (d, c) => { const r = structuredClone(d); for (const t of Object.values(r.trung)) if (t.am >= c.am_du) t.am = 0; return r; }; // quả đã nở thì đếm lại từ đầu cho quả sau
+export function chuan(d, c, now, soBai) { return !d || !Array.isArray(d.o) ? moi(c) : d.v === 2 ? v2(d, c) : doiCu(d, c, now, soBai); }
 
 function oDat(p, c, now) {
   if (!p) return { tt: 'trong' };
@@ -50,9 +51,16 @@ function taoCau(c, cay, rnd) {
 }
 
 // Trứng thường: mỗi học viên một quả, nở ra một loài trong c.ap (mọt, thỏ). Trứng rồng: chỉ có khi quản trị viên tặng (quaRong).
-// Không mua được. Mỗi quả mỗi ngày ấp được một lần, chỉ tính lần trả lời đúng.
-const dsTrung = (d, quaRong) => [...(quaRong && !d.trung.rong.no ? ['rong'] : []), ...(d.trung.thuong.no ? [] : ['thuong'])];
-function trungCua(d, loai, nay, quaRong) { chan(!dsTrung(d, quaRong).includes(loai), 'Không có trứng này để ấp.'); const t = d.trung[loai]; chan(t.ap === nay, 'Hôm nay ấp rồi, mai ấp tiếp nhé.'); return t; }
+// Không mua được. Trứng nằm trong kho, muốn ấp lúc nào cũng được, nhưng mỗi lúc chỉ ấp một quả: quả đang ấp nở rồi mới tới quả khác.
+// Cả vườn mỗi ngày ấp một lần (chỉ tính lần trả lời đúng), đủ am_du ngày thì nở. quaRong = tổng số trứng rồng đã được tặng.
+const soTrung = (d, quaRong) => ({ rong: Math.max(0, (Number(quaRong) || 0) - d.trung.rong.no), thuong: d.trung.thuong.no ? 0 : 1 });
+const dsTrung = (d, quaRong) => Object.entries(soTrung(d, quaRong)).filter(([, n]) => n).map(([k]) => k);
+const dangAp = (d, quaRong) => dsTrung(d, quaRong).find((k) => d.trung[k].am > 0) || '';
+const apRoi = (d, nay) => Object.values(d.trung).some((t) => t.ap === nay);
+function trungCua(d, loai, nay, quaRong) {
+  chan(!dsTrung(d, quaRong).includes(loai), 'Không có trứng này để ấp.'); const dang = dangAp(d, quaRong);
+  chan(dang && dang !== loai, 'Đang ấp một quả rồi, quả đó nở xong mới ấp quả khác nhé.'); chan(apRoi(d, nay), 'Hôm nay ấp rồi, mai ấp tiếp nhé.'); return d.trung[loai];
+}
 const chinhCua = (d) => d.thu.find((p) => p.id === d.chinh);
 const nhanDo = (d, k, n) => { d[k] = n; };
 function hai(d, i, c, now, rnd) {
@@ -93,7 +101,7 @@ const VIEC = {
     if (q.loai === 'trung') {
       const t = trungCua(d, q.trung, nay, quaRong); t.ap = nay;
       if (++t.am < c.am_du) return { ...kq, am: t.am };
-      t.no = 1; const pet = q.trung === 'rong' ? 'rong' : mot(c.ap, rnd), m = 1 + Math.max(0, ...d.thu.map((x) => x.id)), cho = d.thu.filter((x) => x.viec).length < c.toi_da;
+      t.no += 1; t.am = 0; const pet = q.trung === 'rong' ? 'rong' : mot(c.ap, rnd), m = 1 + Math.max(0, ...d.thu.map((x) => x.id)), cho = d.thu.filter((x) => x.viec).length < c.toi_da;
       d.thu.push({ id: m, pet, diem: 0, an: '', mon: c.mon[0].k, tap: null, mac: '', viec: cho ? 'dao' : '' }); if (cho) d.chinh = m;
       return { ...kq, no: pet };
     }
@@ -139,7 +147,7 @@ export function nhin(d, c, now, soBai, quaRong) {
   const o = d.o.map((q) => { const x = oDat(q, c, now); return q ? { k: q.k, tt: x.tt, con: x.con, sau: x.sau, buoc: x.buoc, buocSau: x.buocSau, ...tu(x.cay) } : null; });
   const biet = (k) => d.chin[k] || d.hat[k] || d.o.some((q) => q && q.k === k);
   return {
-    s: { xu: d.xu, o, chin: d.chin, trung: dsTrung(d, quaRong).map((k) => ({ k, am: d.trung[k].am, ap: d.trung[k].ap === ngay(now) })), thu: d.thu.map(bacDu), chinh: d.chinh, bac: p.bac, tu: p.tu, den: p.den, hat: d.hat, chu: d.chu, biet: d.biet, do: d.do, tap_truyen: d.tap_truyen, pet: p.pet || '', diem: p.diem || 0, an: p.an || '', mon: p.mon || c.mon[0].k, tap: p.tap || null, mac: p.mac || '', nay: ngay(now), mai: GIO * 24 - ((now + 7 * GIO) % (GIO * 24)) },
+    s: { xu: d.xu, o, chin: d.chin, trung: dsTrung(d, quaRong).map((k) => ({ k, so: soTrung(d, quaRong)[k], am: d.trung[k].am, dang: k === dangAp(d, quaRong), ap: apRoi(d, ngay(now)) })), thu: d.thu.map(bacDu), chinh: d.chinh, bac: p.bac, tu: p.tu, den: p.den, hat: d.hat, chu: d.chu, biet: d.biet, do: d.do, tap_truyen: d.tap_truyen, pet: p.pet || '', diem: p.diem || 0, an: p.an || '', mon: p.mon || c.mon[0].k, tap: p.tap || null, mac: p.mac || '', nay: ngay(now), mai: GIO * 24 - ((now + 7 * GIO) % (GIO * 24)) },
     bang: {
       mua: c.mua.map((x) => ({ k: x.k, ...tu(x), gia: giaHat(d, c, x), ban: x.ban, tuoi: x.tuoi })), lai: c.lai.map((x) => { const y = laiDu(c, x); return biet(x.k) ? { k: x.k, ...tu(x), lua: y.lua, gio: y.gio, ban: y.ban } : { k: x.k }; }),
       hang: Object.values(c.hang).map((h) => ({ ten: h.ten, tu: h.tu, roi: h.roi })), bo: Object.keys(c.bo), gia_bo: c.gia_bo, cong: c.cong, ti_le: c.ti_le, mon: c.mon, ao: c.ao, am_du: c.am_du, cau_tap: c.cau_tap, buoi: c.buoi, toi_da: c.toi_da, qua_tap: c.qua_tap,
@@ -148,7 +156,7 @@ export function nhin(d, c, now, soBai, quaRong) {
   };
 }
 /** Làm một việc: trả về { d: bản lưu mới, kq, doi: có thay đổi không }. Sai luật thì ném Loi, không đổi gì */
-export function lamViec(cu, c, viec, ts, { now, rnd = Math.random, soBai = 0, quaRong = false }) {
+export function lamViec(cu, c, viec, ts, { now, rnd = Math.random, soBai = 0, quaRong = 0 }) {
   chan(!co(VIEC, viec), 'Không hiểu yêu cầu.');
   const d = chuan(cu, c, now, soBai), kq = VIEC[viec](d, c, ts && typeof ts === 'object' ? ts : {}, { now, rnd, soBai, quaRong });
   return { d, kq, doi: viec !== 'mo' || !!(cu && cu.v !== 2) };

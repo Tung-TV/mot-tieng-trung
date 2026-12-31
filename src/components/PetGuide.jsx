@@ -5,15 +5,13 @@ import { useApp } from '../context/AppContext.jsx';
 import { navigate } from '../router.jsx';
 import { lessonState, levelName, stageLevel } from '../services/model.js';
 import { say } from '../services/speech.js';
-import { Hop, Svg } from '../farm/Hop.jsx';
-import { hinhPet, khungPet } from '../farm/petArt.js';
+import { Hop } from '../farm/Hop.jsx';
 import { Rong } from '../farm/Rong.jsx';
 import { beNgang, useBay } from '../farm/bay.js';
 import { beMot, useLuon } from '../farm/luon.js';
 import { useKho } from '../farm/kho.js';
 import { PETS } from '../farm/save.js';
 import '../styles/farm.css';
-import '../styles/pet.css';
 
 const TAT = 'mot_pet_tat', MAT = { mot: '🐞', tho: '🐰', rong: '🐲' };
 const AN = /^\/(admin|nong-trai|lam-bai|de-thi|tro-choi|thi-hsk-)/;
@@ -43,12 +41,9 @@ function Di({ s, lam, path, stages, progress }) {
   const [truyen, setTruyen] = useState(false);
   const [tat, setTat] = useState(() => { try { return localStorage.getItem(TAT) === '1'; } catch { return false; } }); // người dùng tắt thú cưng trên web
   const [ngu, setNgu] = useState(() => { try { return sessionStorage.getItem('mot_pet_ngu') === '1'; } catch { return false; } });
-  const [x, setX] = useState(12);
-  const [di, setDi] = useState('');
   const trongBai = /^\/bai-hoc/.test(path);
   const { bang } = s, moi = bang.truyen_moi;
   const bac = s.bac;
-  const html = useMemo(() => (s.pet === 'tho' ? hinhPet(s.pet, bac, s.mon) : ''), [s.pet, bac, s.mon]);
 
   useEffect(() => { if (!window.MOT_THU) return undefined; const f = () => { setNoi(''); setNgu(false); }; addEventListener('mot-lam', f); return () => removeEventListener('mot-lam', f); }, []); // bản thử: nút xem động tác
   // vừa học xong thêm một bài: hỏi máy chủ xem đã mở tập truyện mới chưa
@@ -60,20 +55,11 @@ function Di({ s, lam, path, stages, progress }) {
     const t = setTimeout(() => { setNoi((v) => v || 'nhac'); try { sessionStorage.setItem('mot_pet_nhac', '1'); } catch { /* */ } }, 2500);
     return () => clearTimeout(t);
   }, [trongBai, !bai, tat]); // eslint-disable-line react-hooks/exhaustive-deps
-  // thỉnh thoảng đi dạo dọc mép dưới, chừa góc phải cho nút hỗ trợ
-  useEffect(() => {
-    if (s.pet !== 'tho' || ngu || noi || truyen || trongBai || matchMedia('(prefers-reduced-motion:reduce)').matches) return undefined;
-    let t2; const t = setInterval(() => {
-      if (document.hidden) return;
-      const den = 12 + Math.random() * Math.max(0, innerWidth - 330);
-      setX((cu) => { setDi(den < cu ? 'di trai' : 'di'); return den; }); clearTimeout(t2); t2 = setTimeout(() => setDi(''), 4600);
-    }, 11000);
-    return () => { clearInterval(t); clearTimeout(t2); setDi(''); };
-  }, [s.pet, ngu, noi, truyen, trongBai]);
   // rồng thì bay lượn quanh khung màn hình, mỏi thì ngủ trên banner
   const khung = useRef(null), than = useRef(null);
   const bay = useBay(khung, than, { co: !tat && s.pet === 'rong' && !(trongBai && noi !== 'xong' && !truyen), bac, ngu, noi, truyen, ao: s.mac === 'aogam' });
-  const luon = useLuon(khung, than, { co: !tat && s.pet === 'mot' && !(trongBai && noi !== 'xong' && !truyen), bac, ngu, noi, truyen });
+  // mọt bay, thỏ nhảy; cả hai đều nằm ngủ trên banner
+  const luon = useLuon(khung, than, { nhay: s.pet === 'tho', co: !tat && s.pet !== 'rong' && !(trongBai && noi !== 'xong' && !truyen), bac, ngu, noi, truyen });
 
   if (!s.pet) return null;
   const doiTat = () => { const v = !tat; setTat(v); setNoi(''); try { localStorage.setItem(TAT, v ? '1' : ''); } catch { /* */ } };
@@ -86,14 +72,13 @@ function Di({ s, lam, path, stages, progress }) {
     setNoi(''); setTruyen(true);
   };
   const vaoHoc = () => { setNoi(''); navigate(`/bai-hoc/${bai.lv}/${bai.n}`); };
-  const lop = noi === 'xong' ? 'vui nhay' : ngu ? 'ngu' : di ? 'di' : doi && !noi ? 'doi' : 'vui';
-  const trai = noi ? Math.min(x, Math.max(8, innerWidth - 310)) : ngu ? 8 : x;
-  const rong = s.pet !== 'tho', mot = s.pet === 'mot', nguRoi = ngu || (mot ? luon : bay) === 'ngu', ao = s.mac === 'aogam';
+  const lop = noi === 'xong' ? 'vui nhay' : ngu ? 'ngu' : doi && !noi ? 'doi' : 'vui';
+  const mot = s.pet !== 'rong', nguRoi = ngu || (mot ? luon : bay) === 'ngu', ao = s.mac === 'aogam';
   const dang = mot ? luon || (ngu ? 'vui' : lop.split(' ')[0]) : (bay === 'di' && bac > 1 ? '' : bay) || lop.split(' ')[0];
   return (
     <>
       {nut}
-      <div ref={khung} className={rong ? 'ptg rg' + (!mot && bay === 'di' && bac > 1 ? ' dangbay' : '') : 'ptg' + (ngu ? ' nho' : '') + (noi || ngu ? ' dung' : '') + (/trai/.test(di) ? ' trai' : '')} style={rong ? { width: mot ? beMot(bac) : beNgang(bac, ao) } : { transform: `translateX(${trai}px)` }}>
+      <div ref={khung} className={'ptg rg' + (!mot && bay === 'di' && bac > 1 ? ' dangbay' : '')} style={{ width: mot ? beMot(bac, s.pet) : beNgang(bac, ao) }}>
         {noi && (
           <div className="ptg-noi" role="status">
             <button type="button" className="nt-x" aria-label="Đóng" onClick={() => setNoi('')}>×</button>
@@ -110,7 +95,7 @@ function Di({ s, lam, path, stages, progress }) {
           </div>
         )}
         <button type="button" className="ptg-thu" ref={than} aria-label={nguRoi ? 'Gọi ' + ten + ' dậy' : 'Nói chuyện với ' + ten} onClick={() => { if (ngu) datNgu(false); else setNoi(noi ? '' : 'nhac'); }}>
-          {rong ? <Rong loai={s.pet} bac={bac} act={dang} ao={ao} bong={!(mot && luon === 'di' && bac > 1)} className={'rong' + (/nhay/.test(lop) && !bay && !luon ? ' nhay' : '')} /> : <Svg viewBox={khungPet(s.pet, bac)} className={'pet ' + lop} html={html} />}
+          <Rong loai={s.pet} bac={bac} act={dang} ao={ao} bong={!(mot && (luon === 'vot' || (s.pet === 'mot' && luon === 'di' && bac > 1)))} className={'rong' + (/nhay/.test(lop) && !bay && !luon ? ' nhay' : '')} />
         </button>
         {moi > 0 && !noi && !ngu && <span className="ptg-cham" aria-hidden="true">{moi}</span>}
       </div>
