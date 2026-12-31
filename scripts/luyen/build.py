@@ -197,3 +197,49 @@ b, k = re.subn(r'(?<=["\'(`])(b56|bt|_blob)/', r'luyen/\1/', b)
 W('b56/b56.js', b); print('b56:', k, 'đường dẫn')
 svg = re.findall(r'luyen/(_blob/[0-9a-f]+\.svg)', b)
 for r in svg: shutil.copy(f'{SITE}/{r}', f'{OUT}/{r}')
+
+# ---------- hình viết 214 bộ thủ: GIF gốc chỉ 160×160 nên mờ → vẽ bằng nét vector (dữ liệu nét của bài Buổi 6) ----------
+import gzip, struct
+def bo_thu_net():
+    t = open(f'{SITE}/b56/nb1.mp3', 'rb').read()
+    if t[:2] == b'\x1f\x8b': t = gzip.decompress(t)
+    i = struct.unpack('>I', t[:4])[0]; e = json.loads(t[4:4 + i])
+    s = [4 + i]
+    for k in range(3): s.append(s[-1] + e['l'][k])
+    def u8(c): s[c] += 1; return t[s[c] - 1]
+    def d(c):
+        l = u8(c)
+        if l: return l - 128
+        s[c] += 2; return struct.unpack('>h', t[s[c] - 2:s[c]])[0]
+    r = {}
+    for ch in e['c']:
+        a = []
+        for _ in range(u8(0)):
+            w, x, y = '', 0, 0
+            for _ in range(u8(1)):
+                z = u8(1); w += 'MLQC'[z]
+                for _ in range(max(z, 1)): x += d(2); y += d(3); w += f'{x * 2} {y * 2} '
+            m, x, y = [], 0, 0
+            for _ in range(u8(1)): x += d(2); y += d(3); m.append(f'{x * 2} {y * 2}')
+            a.append([w.strip() + 'Z', 'M' + 'L'.join(m)])
+        r[ch] = a
+    return r
+net, data = bo_thu_net(), json.load(open(f'{SITE}/bt/data.json', encoding='utf8'))
+net = {x['n']: net[x['g']] for x in data if x['g'] in net}
+W('bt/net.json', json.dumps(net, separators=(',', ':')))
+print('nét bộ thủ:', len(net), '/', len(data), '· lệch số nét:', [x['g'] for x in data if x['n'] in net and len(net[x['n']]) != x['s']], '· thiếu:', [x['g'] for x in data if x['n'] not in net])
+f = next(p for p in sorted(os.listdir(OUT)) if p.endswith('.js') and 'function wSet(im,again)' in open(f'{OUT}/{p}', encoding='utf8').read())
+c = open(f'{OUT}/{f}', encoding='utf8').read()
+c = c.replace('function wSet(im,again){', r'''var NW=null;
+/* chữ viết từng nét bằng SVG: phóng to bao nhiêu cũng nét; bộ nào chưa có dữ liệu nét thì dùng GIF cũ */
+function wSvg(a){var t=.5,i,b=[],T,css="",o="",k="";a.forEach(function(s){var p=s[1].slice(1).split("L").map(function(q){return q.split(" ").map(Number)}),L=0;for(i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);var d=Math.max(.35,Math.min(1.1,L/750));b.push([t,t+d,Math.ceil(L)+200]);t+=d+.22});T=t+2;
+a.forEach(function(s,j){var x=b[j],q=function(v){return(v/T*100).toFixed(2)+"%"};css+="@keyframes n"+j+"{0%,"+q(x[0])+"{stroke-dashoffset:"+x[2]+";stroke:#c0391f}"+q(x[1])+"{stroke-dashoffset:0;stroke:#c0391f}"+q(x[1]+.2)+",100%{stroke-dashoffset:0;stroke:#161512}}#s"+j+"{stroke-dasharray:"+x[2]+" "+x[2]+";animation:n"+j+" "+T.toFixed(2)+"s linear infinite}";o+='<path d="'+s[0]+'"/>';k+='<clipPath id="c'+j+'"><path d="'+s[0]+'"/></clipPath>'});
+return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><style>'+css+'@media (prefers-reduced-motion:reduce){.w path{animation:none!important;stroke-dasharray:none!important}}</style><rect x="12" y="12" width="1000" height="1000" fill="#fff" stroke="#2b8054" stroke-width="24"/><g stroke="#c3dfd3" stroke-width="7" stroke-dasharray="22 16"><path d="M24 24L1000 1000M1000 24L24 1000M512 24V1000M24 512H1000"/></g><g fill="#e4e0d4">'+o+"</g><defs>"+k+'</defs><g class="w" fill="none" stroke="#161512" stroke-width="190" stroke-linecap="round" stroke-linejoin="round">'+a.map(function(s,j){return'<g clip-path="url(#c'+j+')"><path id="s'+j+'" d="'+s[1]+'"/></g>'}).join("")+"</g></svg>"}
+function wSet(im,again){if(!NW)NW=fetch("bt/net.json?v="+MOT_V).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){NW=null;return{}});NW.then(function(N){var a=N[+im.dataset.wn];if(!a){wGif(im,again);return}var u=URL.createObjectURL(new Blob([wSvg(a)],{type:"image/svg+xml"})),o=im.dataset.u;im.src=u;im.dataset.u=u;if(o)URL.revokeObjectURL(o)})}
+function wGif(im,again){''', 1)
+W(f, c)
+
+# mã phiên bản tính lại theo mọi tệp mã đã xuất, để trình duyệt không dùng bản cũ
+h = hashlib.sha1()
+for p in sorted(glob.glob(f'{OUT}/*.js') + [f'{OUT}/bt/net.json', f'{OUT}/index.html']): h.update(open(p, 'rb').read())
+V2 = h.hexdigest()[:8]; x = open(f'{OUT}/index.html', encoding='utf8').read(); W('index.html', x.replace(V, V2)); print('bản cuối', V2)
