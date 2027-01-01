@@ -37,13 +37,13 @@ function banDo() {
   for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) k[j * m + i] = coChu(i * O + O / 2, j * O + O / 2) ? 2 : laNen(i * O + O / 2, j * O + O / 2) ? 0 : 1; // 2: chữ, nút; 1: khung
   return (x0, y0, x1, y1, muc = 0) => { if (x0 < 0 || y0 < 0 || x1 > innerWidth || y1 > innerHeight) return false; for (let j = Math.floor(y0 / O); j <= Math.floor((y1 - 1) / O); j++) for (let i = Math.floor(x0 / O); i <= Math.floor((x1 - 1) / O); i++) if (k[j * m + i] > muc) return false; return true; };
 }
-/** Chỗ ngủ rộng w cao h, cả bề cao `cao` không được chạm chữ (chạm viền khung thì được): trên nóc banner → trên nóc một khung → khoảng trống bất kỳ. Trả về { b, x, dy } tính từ góc trên trái của b */
-export function nocBanner(w, h, cao = h * 0.8) {
+/** chan > 0: ngồi buông chân xuống trước khung, chỗ chân buông cũng không được có chữ. Chỗ ngủ rộng w cao h, cả bề cao `cao` không được chạm chữ (chạm viền khung thì được): trên nóc banner → trên nóc một khung → khoảng trống bất kỳ. Trả về { b, x, dy } tính từ góc trên trái của b */
+export function nocBanner(w, h, cao = h * 0.8, chan = 0) {
   const bd = banDo(), trong = (x0, y0, x1, y1) => bd(x0, y0, x1, y1) && bd(x0, y1 - cao, x1, y1, 1), ngau = (ds) => ds[Math.floor(Math.random() * ds.length)];
-  const noc = (ds) => { const kq = []; for (const b of ds) { const q = b.getBoundingClientRect(); if (q.width < 200 || q.height < 60 || q.top < h * 0.8 + 60 || q.top > innerHeight - 90) continue; for (let x = Math.min(innerWidth - 20, q.right) - w / 2 - 8; x > Math.max(50, q.left) + w / 2; x -= 24) if (trong(x - w / 2, q.top - h * 0.8, x + w / 2, q.top - 4)) { kq.push({ b, x: x - q.left, dy: 0 }); break; } } return kq; };
+  const noc = (ds) => { const kq = []; for (const b of ds) { const q = b.getBoundingClientRect(); if (q.width < 200 || q.height < 60 || q.top < h * 0.8 + 60 || q.top > innerHeight - 90) continue; for (let x = Math.min(innerWidth - 20, q.right) - w / 2 - 8; x > Math.max(50, q.left) + w / 2; x -= 24) if (trong(x - w / 2, q.top - h * 0.8, x + w / 2, q.top - 16) && (!chan || bd(x - w * 0.3, q.top + 2, x + w * 0.3, Math.min(innerHeight, q.top + chan), 1))) { kq.push({ b, x: x - q.left, dy: 0 }); break; } } return kq; };
   const a = noc(document.querySelectorAll(BANNER)); if (a.length) return a[0];
   const khung = [...document.querySelectorAll('#root *')].filter((e) => { if (e.closest('.ptg') || e.offsetWidth < 200 || e.offsetHeight < 60) return false; const q = e.getBoundingClientRect(); if (q.top < 90 || q.top > innerHeight - 90) return false; const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none' && c.position !== 'fixed'; });
-  const d = noc(khung); if (d.length) return ngau(d);
+  const d = noc(khung); if (d.length) return ngau(d); if (chan) return null;
   const t = []; for (let y = innerHeight - 70; y > h * 0.8 + 70; y -= 30) for (let x = innerWidth - w / 2 - 20; x > w / 2 + 50; x -= 30) if (trong(x - w / 2, y - h * 0.8, x + w / 2, y)) t.push([x, y]);
   if (!t.length) return null; const [x, y] = ngau(t), b = document.elementsFromPoint(x, y - 10).find((e) => !e.closest('.ptg,.rong-bay')); if (!b) return null; const q = b.getBoundingClientRect(); return { b, x: x - q.left, dy: y - q.top };
 }

@@ -10,10 +10,10 @@ import { Rong } from '../farm/Rong.jsx';
 import { beNgang, useBay } from '../farm/bay.js';
 import { beMot, useLuon } from '../farm/luon.js';
 import { useKho } from '../farm/kho.js';
-import { PETS } from '../farm/save.js';
+import { PETS, coHoa, dangHoa, datHoa } from '../farm/save.js';
 import '../styles/farm.css';
 
-const TAT = 'mot_pet_tat', MAT = { mot: '🐞', tho: '🐰', rong: '🐲' };
+const TAT = 'mot_pet_tat', MAT = { mot: '🐞', tho: '🐰', rong: '🐲', phuong: '🪶', kylan: '🦌' };
 const AN = /^\/(admin|nong-trai|lam-bai|de-thi|tro-choi|thi-hsk-)/;
 
 /** Bài nên học tiếp: bài đang dở gần nhất → bài kế trong cùng cấp → bài đầu tiên chưa xong */
@@ -56,10 +56,12 @@ function Di({ s, lam, path, stages, progress }) {
     return () => clearTimeout(t);
   }, [trongBai, !bai, tat]); // eslint-disable-line react-hooks/exhaustive-deps
   // rồng thì bay lượn quanh khung màn hình, mỏi thì ngủ trên banner
+  const [, veLai] = useState(0), hoaDuoc = coHoa(s), nguoi = dangHoa(s, s.chinh), linh = s.pet === 'phuong' || s.pet === 'kylan';
+  const doiHoa = () => { datHoa(s.chinh, !nguoi); veLai((n) => n + 1); setNoi(''); };
   const khung = useRef(null), than = useRef(null);
   const bay = useBay(khung, than, { co: !tat && s.pet === 'rong' && !(trongBai && noi !== 'xong' && !truyen), bac, ngu, noi, truyen, ao: s.mac === 'aogam' });
   // mọt bay, thỏ nhảy; cả hai đều nằm ngủ trên banner
-  const luon = useLuon(khung, than, { nhay: s.pet === 'tho', co: !tat && s.pet !== 'rong' && !(trongBai && noi !== 'xong' && !truyen), bac, ngu, noi, truyen });
+  const luon = useLuon(khung, than, { nhay: s.pet === 'tho' || (s.pet === 'kylan' && !nguoi), phi: s.pet === 'kylan' && !nguoi, linh, nguoi: nguoi && s.pet, canh: bac > 5 && linh && !nguoi, co: !tat && s.pet !== 'rong' && !(trongBai && noi !== 'xong' && !truyen), bac, ngu, noi, truyen });
 
   if (!s.pet) return null;
   const doiTat = () => { const v = !tat; setTat(v); setNoi(''); try { localStorage.setItem(TAT, v ? '1' : ''); } catch { /* */ } };
@@ -89,13 +91,14 @@ function Di({ s, lam, path, stages, progress }) {
               {noi === 'xong' && moi > 0 ? <button type="button" className="nt-btn" onClick={moTruyen}>📖 Đọc tiếp truyện</button> : bai && <button type="button" className="nt-btn" onClick={vaoHoc}>Vào học</button>}
               {noi === 'xong' ? bai && moi > 0 && <button type="button" className="nt-btn phu" onClick={vaoHoc}>Bài tiếp theo</button> : <button type="button" className="nt-btn phu" onClick={moTruyen}>📖 Truyện</button>}
               {noi !== 'xong' && <button type="button" className="nt-btn phu" onClick={() => { setNoi(''); navigate('/nong-trai'); }}>{doi ? '🍚 Cho ăn' : '🌱 Nông trại'}</button>}
+              {noi !== 'xong' && hoaDuoc && <button type="button" className="nt-btn phu" onClick={doiHoa}>{nguoi ? '↩️ Về nguyên hình' : '✨ Hoá hình'}</button>}
               {noi !== 'xong' && <button type="button" className="nt-btn phu" onClick={() => datNgu(true)}>😴 Cho đi ngủ</button>}
               {noi !== 'xong' && <button type="button" className="nt-btn phu" onClick={doiTat}>🙈 Tắt trên web</button>}
             </div>
           </div>
         )}
         <button type="button" className="ptg-thu" ref={than} aria-label={nguRoi ? 'Gọi ' + ten + ' dậy' : 'Nói chuyện với ' + ten} onClick={() => { if (ngu) datNgu(false); else setNoi(noi ? '' : 'nhac'); }}>
-          <Rong loai={s.pet} bac={bac} act={dang} ao={ao} bong={!(mot && (luon === 'vot' || (s.pet === 'mot' && luon === 'di' && bac > 1)))} className={'rong' + (/nhay/.test(lop) && !bay && !luon ? ' nhay' : '')} />
+          <Rong loai={s.pet} bac={bac} nguoi={nguoi} act={dang} ao={ao} bong={!(mot && (luon === 'vot' || luon === 'ngoi' || (nguoi && luon === 'di') || ((s.pet === 'mot' || s.pet === 'phuong') && luon === 'di' && bac > 1)))} className={'rong' + (/nhay/.test(lop) && !bay && !luon ? ' nhay' : '')} />
         </button>
         {moi > 0 && !noi && !ngu && <span className="ptg-cham" aria-hidden="true">{moi}</span>}
       </div>

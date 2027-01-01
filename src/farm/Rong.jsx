@@ -3,16 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { uonBay } from './gio.js';
 import { NHAY, TREN } from './dao.js';
 import { GOC, MW, TI_BAY, VIEC_MOT, hinhMot, uonMot } from './mot.js';
+import { LINH, canHinh, dangLinh, hinhLinh, laLinh, moiHinh, uonLinh } from './linh.js';
 import { TI_THO, VIEC_THO, buocNhay, hinhTho, uonTho } from './tho.js';
 // rồng: b1, dung, bay3…; mọt: m1, m2-bay…; thỏ: t1, t2-bay…; tên không trùng nhau nên để chung một kho
-const URLS = Object.fromEntries(Object.entries(import.meta.glob('./{rong,mot,tho}/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().slice(0, -5), v]));
+const URLS = Object.fromEntries(Object.entries(import.meta.glob('./{rong,mot,tho,phuong,kylan}/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().slice(0, -5), v]));
 const kho = {};
 export const anh = (k) => { if (!kho[k]) { const i = new Image(); i.src = URLS[k]; kho[k] = i; } return kho[k]; };
 
 /** Có hình mặc áo thì dùng, chưa có thì trả về tên hình thường */
 export const coHinh = (ten) => (URLS[ten] ? ten : ten.replace(/-ao$/, ''));
-const H = 400, DAT = 384, RONG = [0, 460, 500, 530, 720, 1030, 1360]; // khung vẽ, mặt đất, bề ngang theo bậc (thân dài dần)
-let W = 460; // đặt lại trước mỗi lần vẽ
+const RONG = [0, 460, 500, 530, 720, 1030, 1360]; // bề ngang khung vẽ của rồng theo bậc (thân dài dần)
+let W = 460, H = 400, DAT = 384; // khung vẽ và mặt đất, đặt lại trước mỗi lần vẽ
 // cao = chiều cao hình trên khung; duoi = đuôi ở bên 't'rái hay 'p'hải; khong = lơ lửng
 const HINH = {
   dung: { cao: 320, duoi: 't', tay: 1 }, 'dung-ao': { cao: 320, duoi: 't', tay: 1 }, bay: { rong: 486, bay: 1 }, 'bay-ao': { rong: 486, bay: 1 },
@@ -35,6 +36,7 @@ for (const b in TI_THO) for (const a of ['', ...VIEC_THO.map((v) => '-' + v), '-
 for (const b of [2, 3, 4, 5, 6]) { KHUNG[`t${b}-nhay`] = buocNhay(b); KHUNG[`t${b}-nhay-ao`] = buocNhay(b, '-ao'); }
 // hình mặc áo gấm: cùng khổ, cùng tư thế với hình thường, tên thêm -ao. Hình nào chưa có thì dùng hình thường
 for (const t in HINH) if (!/ao$/.test(t) && !HINH[t + '-ao']) HINH[t + '-ao'] = HINH[t];
+for (const l in LINH) Object.assign(HINH, dangLinh(l));
 KHUNG['vo-ao'] = KHUNG.vo.map(([k, l]) => [k + '-ao', l]);
 const mac = (ten, ao) => (ao && !/-ao$/.test(ten) && (URLS[ten + '-ao'] || (KHUNG[ten] && URLS['vo-1-ao'])) ? ten + '-ao' : ten);
 
@@ -54,8 +56,10 @@ function hinhCo(ten, k) {
   return { e: thuAnh(ten, w * k), rong: w, dai: im.naturalHeight * f };
 }
 
-const chonHinh = (loai, bac, act, ao) => mac((loai === 'mot' ? hinhMot : loai === 'tho' ? hinhTho : hinhThuong)(bac, act), ao);
-const beKhung = (loai, bac) => (loai === 'rong' ? RONG[bac] : MW);
+const chonHinh = (loai, bac, act, ao) => mac(LINH[loai] ? hinhLinh(loai, bac, act) : (loai === 'mot' ? hinhMot : loai === 'tho' ? hinhTho : hinhThuong)(bac, act), ao);
+const beKhung = (loai, bac) => (LINH[loai] ? LINH[loai].w : loai === 'rong' ? RONG[bac] : MW), caoKhung = (loai) => (LINH[loai] ? LINH[loai].h : 400);
+const datKhung = (loai, bac) => { W = beKhung(loai, bac); H = caoKhung(loai); DAT = H - 16; };
+const canTai = (ten) => (laLinh(ten) ? canHinh(ten) : (KHUNG[ten] || [[ten]]).map(([i]) => i));
 function hinhThuong(bac, act) {
   const rieng = `b${bac}-${act}`;
   if (bac === 1) return HINH[rieng] ? rieng : 'b1';
@@ -67,7 +71,8 @@ const S = Math.sin, em = (p) => { const q = Math.max(0, Math.min(1, p)); return 
 // thở [biên độ, nhịp], đung đưa [biên độ, nhịp]: nhịp chậm, hai sóng lệch nhau nên không đều như máy
 const NHIP = { ngu: [0.014, 1.15, 0, 0], hat: [0.005, 2.6, 11, 1.7], an: [0.005, 3.4, 3, 1.2], doi: [0.005, 1, 3, 0.75], doc: [0.005, 1.5, 4, 0.8], vo: [0.005, 2, 9, 2.1], khac: [0.006, 1.6, 5, 0.95] };
 /** Vẽ một hình đã uốn vào c, dùng tam (canvas trong suốt cùng cỡ) làm trung gian */
-function uon(c, tam, ten, act, t, k) {
+function uon(c, tam, ten, act, t, k, tu = 99) {
+  if (laLinh(ten)) return uonLinh(c, thuAnh, ten, act, t, tu, k, W, H, DAT);
   ten = khungNay(ten, t); const o = hinhCo(ten, k), h = HINH[ten]; if (!o) return null;
   if (/^m/.test(ten)) return uonMot(c, tam, o.e, ten, o.rong, o.dai, act, t, k, W, H, DAT);
   if (/^t/.test(ten)) return uonTho(c, tam, o.e, ten, o.rong, o.dai, act, t, k, W, H, DAT);
@@ -118,7 +123,7 @@ function phu(c, ten, act, t, v) {
 const LAU = 4200, HOA = 420;
 const lopMoi = (k) => { const e = document.createElement('canvas'); e.width = W * k; e.height = H * k; return e.getContext('2d'); };
 function hoa(c, tam, lop, cu, moi, p, t, k) {
-  const quang = S(Math.PI * em(p)), X = W / 2, Y = H * 0.56;
+  const quang = S(Math.PI * em(p)), X = W / 2, Y = DAT - 160;
   c.save(); c.translate(X, Y); c.rotate(t * 0.35); c.globalAlpha = quang * 0.7;
   for (let i = 0; i < 14; i++) { c.rotate(Math.PI / 7); const g = c.createLinearGradient(0, 0, 0, -225); g.addColorStop(0, '#fff3b0'); g.addColorStop(1, 'rgba(255,220,110,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(-22, -225); c.lineTo(22, -225); c.fill(); }
   c.restore();
@@ -140,33 +145,35 @@ function hoa(c, tam, lop, cu, moi, p, t, k) {
 const LUNG = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 2, 8, 0], [0.14, 4, 9, 0], [0.26, 6, 11, 0], [0.38, 9, 13, 0.1], [0.55, 14, 15, 0.24]];
 const MAU_SAO = ['#f2a81d', '#ffcf3f', '#fff2b8', '#5fc9bd', '#f08a7a'];
 function hao(c, bac, t, mo, lung) { // lung: đang ở trên không thì quầng nâng theo thân
-  const [sang, , , tia] = LUNG[bac] || LUNG[1]; if (!sang) return; const X = W / 2, Y = lung ? H * 0.5 : DAT - H * 0.25, R = Math.min(W / 2, H * 0.44) * (0.94 + 0.06 * S(t * 1.6));
+  const [sang, , , tia] = LUNG[bac] || LUNG[1]; if (!sang) return; const X = W / 2, Y = DAT - (lung ? 184 : 100), R = Math.min(W / 2, 176) * (0.94 + 0.06 * S(t * 1.6));
   c.save(); c.translate(X, Y); c.globalAlpha = sang * mo; const g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, 'rgba(255,206,74,1)'); g.addColorStop(0.35, 'rgba(255,200,72,.72)'); g.addColorStop(0.7, 'rgba(255,192,66,.2)'); g.addColorStop(0.88, 'rgba(255,188,62,.05)'); g.addColorStop(1, 'rgba(255,186,60,0)'); c.fillStyle = g; c.fillRect(-R, -R, R * 2, R * 2);
   if (tia) { c.rotate(t * 0.16); c.globalAlpha = tia * mo; const h = c.createRadialGradient(0, 0, R * 0.25, 0, 0, R); h.addColorStop(0, 'rgba(255,214,90,1)'); h.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = h; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-R * 0.09, -R); c.lineTo(R * 0.09, -R); c.fill(); } }
   c.restore();
 }
 function saoNhay(c, bac, t, mo) {
-  const [, n, co] = LUNG[bac] || LUNG[1], B = Math.min(W * 0.46, H * 0.5);
+  const [, n, co] = LUNG[bac] || LUNG[1], B = Math.min(W * 0.46, 200);
   for (let i = 0; i < n; i++) {
     const q = t / (1.9 + (i % 4) * 0.35) + i * 0.618, v = Math.floor(q), a = (i + v * 0.38) * 2.4, r = 0.84 + 0.14 * Math.abs(S(i * 7.1 + v * 3.3)), m = S((q - v) * Math.PI), e = co * m * (i % 3 ? 0.75 : 1.2);
-    c.save(); c.translate(W / 2 + Math.cos(a) * B * r, H * 0.56 + S(a) * H * 0.38 * r); c.rotate((q - v) * 0.8); c.globalAlpha = m * mo; c.fillStyle = MAU_SAO[(i + v) % (bac > 4 ? 5 : 3)];
+    c.save(); c.translate(W / 2 + Math.cos(a) * B * r, DAT - 160 + S(a) * 152 * r); c.rotate((q - v) * 0.8); c.globalAlpha = m * mo; c.fillStyle = MAU_SAO[(i + v) % (bac > 4 ? 5 : 3)];
     c.beginPath(); for (let j = 0; j < 8; j++) { const g = (j * Math.PI) / 4, l = j % 2 ? e * 0.22 : e; c.lineTo(Math.cos(g) * l, S(g) * l); } c.fill(); c.restore();
   }
 }
 
 /** Hình bay chiếm bao nhiêu phần bề ngang khung vẽ */
-export const beBay = (loai, bac) => (bac < 2 || loai === 'tho' ? 0 : loai === 'mot' ? 0.75 : HINH[hinhThuong(bac, 'di')].rong / RONG[bac]);
+export const beBay = (loai, bac) => (bac < 2 || loai === 'tho' ? 0 : loai === 'mot' ? 0.75 : LINH[loai] ? LINH[loai].be[bac] / LINH[loai].w : HINH[hinhThuong(bac, 'di')].rong / RONG[bac]);
 /** Hình đại diện của một con: tên tệp trong kho hình */
-export const hinhDung = (p) => anh(coHinh((p.pet === 'mot' ? 'm' + p.bac : p.pet === 'tho' ? 't' + p.bac : p.bac === 2 ? 'dung' : 'b' + p.bac) + (p.mac ? '-ao' : ''))).src;
+export const hinhDung = (p) => anh(coHinh((LINH[p.pet] ? LINH[p.pet].g + p.bac + '-dung' : p.pet === 'mot' ? 'm' + p.bac : p.pet === 'tho' ? 't' + p.bac : p.bac === 2 ? 'dung' : 'b' + p.bac) + (p.mac ? '-ao' : ''))).src;
 export const bacRong = (bac) => RONG[bac] || 460;
-export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = true }) {
+/** nguoi = đang hoá hình người (chỉ phượng, kỳ lân bậc 6) */
+export function Rong({ loai = 'rong', bac: capThat, nguoi, act, ao, className, vua = 1, bong = true }) {
+  const bac = nguoi && LINH[loai] && capThat > 5 ? 7 : capThat; // 7 = hoá hình, lớp sáng vẫn như bậc 6
   const ref = useRef(null), p = useRef({}), [co, setCo] = useState(0);
   useEffect(() => { let t; const on = () => { clearTimeout(t); t = setTimeout(() => setCo(ref.current ? ref.current.clientWidth : 0), 250); }; window.addEventListener('resize', on); return () => { clearTimeout(t); window.removeEventListener('resize', on); }; }, []);
   if (p.current.bac && p.current.loai !== loai) p.current.hoa = null;
   else if (p.current.bac && p.current.bac !== bac) p.current.hoa = { cu: chonHinh(loai, p.current.bac, 'vui', ao), luc: performance.now() };
   Object.assign(p.current, { loai, bac, act, ao, bong });
   useEffect(() => {
-    W = beKhung(loai, bac); const cv = ref.current, k = Math.max(0.3, Math.min(2, Math.ceil(((cv.clientWidth || 160) * Math.min(2, window.devicePixelRatio || 1) * 1.25 * 20) / W) / 20)); cv.width = W * k; cv.height = H * k;
+    datKhung(loai, bac); const cv = ref.current, k = Math.max(0.3, Math.min(2, Math.ceil(((cv.clientWidth || 160) * Math.min(2, window.devicePixelRatio || 1) * 1.25 * 20) / W) / 20)); cv.width = W * k; cv.height = H * k;
     const c = cv.getContext('2d'), tam = lopMoi(k), lop = lopMoi(k);
     const yen = matchMedia('(prefers-reduced-motion:reduce)').matches; let id = 0, song = true, nay = null, cu = null, doi = 0, cuoi = 0;
     // một tư thế đủ bóng, hình, biểu tượng, vẽ mờ theo mo
@@ -174,28 +181,28 @@ export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = t
       const h = HINH[khungNay(d.ten, t)], lung = h.bay || h.khong;
       lop.globalCompositeOperation = 'source-over'; lop.globalAlpha = 1; lop.setTransform(k, 0, 0, k, 0, 0); lop.clearRect(0, 0, W, H);
       if (p.current.bong) { lop.fillStyle = 'rgba(42,74,24,.18)'; lop.beginPath(); lop.ellipse(W / 2, DAT + 4, lung ? 78 - S(t * 1.25) * 5 : 100, 9, 0, 0, 7); lop.fill(); }
-      const v = uon(lop, tam, d.ten, d.act, t, k); if (v) phu(lop, d.ten, d.act, t, v);
+      const v = uon(lop, tam, d.ten, d.act, t, k, t - (d.tu ?? -99)); if (v && d.act !== 'canh') phu(lop, d.ten, d.act, t, v);
       c.globalAlpha = mo; c.drawImage(lop.canvas, 0, 0, W, H); c.globalAlpha = 1;
     };
     const ve = (ms) => {
-      if (!song) return; id = requestAnimationFrame(ve); W = beKhung(loai, bac); if (yen && ms - cuoi < 400) return; cuoi = ms;
+      if (!song) return; id = requestAnimationFrame(ve); datKhung(loai, bac); if (yen && ms - cuoi < 400) return; cuoi = ms;
       const s = p.current, t = yen ? 0.4 : ms / 1000, ten = chonHinh(loai, s.bac, s.act, s.ao), q = s.hoa ? (ms - s.hoa.luc) / LAU : 2;
-      if ((KHUNG[ten] || [[ten]]).some(([i]) => !anh(i).complete)) return; // chưa tải xong thì giữ hình đang có
+      if (canTai(ten).some((i) => !anh(i).complete)) return; // chưa tải xong thì giữ hình đang có
       c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
       if (q < 1 && !yen) { nay = { ten, act: 'vui' }; cu = null; hoa(c, tam, lop, s.hoa.cu, ten, Math.max(0, q), t, k); return; }
       s.hoa = null;
-      if (!nay || nay.ten !== ten || nay.act !== s.act) { cu = nay && nay.ten === ten && !KHUNG[ten] && (s.act === 'tung' || nay.act === 'tung') ? null : nay; doi = ms; nay = { ten, act: s.act }; }
+      if (!nay || nay.ten !== ten || nay.act !== s.act) { cu = nay && nay.ten === ten && !KHUNG[ten] && (s.act === 'tung' || nay.act === 'tung') ? null : nay; doi = ms; nay = { ten, act: s.act, tu: ms / 1000 }; }
       const m = cu ? (ms - doi) / HOA : 1, lung = s.act === 'ngu' ? 0.6 : 1; // ngủ thì dịu bớt
-      if (loai !== 'rong') hao(c, s.bac, t, lung, HINH[ten].bay || HINH[ten].khong); // rồng đã có bụi vàng riêng lúc bay
+      if (loai !== 'rong') hao(c, Math.min(6, s.bac), t, lung, (HINH[ten].bay || HINH[ten].khong) && !/^p.-bay/.test(ten)); // rồng đã có bụi vàng riêng lúc bay
       if (m < 1 && !yen) { the(cu, t, 1 - em((m - 0.35) / 0.65)); the(nay, t, em(m / 0.65)); } else { cu = null; the(nay, t, 1); }
-      if (loai !== 'rong') saoNhay(c, s.bac, t, lung);
+      if (loai !== 'rong') saoNhay(c, Math.min(6, s.bac), t, lung);
     };
     id = requestAnimationFrame(ve);
     return () => { song = false; cancelAnimationFrame(id); };
   }, [co, bac, loai]);
   // nạp sẵn hình của bậc này để đổi động tác không bị chớp
-  useEffect(() => { (loai === 'mot' ? ['m' + bac, ...VIEC_MOT.filter((a) => bac > 1 || (a !== 'di' && a !== 'bay')).map((a) => `m${bac}-${a}`)] : loai === 'tho' ? ['t' + bac, ...VIEC_THO.filter((a) => bac > 1 || (a !== 'bay' && a !== 'thu')).map((a) => `t${bac}-${a}`)] : bac === 2 ? ['dung', 'bay', 'an', 'vo-1', 'vo-2', 'vo-3', 'vo-4', 'doc', 'hat', 'doi', 'ngu'] : ['b' + bac, ...(bac > 2 ? [(bac > 4 ? 'nbay' : 'bay') + bac] : []), ...DONG_TAC.map((a) => `b${bac}-${a}`)]).forEach((t) => anh(mac(t, ao))); if (bac < 6) anh(chonHinh(loai, bac + 1, 'vui')); }, [loai, bac, ao]);
-  return <canvas ref={ref} className={className} style={{ '--rg': beKhung(loai, bac) / 460, '--vua': vua }} width={beKhung(loai, bac)} height={H} aria-hidden="true" />;
+  useEffect(() => { if (LINH[loai]) { moiHinh(loai, bac).forEach(anh); if (bac < 6) canHinh(chonHinh(loai, bac + 1, 'vui')).forEach(anh); return; } (loai === 'mot' ? ['m' + bac, ...VIEC_MOT.filter((a) => bac > 1 || (a !== 'di' && a !== 'bay')).map((a) => `m${bac}-${a}`)] : loai === 'tho' ? ['t' + bac, ...VIEC_THO.filter((a) => bac > 1 || (a !== 'bay' && a !== 'thu')).map((a) => `t${bac}-${a}`)] : bac === 2 ? ['dung', 'bay', 'an', 'vo-1', 'vo-2', 'vo-3', 'vo-4', 'doc', 'hat', 'doi', 'ngu'] : ['b' + bac, ...(bac > 2 ? [(bac > 4 ? 'nbay' : 'bay') + bac] : []), ...DONG_TAC.map((a) => `b${bac}-${a}`)]).forEach((t) => anh(mac(t, ao))); if (bac < 6) anh(chonHinh(loai, bac + 1, 'vui')); }, [loai, bac, ao]);
+  return <canvas ref={ref} className={className} style={{ '--rg': beKhung(loai, bac) / 460, '--vua': vua, ...(LINH[loai] && { marginTop: `calc(var(--c) * var(--rg) * var(--vua) * ${-(caoKhung(loai) - 400) / beKhung(loai, bac)})` }) }} width={beKhung(loai, bac)} height={caoKhung(loai)} aria-hidden="true" />;
 }
 
 /** Bề ngang thẻ để rồng đứng to đúng bằng rồng bay dài L điểm ảnh */

@@ -1,5 +1,10 @@
 // Tên gọi và cách hiển thị của nông trại. Mọi luật chơi, giá, đáp án và xu do máy chủ giữ (functions/_lib/nong-trai.js).
-export const PETS = { mot: { ten: 'Mọt con', h: '书虫' }, tho: { ten: 'Thỏ con', h: '小兔' }, rong: { ten: 'Rồng con', h: '小龙' } };
+export const PETS = { mot: { ten: 'Mọt con', h: '书虫' }, tho: { ten: 'Thỏ con', h: '小兔' }, rong: { ten: 'Rồng con', h: '小龙' }, phuong: { ten: 'Phượng hoàng', h: '凤凰' }, kylan: { ten: 'Kỳ lân', h: '麒麟' } };
+// hoá hình người: chỉ phượng, kỳ lân bậc 6; nhớ trên máy này vì chỉ là cách hiển thị
+const HOA = (id) => 'mot_hoa_hinh_' + id;
+export const coHoa = (p) => p.bac > 5 && (p.pet === 'phuong' || p.pet === 'kylan');
+export const dangHoa = (p, id = p.id) => { try { return coHoa(p) && localStorage.getItem(HOA(id)) === '1'; } catch { return false; } };
+export const datHoa = (id, v) => { try { localStorage.setItem(HOA(id), v ? '1' : ''); } catch { /* */ } };
 export const VIEC = { dao: ['🐾', 'Dạo chơi'], vuon: ['🪴', 'Làm vườn'], boi: ['🏊', 'Bơi'], '': ['💤', 'Nghỉ'] };
 export const raVuon = (s) => s.thu.filter((p) => p.viec);
 /** Tình trạng một ô lúc này, đếm ngược từ số máy chủ đưa: trong | khat | lon | chin */
