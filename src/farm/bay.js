@@ -6,17 +6,8 @@ import { taoBui } from './bui.js';
 import { taoGio } from './gio.js';
 import { anh, coDung, coHinh, thuAnh } from './Rong.jsx';
 const BANNER = '.banner,.hero,.rhero,.kc-hero,.cd-hero,[data-banner]';
-const DAI = [0, 0, 0.12, 0.14, 0.2, 0.32, 0.53], TOI_THIEU = [0, 0, 112, 130, 188, 278, 372], VAN = [0, 58, 150, 170, 195, 225, 260];
-// giữa thân nằm ở đâu trong hình: [ngang, dọc] từ đuôi tới cổ. Nhờ vậy lúc lật người hai mặt thân trùng khít nhau
-const TRUC = {
-  bay: [[0.083, 0.496], [0.134, 0.548], [0.186, 0.640], [0.248, 0.733], [0.310, 0.764], [0.372, 0.744], [0.433, 0.702], [0.495, 0.671], [0.557, 0.692], [0.609, 0.740]],
-  bay3: [[0.096, 0.532], [0.155, 0.580], [0.235, 0.688], [0.335, 0.760], [0.414, 0.760], [0.494, 0.728], [0.574, 0.728], [0.614, 0.744]],
-  bay4: [[0.085, 0.515], [0.160, 0.566], [0.235, 0.684], [0.330, 0.719], [0.424, 0.694], [0.518, 0.643], [0.612, 0.653], [0.706, 0.719]],
-  nbay5: [[0.05, 0.46], [0.12, 0.475], [0.18, 0.55], [0.25, 0.64], [0.33, 0.68], [0.42, 0.655], [0.5, 0.6], [0.58, 0.62], [0.66, 0.68], [0.74, 0.74]],
-  nbay6: [[0.05, 0.57], [0.12, 0.6], [0.18, 0.7], [0.25, 0.765], [0.32, 0.79], [0.4, 0.75], [0.48, 0.67], [0.56, 0.66], [0.64, 0.72], [0.72, 0.79], [0.8, 0.84]],
-};
-for (const t of Object.keys(TRUC)) TRUC[t + '-ao'] = TRUC[t];
-function truc(ten, u) { const p = TRUC[ten]; if (u <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (u < p[i][0]) { const q = (u - p[i - 1][0]) / (p[i][0] - p[i - 1][0]), m = q * q * (3 - 2 * q); return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * m; } return p[p.length - 1][1]; }
+const DAI = [0, 0, 0.085, 0.1, 0.14, 0.215, 0.35], TOI_THIEU = [0, 0, 88, 102, 142, 204, 276], VAN = [0, 58, 150, 170, 195, 225, 260];
+const TAM = 0.64; // đường bay chạy qua chỗ này của hình (tính từ trên xuống)
 const LE = (b) => Math.min(innerWidth * 0.3, 76 + Math.max(0, b - 2) * 22); // con lớn đứng xa mép hơn để cuộn mình không bị lẹm
 const HINH_BAY = [0, 0, 'bay', 'bay3', 'bay4', 'nbay5', 'nbay6'], NGAN = [1, 1, 1, 1, 1, 0.755, 0.602]; // bậc 5, 6 dùng thân ngắn, đầu vẫn to như cũ
 const daiBay = (b) => Math.max(TOI_THIEU[b], innerWidth * DAI[b]);
@@ -71,19 +62,19 @@ export function useBay(khung, than, tt) {
     let id, truoc = 0, x = 60, y = innerHeight - 56, vx = 0, huong = 1;
     let soi = 0, viec = 'dung', luc = performance.now(), cho = 7000, nay = null, nha = 60, bn = null, dich = '', vet = [], mo = 0, chang = [], duong = null, hien = 0, tan = 0, an = 0, soat = 0; // an: lúc bắt đầu nấp ngoài màn hình để chờ có chỗ trống
     const dat = (a) => { if (a !== nay) { nay = a; setAct(a); } };
-    const banner = () => { const e = khung.current, w = e ? e.offsetWidth : 90; const n = w * (r.current.bac > 4 ? 1.45 : 1.15); return nocBanner(n, w * 0.95, w * 0.86) || nocBanner(n * 0.92, w * 0.66, w * 0.86); };
-    const day = () => innerHeight - 56;
-    let daXem = false; const thayCho = () => { if (!bn.b.isConnected) return false; const t = bn.b.getBoundingClientRect().top + bn.dy; return t > 20 && t < innerHeight; };
+    const banner = () => { const e = khung.current, w = e ? e.offsetWidth : 90; const n = w * (r.current.bac > 4 ? 1.45 : 1.15); const a = nocBanner(n, w * 0.95, w * 0.86); if (a) return a; const k = nocBanner(n * 0.92, w * 0.66, w * 0.66); if (k) dich = 'ngu'; return k; }; // chỗ thấp thì nằm, không đứng kẻo cụt sừng
+    const day = () => innerHeight - 56, be = () => (khung.current ? khung.current.offsetWidth : 90);
+    let daXem = false; const thayCho = () => { if (!bn.b.isConnected) return false; const t = bn.b.getBoundingClientRect().top + bn.dy; return t > be() * 0.62 + 8 && t < innerHeight - 4; }; // cả mình phải nằm trong màn hình
     const cho2 = () => { // chỗ nghỉ: trên banner, hoặc mép dưới
-      if (bn && bn.b.isConnected) { const q = bn.b.getBoundingClientRect(); if (q.top + bn.dy > 20 && q.top + bn.dy < innerHeight) return { x: q.left + bn.x, y: q.top + bn.dy - 46 }; } // nằm trên nóc, chân chạm mép trên
-      return { x: Math.max(LE(r.current.bac), viec === 'ngu' || dich === 'ngu' ? 0 : nha), y: day() };
+      if (bn && bn.b.isConnected) { const q = bn.b.getBoundingClientRect(); if (thayCho()) return { x: q.left + bn.x, y: q.top + bn.dy - 46 }; } // nằm trên nóc, chân chạm mép trên
+      return { x: Math.max(LE(r.current.bac), r.current.bac > 1 ? be() * 0.72 + 8 : 0, viec === 'ngu' || dich === 'ngu' ? 0 : nha), y: day() };
     };
     const co6 = (b) => { const ten = coHinh(HINH_BAY[b] + (r.current.ao ? '-ao' : '')), im = anh(ten), L = daiBay(b) * NGAN[b]; return im.complete && im.naturalWidth ? { ten, L, H: (L * im.naturalHeight) / im.naturalWidth } : null; };
     const datCho = () => { nha = choDau(khung.current ? khung.current.offsetWidth : 90, LE(r.current.bac)); };
 
     // Một chặng bay ngang: y = đường nền uốn từ độ cao đầu tới độ cao cuối, cộng sóng lượn; cỡ đổi từ k0 (xa) tới k1 (gần). Luôn tiến về một phía nên đầu không bao giờ dựng đứng
     function vach(c, x0, y0, x1, y1, k0, k1, cuoi) {
-      const s = x1 > x0 ? 1 : -1, D = Math.abs(x1 - x0), K = 6.283 / Math.max(250, c.L * 1.05), A = c.H * 0.4, em = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, k = (x) => k0 + (k1 - k0) * em(((x - x0) * s) / D);
+      const s = x1 > x0 ? 1 : -1, D = Math.abs(x1 - x0), K = 6.283 / Math.max(300, c.L * 2), A = c.H * 0.5, em = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, k = (x) => k0 + (k1 - k0) * em(((x - x0) * s) / D);
       duong = { s, x1, cuoi, k, den: cuoi ? y1 : 0, f: (x) => { const d = Math.max(0, (x - x0) * s), q = Math.min(1, d / D); return y0 + (y1 - y0) * em(q) + A * k(x) * Math.sin(d * K) * em(d / 260) * (cuoi ? em((D - d) / 340) : 1); } };
     }
     // độ cao bay ngang lộ ra nhiều nền trống nhất (phần còn lại khuất sau các khung)
@@ -91,41 +82,39 @@ export function useBay(khung, than, tt) {
     const dauNghi = (c, o) => [o.x + c.H * 0.35, o.y + 46 - c.H * 0.45]; // đầu rồng dừng ở đâu khi đậu
     function vaoChang(c, v) { // rồng đang khuất ngoài mép: vào lại từ bên kia
       const w = innerWidth;
-      if (v === 'ngang') { const y0 = tang(c, 0, 1e9), y1 = tang(c, y0, w * 0.2); x = w + c.H * 0.3; y = y0; vach(c, x, y0, -c.L * 1.5, y1, 0.42, 1.35, false); }
-      else { if (!bn) { dich = ''; datCho(); } const [x1, y1] = dauNghi(c, cho2()); x = -c.H * 0.5; y = Math.max(c.H * 0.7, y1 - Math.min(innerHeight * 0.3, Math.abs(x1 - x) * 0.3)); vach(c, x, y, Math.max(x1, x + 40), y1, x1 > w * 0.35 ? 0.5 : 0.8, 1, true); }
+      if (v === 'ngang') { const y0 = tang(c, 0, 1e9), y1 = tang(c, y0, w * 0.2); x = w + c.H * 0.3; y = y0; vach(c, x, y0, -c.L * 1.5, y1, 0.55, 1.05, false); }
+      else { if (!bn) { dich = ''; datCho(); } const [x1, y1] = dauNghi(c, cho2()); x = -c.H * 0.5; y = Math.max(c.H * 0.7, y1 - Math.min(innerHeight * 0.3, Math.abs(x1 - x) * 0.3)); vach(c, x, y, Math.max(x1, x + 40), y1, x1 > w * 0.35 ? 0.6 : 0.85, 1, true); }
       const k0 = duong.k(x); vet = [[x, y, k0], [x - duong.s * c.L * 2, y, k0]];
     }
     function catCanh(b, d) { // bay lên từ chỗ đang đậu, luôn hướng sang phải cho khớp hình đứng
       const c = co6(b); if (!c || !moLop()) return false;
-      [x, y] = dauNghi(c, { x, y }); vet = []; for (let q = 0; q < c.L * 1.3; q += 5) vet.push([x - q, y + c.H * 0.16 * Math.sin((q * 6.283) / (c.L * 0.55)) * Math.min(1, q / 90), 1]);
-      vach(c, x, y, innerWidth + c.L * 1.5, tang(c, y, Math.max(90, (innerWidth - x) * 0.4)), 1, 1.35, false);
+      [x, y] = dauNghi(c, { x, y }); vet = []; for (let q = 0; q < c.L * 1.3; q += 5) vet.push([x - q, y + c.H * 0.07 * Math.sin((q * 6.283) / (c.L * 1.4)) * Math.min(1, q / 90), 1]);
+      vach(c, x, y, innerWidth + c.L * 1.5, tang(c, y, Math.max(90, (innerWidth - x) * 0.4)), 1, 1.05, false);
       chang = d === 'thang' ? ['dap'] : ['ngang', 'dap']; viec = 'bay'; mo = 1; hien = 0; tan = 0; khung.current.style.opacity = 1; dat('di'); return true;
     }
-    // nấp ngoài màn hình: 3 giây tìm chỗ trống một lần, quá 25 giây không có thì đành về mép dưới
-    function nap(ms) { an = ms; soat = ms - 2600; bn = null; duong = null; hien = 1; tan = 0; mo = 1; viec = 'bay'; dat('di'); }
+    // khuất ngoài màn hình một nhịp để tìm chỗ trống; không có thì bay vào đậu ở mép dưới, không nấp lâu
+    function nap(ms) { an = ms; soat = ms - 300; bn = null; duong = null; hien = 1; tan = 0; mo = 1; viec = 'bay'; dat('di'); }
     function haCanh() { an = 0; viec = dich === 'ngu' ? 'ngu' : 'dung'; luc = performance.now(); cho = viec === 'ngu' ? 40000 : 25000 + Math.random() * 15000; dich = ''; duong = null; hien = tan = 0; dat(viec === 'ngu' ? 'ngu' : ''); huong = 1; }
 
     function veBay(b, t, dt) {
       const c = co6(b); if (!c) return; const tl = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, cw = Math.round(W * tl), ch = Math.round(H * tl);
       if (lop.width !== cw || lop.height !== ch) { lop.width = cw; lop.height = ch; }
-      const N = Math.max(60, Math.round(c.L / 4)), P = [], dau = c.H * 0.8, k0 = vet[0][2]; let j = 0, xa = 0, s0 = 0, kq = k0;
-      for (let i = 0; i <= N; i++) { // lấy điểm trên vệt, cách đầu một quãng s0. Khúc nào bay qua lúc còn ở xa thì vẫn nhỏ
-        if (i) s0 += (c.L / N) * kq; let a = vet[j], e = vet[j + 1], l = 0;
+      // Dựng thân từ mũi lùi về đuôi, từng đốt bằng nhau, chỉ đổi dần góc: thân không thể gãy khúc, phình hay thắt
+      const N = Math.max(60, Math.round(c.L / 4)), k0 = vet[0][2], cao = c.H * k0, buoc = (c.L * k0) / N, s = duong.s, P = [], G = []; let j = 0, xa = 0;
+      for (let i = 0; i <= N; i++) { // điểm trên vệt bay, cách mũi i đốt
+        const s0 = i * buoc; let a = vet[j], e = vet[j + 1], l = 0;
         while (e && (l = Math.hypot(e[0] - a[0], e[1] - a[1])) + xa < s0) { xa += l; j++; a = vet[j]; e = vet[j + 1]; }
-        const f = e && l ? (s0 - xa) / l : 0; P.push(e ? [a[0] + (e[0] - a[0]) * f, a[1] + (e[1] - a[1]) * f, a[2] + (e[2] - a[2]) * f] : [...a]); kq = P[i][2];
+        const f = e && l ? (s0 - xa) / l : 0; P.push(e ? [a[0] + (e[0] - a[0]) * f, a[1] + (e[1] - a[1]) * f] : [a[0] - s * (s0 - xa), a[1]]);
       }
-      const buoc = c.L / N, huongTai = (Q, i, n) => { const a = Q[Math.max(0, i - n)], e = Q[Math.min(N, i + n)], l = Math.hypot(a[0] - e[0], a[1] - e[1]) || 1; return [(a[0] - e[0]) / l, (a[1] - e[1]) / l]; };
-      const rong = Math.max(2, Math.round((c.H * 0.22) / buoc)), co = Math.min(N - 1, Math.round(dau / buoc));
-      // sóng bơi: gần như không có ở đầu, mềm dần về đuôi
-      const Q = P.map((p, i) => { const q = i / N, [tx, ty] = huongTai(P, i, rong), A = c.H * 0.24 * p[2] * Math.min(1, Math.max(0, (i - co * 0.6) / (N * 0.8))), k = (6.28 * c.L) / (c.H * 3.6), n = A * (Math.sin(t * 2.5 - q * k) + 0.3 * Math.sin(t * 1.5 - q * k * 0.6 + 1)); return [p[0] + ty * n, p[1] - tx * n, p[2]]; });
-      const cx = Q[co][0], cy = Q[co][1], hx = Q[0][0] - cx, hy = (Q[0][1] - cy) * 0.6, hl = Math.hypot(hx, hy) || 1, dx = hx / hl, dy = hy / hl, s = duong.s;
-      const d = new Float32Array((N + 1) * 10); let o = 0;
-      for (let i = N; i >= 0; i--) { // vẽ từ đuôi lên đầu để đầu nằm trên cùng
-        let px, py, tx, ty;
-        if (i <= co) { px = cx + dx * (co - i) * buoc * k0; py = cy + dy * (co - i) * buoc * k0; tx = dx; ty = dy; } // đầu và ngực là khối cứng, không bị kéo méo
-        else { [px, py] = Q[i]; [tx, ty] = huongTai(Q, i, rong); const m = Math.min(1, (i - co) / (co * 0.7)); tx = dx + (tx - dx) * m; ty = dy + (ty - dy) * m; const n = Math.hypot(tx, ty) || 1; tx /= n; ty /= n; }
-        const cao = c.H * (i <= co ? k0 : Q[i][2]), nx = ty * s * cao, ny = -tx * s * cao, u = 1 - i / N, T = truc(c.ten, u), q = i / N, ro = (v) => Math.max(0, Math.min(1, v)), m2 = ro((hien * 1.35 - q) / 0.35) * ro(((1 - tan) * 1.35 - q) / 0.35);
-        d.set([px + nx * T, py + ny * T, u, 0, m2, px - nx * (1 - T), py - ny * (1 - T), u, 1, m2], o); o += 10;
+      const r1 = Math.max(3, Math.round((cao * 0.4) / buoc)), muot = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+      for (let i = 0; i <= N; i++) { const a = P[Math.max(0, i - r1)], e = P[Math.min(N, i + r1)]; G.push(Math.atan2(a[1] - e[1], Math.max(1e-3, (a[0] - e[0]) * s))); } // góc của vệt, 0 = nằm ngang
+      let gd = 0; const nd = Math.round(N * 0.3); for (let i = 0; i <= nd; i++) gd += (G[i] * 0.6) / (nd + 1); // đầu ngả theo đường bay nhưng nhẹ hơn
+      const Q = [], toi = buoc / (cao * 1.7); let g0 = gd, px = x, py = y; const d = new Float32Array((N + 1) * 10), ro = (v) => Math.max(0, Math.min(1, v));
+      for (let i = 0; i <= N; i++) {
+        const q = i / N, w = muot((q - 0.16) / 0.6), dich1 = gd + (G[i] - gd) * w * 0.9 + 0.2 * muot((q - 0.2) / 0.7) * Math.sin(t * 2.3 - q * 5.4);
+        g0 += Math.max(-toi, Math.min(toi, dich1 - g0)); const tx = Math.cos(g0) * s, ty = Math.sin(g0); if (i) { px -= tx * buoc; py -= ty * buoc; } Q.push([px, py, k0]);
+        const nx = ty * s * cao, ny = -tx * s * cao, m2 = ro((hien * 1.35 - q) / 0.35) * ro(((1 - tan) * 1.35 - q) / 0.35);
+        d.set([px + nx * TAM, py + ny * TAM, 1 - q, 0, m2, px - nx * (1 - TAM), py - ny * (1 - TAM), 1 - q, 1, m2], (N - i) * 10); // xếp từ đuôi lên đầu để đầu nằm trên cùng
       }
       gio.ve(thuAnh(c.ten, c.L * tl * (k0 < 0.75 ? 0.75 : 1.25)), c.ten, d, W, H, t, mo);
       bui.ve(Q, c.H, b * 9, dt, mo * hien * (1 - tan));
@@ -146,16 +135,18 @@ export function useBay(khung, than, tt) {
 
       if (viec === 'bay') {
         const c = co6(b); if (!c) return;
-        if (an) { if (ms - soat > 3000 && !document.hidden) { soat = ms; bn = banner(); if ((bn || ms - an > 25000) && moLop()) { an = 0; vaoChang(c, 'dap'); } } if (an) { if (bui && bui.cv.isConnected) bui.ve(null, 0, 0, dt, 0); return; } }
+        if (an) { if (ms - soat > 700 && !document.hidden) { soat = ms; bn = banner(); if ((bn || ms - an > 1800) && moLop()) { an = 0; vaoChang(c, 'dap'); } } if (an) { if (bui && bui.cv.isConnected) bui.ve(null, 0, 0, dt, 0); return; } }
         if (duong.cuoi && !tan) { // trang cuộn thì chỗ đậu dời theo, rồng dời theo chỗ đậu
           const o = cho2(), [ox, oy] = dauNghi(c, o), le = oy - duong.den, lx = Math.max(ox, -c.H * 0.5 + 40) - duong.x1;
-          if (Math.abs(le) > 1 || Math.abs(lx) > 30) { if (Math.abs(le) > 260 || (bn && !(bn.b.isConnected && Math.abs(lx) < 60))) { chang = ['dap']; vach(c, x, y, innerWidth + c.L * 1.5, y, duong.k(x), 1.2, false); } else { const f = duong.f; duong.f = (v) => f(v) + le; duong.den = oy; y += le; vet.forEach((v) => { v[1] += le; }); } }
+          if (Math.abs(le) > 1 || Math.abs(lx) > 30) { if (Math.abs(le) > 260 || (bn && !(bn.b.isConnected && Math.abs(lx) < 60))) { // mất chỗ đậu (trang cuộn đi): tìm chỗ khác phía trước mà bay tới luôn, không có thì bay nhanh ra rồi vòng lại
+            if (ms - soat > 600) { soat = ms; bn = banner(); const [nx, ny] = dauNghi(c, cho2()); if (nx - x > 160) vach(c, x, y, nx, ny, duong.k(x), 1, true); else { chang = ['dap']; vach(c, x, y, innerWidth + c.L * 1.5, y, duong.k(x), 1, false); duong.voi = 1.9; } }
+          } else { const f = duong.f; duong.f = (v) => f(v) + le; duong.den = oy; y += le; vet.forEach((v) => { v[1] += le; }); } }
         }
-        const con = (duong.x1 - x) * duong.s, V = VAN[b] * (duong.cuoi ? 0.3 + 0.7 * Math.min(1, Math.max(0, con) / 320) : 0.45 + 0.55 * hien) * duong.k(x) ** 0.6, doc = (duong.f(x + duong.s * 6) - duong.f(x)) / 6;
+        const con = (duong.x1 - x) * duong.s, V = VAN[b] * (duong.cuoi ? 0.3 + 0.7 * Math.min(1, Math.max(0, con) / 320) : 0.45 + 0.55 * hien) * duong.k(x) ** 0.6 * (duong.voi || 1), doc = (duong.f(x + duong.s * 6) - duong.f(x)) / 6;
         if (con > 1.5) { x += Math.min(con, (V * dt) / Math.hypot(1, doc)) * duong.s; y = duong.f(x); }
         huong = duong.s; hien = Math.min(1, hien + dt / 0.9);
         if (Math.hypot(vet[0][0] - x, vet[0][1] - y) > 3) { vet.unshift([x, y, duong.k(x)]); if (vet.length > 1400) vet.length = 1400; }
-        if (!duong.cuoi && con <= 1.5) { const k = chang.shift() || 'dap'; if (k === 'dap') nap(ms); else vaoChang(c, k); }
+        if (!duong.cuoi && con <= 1.5) { const k = chang.shift() || 'dap'; if (k === 'dap') { nap(ms); return; } vaoChang(c, k); }
         else if (duong.cuoi && con < 46) { // tới nơi: hình nằm hiện dần trong lúc thân bay thu từ đuôi lên đầu
           tan = Math.min(1, tan + dt / 0.8); if (nay === 'di') dat(dich === 'ngu' ? 'ngu' : '');
           const o = cho2(); e.style.transform = `translate(${o.x - e.offsetWidth / 2}px,${o.y - day()}px)`;
@@ -166,14 +157,15 @@ export function useBay(khung, than, tt) {
 
       if (viec !== 'bay' && coBay && !s.noi && !s.truyen && (bn ? !thayCho() : !daXem)) { if (!daXem) dich = 'ngu'; daXem = true; e.style.transform = 'translate(-999px,0)'; nap(ms); } // chỗ đậu cuộn khỏi màn hình thì tìm chỗ khác; mới mở trang thì bay từ ngoài vào
       if (viec !== 'bay') {
-        if (ms / 1000 - soi > 0.5) { soi = ms / 1000; const n = s.noi || bn ? 0 : deChu(x, y + 50, e.offsetWidth); e.style.opacity = n > 2 ? 0.45 : 1; } // lỡ đứng trên chữ thì mờ bớt
+        if (ms / 1000 - soi > 0.5) { soi = ms / 1000; const n = s.noi || bn ? 0 : deChu(x, y + 50, e.offsetWidth); e.style.opacity = n > 2 ? 0.45 : 1;
+          if (n > 2 && coBay && !s.truyen && ms - luc > 2500 && ms - soat > 3000) { soat = ms; if (banner()) { dich = 'ngu'; if (catCanh(b, 'thang')) return; } } } // đang đè lên chữ mà có chỗ trống thì bay sang đó // lỡ đứng trên chữ thì mờ bớt
         const o = cho2(), dx = o.x - x; if (b < 2 && !yen && viec === 'dung' && !s.noi) { // trứng: nhảy dọc mép dưới
           y = o.y; const v = Math.max(-VAN[1], Math.min(VAN[1], dx * 1.6)); vx += (v - vx) * (1 - Math.exp(-dt * 4)); x += vx * dt; if (Math.abs(dx) > 6) huong = dx > 0 ? 1 : -1; dat(Math.abs(dx) > 6 ? 'di' : '');
         } else { const f = s.noi || yen ? 1 - Math.exp(-dt * 7) : 1; x += dx * f; y = o.y; huong = 1; }
         e.style.transform = `translate(${x - e.offsetWidth / 2}px,${y - day()}px)`; if (than.current) than.current.style.transform = huong === 1 ? '' : `scaleX(${huong})`;
       } else if (than.current) than.current.style.transform = '';
     };
-    const goi = (e) => { daXem = true; if (an) { an = 0; x = LE(r.current.bac); y = day(); } else if (!e.detail || viec === 'bay') return; if (r.current.bac < 2) { datCho(); return; } dich = e.detail === 'ngu' ? 'ngu' : ''; bn = null; catCanh(r.current.bac, dich ? 'thang' : undefined); }; // nút xem thử, chỉ có ở bản thử
+    const goi = (e) => { daXem = true; if (an) { an = 0; viec = 'dung'; x = LE(r.current.bac); y = day(); } else if (!e.detail || viec === 'bay') return; if (r.current.bac < 2) { datCho(); return; } dich = e.detail === 'ngu' ? 'ngu' : ''; bn = null; catCanh(r.current.bac, dich ? 'thang' : undefined); }; // nút xem thử, chỉ có ở bản thử
     if (window.MOT_THU) addEventListener('mot-lam', goi);
     id = requestAnimationFrame(buoc);
     return () => { removeEventListener('mot-lam', goi); cancelAnimationFrame(id); if (lop) { lop.remove(); bui.cv.remove(); } };

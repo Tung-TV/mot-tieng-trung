@@ -136,6 +136,24 @@ function hoa(c, tam, lop, cu, moi, p, t, k) {
   c.globalAlpha = 1;
 }
 
+// Bậc càng cao càng lung linh: [độ sáng hào quang, số sao, cỡ sao, tia sáng xoay]
+const LUNG = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 2, 8, 0], [0.14, 4, 9, 0], [0.26, 6, 11, 0], [0.38, 9, 13, 0.1], [0.55, 14, 15, 0.24]];
+const MAU_SAO = ['#f2a81d', '#ffcf3f', '#fff2b8', '#5fc9bd', '#f08a7a'];
+function hao(c, bac, t, mo, lung) { // lung: đang ở trên không thì quầng nâng theo thân
+  const [sang, , , tia] = LUNG[bac] || LUNG[1]; if (!sang) return; const X = W / 2, Y = lung ? H * 0.5 : DAT - H * 0.25, R = Math.min(W / 2, H * 0.44) * (0.94 + 0.06 * S(t * 1.6));
+  c.save(); c.translate(X, Y); c.globalAlpha = sang * mo; const g = c.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, 'rgba(255,206,74,1)'); g.addColorStop(0.35, 'rgba(255,200,72,.72)'); g.addColorStop(0.7, 'rgba(255,192,66,.2)'); g.addColorStop(0.88, 'rgba(255,188,62,.05)'); g.addColorStop(1, 'rgba(255,186,60,0)'); c.fillStyle = g; c.fillRect(-R, -R, R * 2, R * 2);
+  if (tia) { c.rotate(t * 0.16); c.globalAlpha = tia * mo; const h = c.createRadialGradient(0, 0, R * 0.25, 0, 0, R); h.addColorStop(0, 'rgba(255,214,90,1)'); h.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = h; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-R * 0.09, -R); c.lineTo(R * 0.09, -R); c.fill(); } }
+  c.restore();
+}
+function saoNhay(c, bac, t, mo) {
+  const [, n, co] = LUNG[bac] || LUNG[1], B = Math.min(W * 0.46, H * 0.5);
+  for (let i = 0; i < n; i++) {
+    const q = t / (1.9 + (i % 4) * 0.35) + i * 0.618, v = Math.floor(q), a = (i + v * 0.38) * 2.4, r = 0.84 + 0.14 * Math.abs(S(i * 7.1 + v * 3.3)), m = S((q - v) * Math.PI), e = co * m * (i % 3 ? 0.75 : 1.2);
+    c.save(); c.translate(W / 2 + Math.cos(a) * B * r, H * 0.56 + S(a) * H * 0.38 * r); c.rotate((q - v) * 0.8); c.globalAlpha = m * mo; c.fillStyle = MAU_SAO[(i + v) % (bac > 4 ? 5 : 3)];
+    c.beginPath(); for (let j = 0; j < 8; j++) { const g = (j * Math.PI) / 4, l = j % 2 ? e * 0.22 : e; c.lineTo(Math.cos(g) * l, S(g) * l); } c.fill(); c.restore();
+  }
+}
+
 /** Hình bay chiếm bao nhiêu phần bề ngang khung vẽ */
 export const beBay = (loai, bac) => (bac < 2 || loai === 'tho' ? 0 : loai === 'mot' ? 0.75 : HINH[hinhThuong(bac, 'di')].rong / RONG[bac]);
 /** Hình đại diện của một con: tên tệp trong kho hình */
@@ -167,8 +185,10 @@ export function Rong({ loai = 'rong', bac, act, ao, className, vua = 1, bong = t
       if (q < 1 && !yen) { nay = { ten, act: 'vui' }; cu = null; hoa(c, tam, lop, s.hoa.cu, ten, Math.max(0, q), t, k); return; }
       s.hoa = null;
       if (!nay || nay.ten !== ten || nay.act !== s.act) { cu = nay && nay.ten === ten && !KHUNG[ten] && (s.act === 'tung' || nay.act === 'tung') ? null : nay; doi = ms; nay = { ten, act: s.act }; }
-      const m = cu ? (ms - doi) / HOA : 1;
+      const m = cu ? (ms - doi) / HOA : 1, lung = s.act === 'ngu' ? 0.6 : 1; // ngủ thì dịu bớt
+      if (loai !== 'rong') hao(c, s.bac, t, lung, HINH[ten].bay || HINH[ten].khong); // rồng đã có bụi vàng riêng lúc bay
       if (m < 1 && !yen) { the(cu, t, 1 - em((m - 0.35) / 0.65)); the(nay, t, em(m / 0.65)); } else { cu = null; the(nay, t, 1); }
+      if (loai !== 'rong') saoNhay(c, s.bac, t, lung);
     };
     id = requestAnimationFrame(ve);
     return () => { song = false; cancelAnimationFrame(id); };
