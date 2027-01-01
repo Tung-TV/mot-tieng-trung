@@ -70,8 +70,15 @@ function hinhThuong(bac, act) {
 const S = Math.sin, em = (p) => { const q = Math.max(0, Math.min(1, p)); return q * q * (3 - 2 * q); };
 // thở [biên độ, nhịp], đung đưa [biên độ, nhịp]: nhịp chậm, hai sóng lệch nhau nên không đều như máy
 const NHIP = { ngu: [0.014, 1.15, 0, 0], hat: [0.005, 2.6, 11, 1.7], an: [0.005, 3.4, 3, 1.2], doi: [0.005, 1, 3, 0.75], doc: [0.005, 1.5, 4, 0.8], vo: [0.005, 2, 9, 2.1], khac: [0.006, 1.6, 5, 0.95] };
+// những ảnh gốc vẽ nhìn sang trái: lật lại để mọi hình đều nhìn sang phải, nơi dùng chỉ việc quay cả con theo vị trí
+const TRAI = /^((b[1-6]-|[mt]1-|[pk]7-)?ngu|b5|(b[3-6]-)?(hat|doi)|k7-(ngoi|doc))(-ao)?$/;
+function uon(c, tam, ten, act, t, k, tu) {
+  if (!TRAI.test(ten)) return uonThang(c, tam, ten, act, t, k, tu);
+  c.save(); c.translate(Math.floor(W * k) / k, 0); c.scale(-1, 1); const v = uonThang(c, tam, ten, act, t, k, tu); c.restore();
+  return v && { ...v, x0: W - v.x0 - v.w, dau: W - (v.dau || v.x0 + v.w * (/ngu/.test(ten) ? 0.3 : 0.34)) };
+}
 /** Vẽ một hình đã uốn vào c, dùng tam (canvas trong suốt cùng cỡ) làm trung gian */
-function uon(c, tam, ten, act, t, k, tu = 99) {
+function uonThang(c, tam, ten, act, t, k, tu = 99) {
   if (laLinh(ten)) return uonLinh(c, thuAnh, ten, act, t, tu, k, W, H, DAT);
   ten = khungNay(ten, t); const o = hinhCo(ten, k), h = HINH[ten]; if (!o) return null;
   if (/^m/.test(ten)) return uonMot(c, tam, o.e, ten, o.rong, o.dai, act, t, k, W, H, DAT);
@@ -110,8 +117,8 @@ function uon(c, tam, ten, act, t, k, tu = 99) {
   }
   return { x0, y0, w, ch, len, dam };
 }
-function phu(c, ten, act, t, v) {
-  const chu = (s, x, y, co, mo = 1) => { c.globalAlpha = Math.max(0, Math.min(1, mo)); c.font = `${co}px system-ui,"Apple Color Emoji",sans-serif`; c.fillText(s, x, y); c.globalAlpha = 1; };
+function phu(c, ten, act, t, v, lat) { // lat = cả con đang bị lật gương: lật ngược chữ lại cho khỏi ngược
+  const chu = (s, x, y, co, mo = 1) => { c.globalAlpha = Math.max(0, Math.min(1, mo)); c.font = `${co}px system-ui,"Apple Color Emoji",sans-serif`; c.save(); c.translate(x, y); if (lat) c.scale(-1, 1); c.fillText(s, 0, 0); c.restore(); c.globalAlpha = 1; };
   c.textAlign = 'center'; c.fillStyle = '#4a2f27';
   const dau = v.dau || v.x0 + v.w * (/ngu$/.test(ten) ? 0.3 : /hat$/.test(ten) ? 0.34 : 0.66), cao = v.y0;
   if (act === 'ngu') [0, 0.5].forEach((l) => { const p = (t * 0.4 + l) % 1; chu('z', dau + 70 + p * 34, cao + 40 - p * 60, 26 + p * 18, S(p * Math.PI) * 1.2); });
@@ -181,7 +188,7 @@ export function Rong({ loai = 'rong', bac: capThat, nguoi, act, ao, className, v
       const h = HINH[khungNay(d.ten, t)], lung = h.bay || h.khong;
       lop.globalCompositeOperation = 'source-over'; lop.globalAlpha = 1; lop.setTransform(k, 0, 0, k, 0, 0); lop.clearRect(0, 0, W, H);
       if (p.current.bong) { lop.fillStyle = 'rgba(42,74,24,.18)'; lop.beginPath(); lop.ellipse(W / 2, DAT + 4, lung ? 78 - S(t * 1.25) * 5 : 100, 9, 0, 0, 7); lop.fill(); }
-      const v = uon(lop, tam, d.ten, d.act, t, k, t - (d.tu ?? -99)); if (v && d.act !== 'canh') phu(lop, d.ten, d.act, t, v);
+      const v = uon(lop, tam, d.ten, d.act, t, k, t - (d.tu ?? -99)); if (v && d.act !== 'canh') phu(lop, d.ten, d.act, t, v, /^scaleX?\(-/.test(cv.parentElement?.style.transform || ''));
       c.globalAlpha = mo; c.drawImage(lop.canvas, 0, 0, W, H); c.globalAlpha = 1;
     };
     const ve = (ms) => {

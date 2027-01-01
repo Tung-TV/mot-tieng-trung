@@ -2,6 +2,7 @@
 // Rồng bay phía sau các khung nội dung (lớp nằm dưới trang), chỉ hiện ở phần nền nên không che chữ; từ xa thì nhỏ, lại gần thì to, có bụi vàng theo sau.
 // Chỉ quay đầu lúc đã khuất hẳn ngoài mép, nên trên màn hình không bao giờ thấy rồng lật ngửa hay dựng đứng. Thân uốn theo đúng đường mà đầu vừa lượn qua. Bậc Sơ sinh còn trong vỏ trứng nên chỉ nhảy dọc mép dưới.
 import { useEffect, useRef, useState } from 'react';
+import { quayVao } from './dao.js';
 import { taoBui } from './bui.js';
 import { taoGio } from './gio.js';
 import { anh, coDung, coHinh, thuAnh } from './Rong.jsx';
@@ -30,6 +31,12 @@ export function choDau(w, le) { let tot = le, it = 99; for (let x = le; x < Math
 function laNen(x, y) {
   for (const e of document.elementsFromPoint(x, y)) { if (e === document.body || e === document.documentElement) return true; if (e.closest('.ptg,.rong-bay')) continue; if (/^(IMG|VIDEO|CANVAS|BUTTON)$/.test(e.tagName)) return false; const c = getComputedStyle(e); if (c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor)) return false; }
   return true;
+}
+/** Di chuyển thì chui ra sau các khung, tới nơi mới ra trước. Đang đè lên khung mà đổi lớp thì ẩn đi một nhịp rồi hiện lại cho khỏi giật */
+export function taoLopSau() {
+  let sau = false, t = 0; const lat = (e) => { sau = !sau; t = 0; e.style.zIndex = sau ? -1 : ''; };
+  const vuong = (x, y, w) => { for (let i = -1; i <= 1; i++) for (let j = 0; j < 4; j++) if (!laNen(x + i * w * 0.36, y + 38 - j * w * 0.27)) return true; return false; };
+  return { doi(e, muon, ms, x, y, w) { if (muon === sau) t = 0; else if (!t) { if (vuong(x, y, w)) t = ms; else lat(e); } else if (ms - t > 260) lat(e); }, get sau() { return sau; }, get an() { return t > 0; } };
 }
 // bản đồ chỗ bận (chữ, nút, hình, khung) trên màn hình, mỗi ô 30 điểm ảnh
 function banDo() {
@@ -60,7 +67,7 @@ export function useBay(khung, than, tt) {
     if (!co) { setAct(''); return undefined; }
     const yen = matchMedia('(prefers-reduced-motion:reduce)').matches;
     let id, truoc = 0, x = 60, y = innerHeight - 56, vx = 0, huong = 1;
-    let soi = 0, viec = 'dung', luc = performance.now(), cho = 7000, nay = null, nha = 60, bn = null, dich = '', vet = [], mo = 0, chang = [], duong = null, hien = 0, tan = 0, an = 0, soat = 0, gocDau = 0, vongCuoi = -1e9; // an: lúc bắt đầu nấp ngoài màn hình để chờ có chỗ trống
+    const mat = taoLopSau(); let soi = 0, deo = 1, viec = 'dung', luc = performance.now(), cho = 7000, nay = null, nha = 60, bn = null, dich = '', vet = [], mo = 0, chang = [], duong = null, hien = 0, tan = 0, an = 0, soat = 0, gocDau = 0, vongCuoi = -1e9; // an: lúc bắt đầu nấp ngoài màn hình để chờ có chỗ trống
     const dat = (a) => { if (a !== nay) { nay = a; setAct(a); } };
     const banner = () => { const e = khung.current, w = e ? e.offsetWidth : 90; const n = w * (r.current.bac > 4 ? 1.45 : 1.15); const a = nocBanner(n, w * 0.95, w * 0.86); if (a) return a; const k = nocBanner(n * 0.92, w * 0.66, w * 0.66); if (k) dich = 'ngu'; return k; }; // chỗ thấp thì nằm, không đứng kẻo cụt sừng
     const day = () => innerHeight - 56, be = () => (khung.current ? khung.current.offsetWidth : 90);
@@ -93,23 +100,23 @@ export function useBay(khung, than, tt) {
     }
     // độ cao bay ngang lộ ra nhiều nền trống nhất (phần còn lại khuất sau các khung)
     const tang = (c, tu, gan) => { const m = c.H * 0.7, duoi = Math.max(m, innerHeight - c.H * 0.5); let tot = tu, it = 1e9; for (let i = 0; i <= 14; i++) { const y = m + ((duoi - m) * i) / 14; if (Math.abs(y - tu) > gan) continue; let n = Math.random() * 1.5; for (let j = 0; j < 12; j++) for (const d of [-0.25, 0.2]) { const px = (innerWidth * (j + 0.5)) / 12, py = y + d * c.H; if (!laNen(px, py)) n += 1; else if (coChu(px, py)) n += 0.4; } if (n < it) { it = n; tot = y; } } return tot; };
-    const dauNghi = (c, o) => [o.x + c.H * 0.35, o.y + 46 - c.H * 0.45]; // đầu rồng dừng ở đâu khi đậu
+    const dauNghi = (c, o, s = 1) => [o.x + c.H * 0.35 * s, o.y + 46 - c.H * 0.45]; // đầu rồng dừng ở đâu khi đậu
     function vaoChang(c, v) { // rồng đang khuất ngoài mép: vào lại từ bên kia
       const w = innerWidth;
       if (v === 'ngang') { const y0 = tang(c, 0, 1e9), y1 = tang(c, y0, w * 0.2); x = w + c.H * 0.3; y = y0; vach(c, x, y0, -c.L * 1.5, y1, 0.55, 1.05, false); }
-      else { if (!bn) { dich = ''; datCho(); } const [x1, y1] = dauNghi(c, cho2()); x = -c.H * 0.5; y = Math.max(c.H * 0.7, y1 - Math.min(innerHeight * 0.3, Math.abs(x1 - x) * 0.3)); vach(c, x, y, Math.max(x1, x + 40), y1, x1 > w * 0.35 ? 0.6 : 0.85, 1, true); }
+      else { if (!bn) { dich = ''; datCho(); } const o = cho2(), s = quayVao(o.x, w, 1), [x1, y1] = dauNghi(c, o, s); x = s > 0 ? -c.H * 0.5 : w + c.H * 0.5; y = Math.max(c.H * 0.7, y1 - Math.min(innerHeight * 0.3, Math.abs(x1 - x) * 0.3)); vach(c, x, y, s > 0 ? Math.max(x1, x + 40) : Math.min(x1, x - 40), y1, Math.abs(x1 - x) > w * 0.35 ? 0.6 : 0.85, 1, true); } // vào từ phía nào thì đậu xong nhìn đúng vào giữa
       datVong(c, x); gocDau = 0;
       const k0 = duong.k(x); vet = [[x, y, k0], [x - duong.s * c.L * 2, y, k0]];
     }
-    function catCanh(b, d) { // bay lên từ chỗ đang đậu, luôn hướng sang phải cho khớp hình đứng
+    function catCanh(b, d) { // bay lên từ chỗ đang đậu, theo đúng hướng đang nhìn
       const c = co6(b); if (!c || !moLop()) return false;
-      [x, y] = dauNghi(c, { x, y }); vet = []; for (let q = 0; q < c.L * 1.3; q += 5) vet.push([x - q, y + c.H * 0.07 * Math.sin((q * 6.283) / (c.L * 1.4)) * Math.min(1, q / 90), 1]);
-      vach(c, x, y, innerWidth + c.L * 1.5, tang(c, y, Math.max(90, (innerWidth - x) * 0.4)), 1, 1.05, false);
+      const s = huong; [x, y] = dauNghi(c, { x, y }, s); vet = []; for (let q = 0; q < c.L * 1.3; q += 5) vet.push([x - q * s, y + c.H * 0.07 * Math.sin((q * 6.283) / (c.L * 1.4)) * Math.min(1, q / 90), 1]);
+      vach(c, x, y, s > 0 ? innerWidth + c.L * 1.5 : -c.L * 1.5, tang(c, y, Math.max(90, (s > 0 ? innerWidth - x : x) * 0.4)), 1, 1.05, false);
       chang = d === 'thang' ? ['dap'] : ['ngang', 'dap']; datVong(c, x); gocDau = 0; viec = 'bay'; mo = 1; hien = 0; tan = 0; khung.current.style.opacity = 1; dat('di'); return true;
     }
     // khuất ngoài màn hình một nhịp để tìm chỗ trống; không có thì bay vào đậu ở mép dưới, không nấp lâu
     function nap(ms) { an = ms; soat = ms - 300; bn = null; duong = null; hien = 1; tan = 0; mo = 1; viec = 'bay'; dat('di'); }
-    function haCanh() { an = 0; viec = dich === 'ngu' ? 'ngu' : 'dung'; luc = performance.now(); cho = viec === 'ngu' ? 40000 : 25000 + Math.random() * 15000; dich = ''; duong = null; hien = tan = 0; dat(viec === 'ngu' ? 'ngu' : ''); huong = 1; }
+    function haCanh() { an = 0; viec = dich === 'ngu' ? 'ngu' : 'dung'; luc = performance.now(); cho = viec === 'ngu' ? 40000 : 25000 + Math.random() * 15000; dich = ''; duong = null; hien = tan = 0; dat(viec === 'ngu' ? 'ngu' : ''); }
 
     function veBay(b, t, dt) {
       const c = co6(b); if (!c) return; const tl = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, cw = Math.round(W * tl), ch = Math.round(H * tl);
@@ -153,9 +160,9 @@ export function useBay(khung, than, tt) {
         const c = co6(b); if (!c) return;
         if (an) { if (ms - soat > 700 && !document.hidden) { soat = ms; bn = banner(); if ((bn || ms - an > 1800) && moLop()) { an = 0; vaoChang(c, 'dap'); } } if (an) { if (bui && bui.cv.isConnected) bui.ve(null, 0, 0, dt, 0); return; } }
         if (duong.cuoi && !tan && !duong.vong) { // trang cuộn thì chỗ đậu dời theo, rồng dời theo chỗ đậu
-          const o = cho2(), [ox, oy] = dauNghi(c, o), le = oy - duong.den, lx = Math.max(ox, -c.H * 0.5 + 40) - duong.x1;
+          const o = cho2(), sd = duong.s, [ox, oy] = dauNghi(c, o, sd), le = oy - duong.den, lx = (sd > 0 ? Math.max(ox, -c.H * 0.5 + 40) : Math.min(ox, innerWidth + c.H * 0.5 - 40)) - duong.x1;
           if (Math.abs(le) > 1 || Math.abs(lx) > 30) { if (Math.abs(le) > 260 || (bn && !(bn.b.isConnected && Math.abs(lx) < 60))) { // mất chỗ đậu (trang cuộn đi): tìm chỗ khác phía trước mà bay tới luôn, không có thì bay nhanh ra rồi vòng lại
-            if (ms - soat > 600) { soat = ms; bn = banner(); const [nx, ny] = dauNghi(c, cho2()); if (nx - x > 160) { vach(c, x, y, nx, ny, duong.k(x), 1, true); datVong(c, x); } else { chang = ['dap']; vach(c, x, y, innerWidth + c.L * 1.5, y, duong.k(x), 1, false); duong.voi = 1.9; } }
+            if (ms - soat > 600) { soat = ms; bn = banner(); const [nx, ny] = dauNghi(c, cho2(), sd); if ((nx - x) * sd > 160) { vach(c, x, y, nx, ny, duong.k(x), 1, true); datVong(c, x); } else { chang = ['dap']; vach(c, x, y, sd > 0 ? innerWidth + c.L * 1.5 : -c.L * 1.5, y, duong.k(x), 1, false); duong.voi = 1.9; } }
           } else { const f = duong.f; duong.f = (v) => f(v) + le; duong.den = oy; y += le; vet.forEach((v) => { v[1] += le; }); } }
         }
         const con = (duong.x1 - x) * duong.s, V = VAN[b] * (duong.cuoi ? 0.3 + 0.7 * Math.min(1, Math.max(0, con) / 320) : 0.45 + 0.55 * hien) * duong.k(x) ** 0.6 * (duong.voi || 1), doc = (duong.f(x + duong.s * 6) - duong.f(x)) / 6;
@@ -177,18 +184,19 @@ export function useBay(khung, than, tt) {
 
       if (viec !== 'bay' && coBay && !s.noi && !s.truyen && (bn ? !thayCho() : !daXem)) { if (!daXem) dich = 'ngu'; daXem = true; e.style.transform = 'translate(-999px,0)'; nap(ms); } // chỗ đậu cuộn khỏi màn hình thì tìm chỗ khác; mới mở trang thì bay từ ngoài vào
       if (viec !== 'bay') {
-        if (ms / 1000 - soi > 0.5) { soi = ms / 1000; const n = s.noi || bn ? 0 : deChu(x, y + 50, e.offsetWidth); e.style.opacity = n > 2 ? 0.45 : 1;
+        if (ms / 1000 - soi > 0.5) { soi = ms / 1000; const n = s.noi || bn ? 0 : deChu(x, y + 50, e.offsetWidth); deo = n > 2 ? 0.45 : 1;
           if (n > 2 && coBay && !s.truyen && ms - luc > 2500 && ms - soat > 3000) { soat = ms; if (banner()) { dich = 'ngu'; if (catCanh(b, 'thang')) return; } } } // đang đè lên chữ mà có chỗ trống thì bay sang đó // lỡ đứng trên chữ thì mờ bớt
         const o = cho2(), dx = o.x - x; if (b < 2 && !yen && viec === 'dung' && !s.noi) { // trứng: nhảy dọc mép dưới
-          y = o.y; const v = Math.max(-VAN[1], Math.min(VAN[1], dx * 1.6)); vx += (v - vx) * (1 - Math.exp(-dt * 4)); x += vx * dt; if (Math.abs(dx) > 6) huong = dx > 0 ? 1 : -1; dat(Math.abs(dx) > 6 ? 'di' : '');
-        } else { const f = s.noi || yen ? 1 - Math.exp(-dt * 7) : 1; x += dx * f; y = o.y; huong = 1; }
+          y = o.y; const v = Math.max(-VAN[1], Math.min(VAN[1], dx * 1.6)); vx += (v - vx) * (1 - Math.exp(-dt * 4)); x += vx * dt; if (Math.abs(dx) > 6) huong = dx > 0 ? 1 : -1; dat(Math.abs(dx) > 6 ? 'di' : ''); mat.doi(e, Math.abs(dx) > 30, ms, x, y, e.offsetWidth);
+        } else { const f = s.noi || yen ? 1 - Math.exp(-dt * 7) : 1; x += dx * f; y = o.y; huong = quayVao(x, innerWidth, huong); mat.doi(e, false, ms, x, y, e.offsetWidth); }
+        e.style.opacity = mat.an ? 0 : mat.sau ? 1 : deo;
         e.style.transform = `translate(${x - e.offsetWidth / 2}px,${y - day()}px)`; if (than.current) than.current.style.transform = huong === 1 ? '' : `scaleX(${huong})`;
-      } else if (than.current) than.current.style.transform = '';
+      } else if (than.current) than.current.style.transform = duong && duong.s < 0 ? 'scaleX(-1)' : '';
     };
     const goi = (e) => { daXem = true; if (an) { an = 0; viec = 'dung'; x = LE(r.current.bac); y = day(); } else if (!e.detail || viec === 'bay') return; if (r.current.bac < 2) { datCho(); return; } dich = e.detail === 'ngu' ? 'ngu' : ''; bn = null; catCanh(r.current.bac, dich ? 'thang' : undefined); }; // nút xem thử, chỉ có ở bản thử
     if (window.MOT_THU) addEventListener('mot-lam', goi);
     id = requestAnimationFrame(buoc);
-    return () => { removeEventListener('mot-lam', goi); cancelAnimationFrame(id); if (lop) { lop.remove(); bui.cv.remove(); } };
+    return () => { removeEventListener('mot-lam', goi); cancelAnimationFrame(id); if (khung.current) { khung.current.style.zIndex = ''; khung.current.style.opacity = 1; } if (lop) { lop.remove(); bui.cv.remove(); } };
   }, [co, khung, than]);
   return act;
 }

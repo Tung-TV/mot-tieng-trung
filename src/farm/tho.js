@@ -30,6 +30,6 @@ export function uonTho(c, tam, im, ten, w, ch, act, t, k, W, H, DAT) {
   for (let y = 0; y < sh; y += bh) { const cao = Math.min(bh + Math.max(0.6, 1.3 / k) / f, sh - y); tam.drawImage(im, 0, y, sw, cao, x0 + lac * (1 - y / sh) ** 1.8, DAT - len - (ch - y * f) * (1 + tho), w, cao * f * (1 + tho)); }
   // từng cột: đầu ở bên phải gật theo động tác
   const gat = trung || thu ? 0 : act === 'an' ? 3 * S(t * 6.5) : act === 'hat' ? 5 * S(t * 3.4) : act === 'doc' ? 2.5 * S(t * 1.5) : act === 'ngu' ? 1.2 * S(t * 1.2) : act === 'doi' ? 2.5 * S(t * 0.9) : 2.2 * S(t * 1.6) + S(t * 2.7), buoc = Math.max(1, Math.round(1.5 * k)) / k;
-  for (let x = Math.max(0, Math.floor(x0 - 20)); x < Math.min(W, x0 + w + 20); x += buoc) c.drawImage(tam.canvas, x * k, 0, buoc * k, H * k, x, gat * em(((x - x0) / w - 0.38) / 0.3), buoc, H);
+  for (let b = Math.round(buoc * k), i = Math.max(0, Math.floor((x0 - 20) * k)), x = i / k; x < Math.min(W, x0 + w + 20); i += b, x = i / k) c.drawImage(tam.canvas, i, 0, b, H * k, x, gat * em(((x - x0) / w - 0.38) / 0.3), buoc, H);
   return { x0, y0, w, ch, len, dam, W, dau: x0 + w * (trung ? 0.55 : 0.72) };
 }

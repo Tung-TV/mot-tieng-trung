@@ -34,8 +34,8 @@ export function uonMot(c, tam, im, ten, w, ch, act, t, k, W, H, DAT) {
   else for (let y = 0; y < sh; y += bh) { const cao = Math.min(bh + Math.max(0.6, 1.3 / k) / f, sh - y); tam.drawImage(im, 0, y, sw, cao, x0 + lac * (1 - y / sh) ** 1.6, DAT - len - (ch - y * f) * (1 + tho), w, cao * f * (1 + tho)); }
   // lượt 2: từng cột. Khúc trên cùng là cánh, khúc dưới cùng là chân
   const buoc = Math.max(1, Math.round(1.5 * k)) / k, vo = S(t * 24), khop = y0 + ch * 0.56, hong = DAT - len - ch * 0.17;
-  const manh = (x, y1, y2, d1, d2) => { if (y2 > y1) c.drawImage(tam.canvas, x * k, y1 * k, buoc * k, (y2 - y1) * k, x, d1, buoc, d2 - d1); };
-  for (let x = Math.max(0, Math.floor(x0 - 20)); x < Math.min(W, x0 + w + 20); x += buoc) {
+  const manh = (x, y1, y2, d1, d2) => { if (y2 > y1) c.drawImage(tam.canvas, Math.round(x * k), y1 * k, Math.round(buoc * k), (y2 - y1) * k, x, d1, buoc, d2 - d1); };
+  for (let b = Math.round(buoc * k), i = Math.max(0, Math.floor((x0 - 20) * k)), x = i / k; x < Math.min(W, x0 + w + 20); i += b, x = i / k) {
     const xn = (x - x0) / w, dau = em((xn - 0.42) / 0.3), dy = trung ? 0 : gat * dau;
     if (bay) { // cánh vỗ nhanh ở phía lưng, đầu yên
       const e = 1 - em((xn - 0.4) / 0.2), co = 1 + 0.17 * vo * e, y = dy + 1.5 * vo * (1 - e);
@@ -43,7 +43,7 @@ export function uonMot(c, tam, im, ten, w, ch, act, t, k, W, H, DAT) {
     } else if (di && !trung) { // chân nhấc luân phiên
       const nhac = act === 'buoc' ? 0.34 * Math.max(0, S(t * 9 + xn * 14)) : len > 4 ? 0.22 : 0, cao = DAT - len + 4 - hong;
       manh(x, 0, hong + 0.8, dy * 0.6, hong + 0.8 + dy * 0.6); manh(x, hong, hong + cao, hong + dy * 0.6, hong + cao * (1 - nhac));
-    } else c.drawImage(tam.canvas, x * k, 0, buoc * k, H * k, x, dy * (act === 'vui' || !act ? 1 : 0.9), buoc, H);
+    } else c.drawImage(tam.canvas, i, 0, b, H * k, x, dy * (act === 'vui' || !act ? 1 : 0.9), buoc, H);
   }
   return { x0, y0, w, ch, len, dam, W, dau: x0 + w * (trung ? 0.55 : 0.72) };
 }
