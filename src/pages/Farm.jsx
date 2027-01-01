@@ -49,16 +49,16 @@ const LOI = { ngu: ['晚安！', 'Wǎn’ān!', 'Ngủ ngon nhé!'], vui: ['你�
 const BAC = ['Sơ sinh', 'Nhỏ', 'Lớn', 'Tinh anh', 'Hào quang', 'Huyền thoại'];
 const TEN_BAC = (pet) => (pet === 'rong' ? ['Sơ sinh', 'Rồng non', ...BAC.slice(2)] : BAC);
 const CO_BAC = [1, 0.6, 0.66, 0.74, 0.82, 0.9, 0.97]; // độ to ngoài vườn: trứng nhỏ nhất, mỗi bậc một lớn
-const CO_LINH = [1, 0.72, 0.85, 0.92, 0.98, 1.04, 1.115]; // phượng, kỳ lân
+const CO_LINH = [1, 0.72, 0.85, 0.92, 0.98, 1.04, 1.115], CO_HUYEN = 1.22, CO_NGUOI = 1.5; // thú Hiếm, Quý; phượng và kỳ lân to hơn nữa, hoá hình người to nhất
 
 /** Lời hiện trong bóng nói: phượng, kỳ lân nói câu riêng theo tính cách */
 const loiCua = (p, tt) => { const c = cauRieng(p.pet, tt); return c ? [c.z, c.p, c.v] : LOI[tt]; };
 /** Nói thành tiếng, mỗi lần một câu khác */
-const noiLoi = (p, tt) => { const c = cauMoi(p.pet, tt); if (c) noiCau(c, p.bac); else say(LOI[tt][0]); };
+const noiLoi = (p, tt) => { const c = cauMoi(p.pet, tt); if (c) noiCau(c, p.bac); else if (!cauRieng(p.pet, 'chao')) say(LOI[tt][0]); };
 /** Một con đang ở ngoài vườn: tự nhảy, bay, bơi hay làm vườn */
 function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
   const khung = useRef(null), lat = useRef(null), bac = p.bac, tho = p.pet === 'tho', linh = !!LINH[p.pet], nguoi = dangHoa(p), no = p.an === nay, boi = p.viec === 'boi';
-  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac: linh && bac > 1 ? 6 : bac, rong: !tho, chay: tho, phi: laPhi(p.pet) || nguoi, canh: huyenThoai(p.pet) && bac > 5 && !nguoi, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: beBay(p.pet, nguoi ? 7 : bac) });
+  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac: linh && bac > 1 ? 6 : bac, rong: !tho, chay: tho, phi: laPhi(p.pet) || nguoi, canh: huyenThoai(p.pet) && bac > 5 && !nguoi, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: beBay(p.pet, nguoi ? 7 : bac) * (nguoi ? CO_NGUOI : huyenThoai(p.pet) ? CO_HUYEN : 1) });
   const yen = no ? 'vui' : 'doi', tt = act || (di === 'boi' ? 'vui' : di) || (p.viec === 'vuon' ? (linh ? 'vun' : 'vui') : yen), loi = loiCua(p, act || yen);
   return (
     <div className={'nt-di ' + p.viec + (di && !act ? ' dangdi' : '') + (menu ? ' mo' : '') + (chinh ? ' chinh' : '')} ref={khung} style={{ width: b.thu[2] + 'cqw' }}>
@@ -66,7 +66,7 @@ function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
       {chinh && !menu && <div className="nt-noi" role="status"><b lang="zh">{loi[0]}</b><span>{loi[1]}</span></div>}
       {boi && <i className="nt-song" aria-hidden="true" />}
       <button type="button" className="nt-thu" aria-label={(chinh ? 'Vuốt ve ' : 'Chăm ') + PETS[p.pet].ten} onClick={() => onBam(p, act || yen)}>
-        <span className="nt-lat" ref={lat}><Rong loai={p.pet} bac={bac} nguoi={nguoi} act={tt === 'nhay' ? 'vui' : tt} ao={p.mac === 'aogam' && coAo(bac)} className={'rong' + (tt === 'nhay' ? ' nhay' : '')} vua={linh ? CO_LINH[bac] : CO_BAC[bac] * (tho ? CO_THO : 1)} /></span>
+        <span className="nt-lat" ref={lat}><Rong loai={p.pet} bac={bac} nguoi={nguoi} act={tt === 'nhay' ? 'vui' : tt} ao={p.mac === 'aogam' && coAo(bac)} className={'rong' + (tt === 'nhay' ? ' nhay' : '')} vua={linh ? CO_LINH[bac] * (nguoi ? CO_NGUOI : huyenThoai(p.pet) ? CO_HUYEN : 1) : CO_BAC[bac] * (tho ? CO_THO : 1)} /></span>
       </button>
       {p.viec === 'vuon' && !linh && !di && !act && <img className="nt-binh" src={tranh('binhtuoi')} alt="" />}
     </div>
@@ -91,7 +91,7 @@ function Dan({ s, lam: gui, toast, b }) {
     document.addEventListener('pointerdown', dong); document.addEventListener('keydown', dong);
     return () => { document.removeEventListener('pointerdown', dong); document.removeEventListener('keydown', dong); };
   }, [mo]);
-  const choAn = (m) => { setMo(''); gui('an', { mon: m.k }).then(() => { if (huyenThoai(s.pet)) noiLoi(s, 'an'); else say(m.h); lam('an', 5000); }, hong); };
+  const choAn = (m) => { setMo(''); gui('an', { mon: m.k }).then(() => { if (cauRieng(s.pet, 'an')) noiLoi(s, 'an'); else say(m.h); lam('an', 5000); }, hong); };
   const moTap = () => (!no ? toast(`${ten} đang đói, cho ăn rồi mới tập được.`) : daTap >= bang.buoi ? toast('Hôm nay tập đủ rồi, mai tập tiếp nhé.') : setMo('tap'));
   const dung = (kq) => {
     if (!kq.xong) return setCau(kq.so);

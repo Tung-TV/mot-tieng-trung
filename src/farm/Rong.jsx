@@ -42,12 +42,20 @@ const mac = (ten, ao) => (ao && !/-ao$/.test(ten) && (URLS[ten + '-ao'] || (KHUN
 
 // ảnh thu sẵn về đúng cỡ sẽ hiện (thu dần từng nửa) để nét mịn, không răng cưa
 const coSan = {};
+// phượng, kỳ lân nét mảnh, màu nhạt: thêm viền sẫm mảnh và làm đậm màu để không chìm vào nền
+function demNet(a, dam) {
+  const tao = () => { const e = document.createElement('canvas'); e.width = a.width; e.height = a.height; return [e, e.getContext('2d')]; }, [bong, b] = tao(), [kq, c] = tao(), v = Math.max(0.6, a.width / 420);
+  b.drawImage(a, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#4a2a20'; b.fillRect(0, 0, a.width, a.height);
+  c.globalAlpha = 0.5; for (let i = 0; i < 8; i++) c.drawImage(bong, Math.cos((i * Math.PI) / 4) * v, Math.sin((i * Math.PI) / 4) * v);
+  c.globalAlpha = 1; c.drawImage(a, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = dam; c.drawImage(a, 0, 0); return kq;
+}
 /** Ảnh ten thu về rộng w điểm ảnh */
 export function thuAnh(ten, w) {
   const im = anh(ten); w = Math.min(im.naturalWidth, Math.max(1, Math.round(w)));
   const khoa = ten + w; if (coSan[khoa]) return coSan[khoa];
   const cao = Math.max(1, Math.round((im.naturalHeight * w) / im.naturalWidth)); let a = im, aw = im.naturalWidth, ah = im.naturalHeight;
   for (;;) { const cuoi = aw / 2 <= w, bw = cuoi ? w : Math.round(aw / 2), bh = cuoi ? cao : Math.round(ah / 2), e = document.createElement('canvas'); e.width = bw; e.height = bh; const x = e.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, bw, bh); a = e; aw = bw; ah = bh; if (cuoi) break; }
+  if (/^[pk]\d/.test(ten)) a = demNet(a, ten[1] === '7' ? 0.15 : 0.38);
   coSan[khoa] = a; return a;
 }
 function hinhCo(ten, k) {
@@ -124,7 +132,6 @@ function phu(c, ten, act, t, v, lat) { // lat = cả con đang bị lật gươn
   if (act === 'ngu') [0, 0.5].forEach((l) => { const p = (t * 0.4 + l) % 1; chu('z', dau + 70 + p * 34, cao + 40 - p * 60, 26 + p * 18, S(p * Math.PI) * 1.2); });
   if (act === 'hat') [0, 0.33, 0.66].forEach((l, i) => { const p = (t * 0.45 + l) % 1; c.fillStyle = ['#e2574c', '#3f8fd8', '#57a639'][i]; chu(i % 2 ? '♫' : '♪', dau - 120 + i * 95 + S(p * 7) * 10, cao + 90 - p * 90, 34, S(p * Math.PI) * 1.3); });
   if (act === 'vo' && v.dam > 0.35) chu('💥', Math.min(W - 26, v.x0 + v.w + 14), cao + v.ch * 0.62, 34 + v.dam * 22, v.dam);
-  if (act === 'doi') { const p = (t * 0.5) % 1; chu('💧', v.x0 + v.w * 0.62, cao + v.ch * (0.42 + p * 0.3), 22, 1 - p); }
 }
 /** Tiến hoá: sáng dần → thu vào quầng sáng → hình mới lớn dần ra */
 const LAU = 4200, HOA = 420;

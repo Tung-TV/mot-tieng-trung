@@ -14,11 +14,18 @@ function duong(noi, tu, den) {
 }
 
 /** khung = thẻ di chuyển, lat = thẻ quay mặt. tt.chay = chỉ nhảy, không bay (thỏ). Trả về '' (đứng nghỉ) | 'tung' (nhảy) | 'di' (bay; Sơ sinh là nhảy trong vỏ trứng) | 'boi' */
+const CHO = new Map(); // chỗ mỗi con đang đứng hoặc đang tới, để không con nào đứng chồng lên con khác
+/** Trong các điểm i được phép, chọn ngẫu nhiên một điểm cách xa các con còn lại; chỗ nào cũng chật thì lấy điểm xa nhất */
+function choTrong(diem, ds, ai, w) {
+  const kc = (i) => Math.min(Infinity, ...[...CHO].filter(([k]) => k !== ai).map(([, [x, y]]) => Math.hypot(diem[i][0] - x, (diem[i][1] - y) * 1.6)));
+  const rong = ds.filter((i) => kc(i) > w * 0.17); return rong.length ? rong[Math.floor(Math.random() * rong.length)] : ds.reduce((a, i) => (kc(i) > kc(a) ? i : a));
+}
 export function useDao(khung, lat, b, viec, tt) {
   const [act, setAct] = useState(''), r = useRef(tt); r.current = tt;
   useEffect(() => {
-    const loi = loiDi(b, viec), { diem, noi } = loi, nha = (loi.nha + diem.length + [0, 2, -3][r.current.id % 3]) % diem.length, boi = viec === 'boi', yen = matchMedia('(prefers-reduced-motion:reduce)').matches, san = khung.current.parentElement;
+    const loi = loiDi(b, viec), { diem, noi } = loi, ai = {}, nha = choTrong(diem, [...diem.keys()], ai, b.w), boi = viec === 'boi', yen = matchMedia('(prefers-reduced-motion:reduce)').matches, san = khung.current.parentElement;
     let id, truoc = 0, o = nha, [x, y] = diem[nha], hx = x, hy = y, ds = [], kieu = '', cho = performance.now() + 1200 + Math.random() * 2500, hen = 0, hien = false, huong = 1, nga = 0, ne = 0, w = san.clientWidth;
+    CHO.set(ai, diem[nha]);
     const ro = new ResizeObserver(() => { w = san.clientWidth; }); ro.observe(san);
     const dat = (k) => { if (k !== kieu || hien) { kieu = k; hien = false; setAct(k); } };
     const buoc = (ms) => {
@@ -27,7 +34,7 @@ export function useDao(khung, lat, b, viec, tt) {
       const s = r.current, p = ((ms / 1000) * NHAY) % 1, duoiDat = p > TREN, nhay = kieu === 'tung' || (kieu === 'di' && s.bac < 2);
       if (s.dung) { if (kieu && (!nhay || duoiDat || s.gap)) dat(''); if (hien) dat(''); hen = 0; cho = ms + 2500; }
       else if (!kieu && ms > cho && !yen && (boi || ds.length || duoiDat)) {
-        if (!ds.length) { ds = duong(noi, o, (o + 1 + Math.floor(Math.random() * (diem.length - 1))) % diem.length); }
+        if (!ds.length) { const toi = choTrong(diem, [...diem.keys()].filter((i) => i !== o), ai, b.w); CHO.set(ai, diem[toi]); ds = duong(noi, o, toi); }
         const bay = !boi && !s.chay && (viec !== 'vuon' || s.bac > 4) && (s.bac > 4 || (s.bac > 1 && s.rong && Math.random() < 0.55)); if (boi) dat('boi'); else if (bay || duoiDat) dat(bay || s.bac < 2 ? 'di' : 'tung');
       }
       let dy = 0;
@@ -49,10 +56,11 @@ export function useDao(khung, lat, b, viec, tt) {
       const cv = ne > 0.01 && lat.current && lat.current.querySelector('canvas'), nt = cv ? Math.min(w / 2, (cv.offsetWidth * s.beBay * co) / 2 + 4) : 0, Z = hx * f + (Math.max(nt, Math.min(w - nt, hx * f)) - hx * f) * ne;
       e.style.transform = `translate(${Z}px,${hy * f}px) translate(-50%,-100%)`; e.style.setProperty('--s', co.toFixed(3)); if (viec !== 'dao') e.style.zIndex = hy < b.luoi[1] + 5 ? 1 : 7; // đứng sau ruộng thì cây che phía trước
       e.dataset.nhin = huong; e.dataset.cao = hy * f < 235 ? '1' : ''; const nua = s.menu ? 112 : 80, X = Z; e.style.setProperty('--lech', Math.round(Math.max(nua, Math.min(w - nua, X)) - X) + 'px'); // lời nói không tràn ra ngoài khung
+      if (s.menu) { const mn = e.querySelector('.nt-menu'); if (mn) e.style.setProperty('--ha', Math.round(Math.max(0, mn.offsetHeight + 14 - (hy * f - e.offsetHeight * co))) + 'px'); } // thú đứng cao thì hạ bảng nút xuống cho khỏi bị cắt
       if (lat.current) lat.current.style.transform = `scale(${co * huong},${co}) rotate(${nga.toFixed(3)}rad)`;
     };
     id = requestAnimationFrame(buoc);
-    return () => { cancelAnimationFrame(id); ro.disconnect(); setAct(''); };
+    return () => { cancelAnimationFrame(id); CHO.delete(ai); ro.disconnect(); setAct(''); };
   }, [b, viec, khung, lat]);
   return act;
 }

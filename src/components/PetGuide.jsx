@@ -95,7 +95,7 @@ function Di({ s, lam, path, stages, progress }) {
   return (
     <>
       {nut}
-      <div ref={khung} className={'ptg rg' + (!mot && bay === 'di' && bac > 1 ? ' dangbay' : '')} style={{ width: mot ? beMot(bac, s.pet) : beNgang(bac, ao) }}>
+      <div ref={khung} className={'ptg rg' + (!mot && bay === 'di' && bac > 1 ? ' dangbay' : '')} style={{ width: mot ? beMot(bac, s.pet, nguoi) : beNgang(bac, ao) }}>
         {noi && (
           <div className="ptg-noi" role="status">
             <button type="button" className="nt-x" aria-label="Đóng" onClick={() => setNoi('')}>×</button>

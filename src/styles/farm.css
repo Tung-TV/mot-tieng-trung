@@ -116,3 +116,5 @@
 .ptg-nghia{font-size:14px;color:#6b5244}.ptg-nghia summary{display:inline-block;cursor:pointer;padding:5px 0;color:#8a4a1f;font-weight:700;text-decoration:underline;text-underline-offset:3px}.ptg-noi .ptg-nghia{margin-bottom:4px}
 .nt-loi{margin:8px 0;line-height:1.4}.nt-loi b{font-size:18px}.nt-loi small{color:#6b5244}
 .nt-menu .nt-loi{max-width:172px;margin:2px 0 6px}.nt-menu .nt-loi b{font-size:16px}
+.nt-di .nt-noi:after{z-index:0}.nt-di .nt-noi>*{position:relative;z-index:1}
+.nt-di .nt-menu{z-index:3;margin-bottom:calc(-1*var(--ha,0px))}

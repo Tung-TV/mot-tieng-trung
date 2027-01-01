@@ -1,4 +1,4 @@
-// Tính cách và lời thoại riêng của hai linh thú huyền thoại. Giọng thu sẵn nằm ở src/farm/tieng/<loài>-<mã câu>.mp3; câu nào chưa có bản thu thì dùng giọng đọc của thiết bị.
+// Lời thoại riêng của phượng hoàng, kỳ lân (có cả tính cách) và rồng (ít câu, giọng trẻ con). Giọng thu sẵn nằm ở src/farm/tieng/<loài>-<mã câu>.mp3; câu nào chưa có bản thu thì dùng giọng đọc của thiết bị.
 import { say, stopSay } from '../services/speech.js';
 
 const TIENG = import.meta.glob('./tieng/*.mp3', { eager: true, query: '?url', import: 'default' });
@@ -38,6 +38,15 @@ export const THOAI = {
     dung: [['很好，我写进书里了。', 'Hěn hǎo, wǒ xiě jìn shū lǐ le.', 'Rất tốt, ta ghi vào sách rồi.'], ['连对三个，真厉害！', 'Lián duì sān ge, zhēn lìhai!', 'Đúng liền ba câu, giỏi thật!'], ['你的进步，我都看见了。', 'Nǐ de jìnbù, wǒ dōu kànjiàn le.', 'Bạn tiến bộ thế nào ta đều thấy cả.']],
     xong: [['辛苦了，你学得很认真。', 'Xīnkǔ le, nǐ xué de hěn rènzhēn.', 'Vất vả rồi, bạn học chăm lắm.'], ['这一课，我记在书里了。', 'Zhè yí kè, wǒ jì zài shū lǐ le.', 'Bài này ta ghi vào sách rồi nhé.']],
   },
+  rong: {
+    chao: [['你来了！我好想你！', 'Nǐ lái le! Wǒ hǎo xiǎng nǐ!', 'Bạn đến rồi! Mình nhớ bạn lắm!']],
+    doi: [['我饿了，肚子咕咕叫。', 'Wǒ è le, dùzi gūgū jiào.', 'Mình đói rồi, bụng kêu ùng ục.']],
+    an: [['真好吃！我还要！', 'Zhēn hǎochī! Wǒ hái yào!', 'Ngon quá! Mình muốn nữa!']],
+    nhac: [['我们一起学习吧！', 'Wǒmen yìqǐ xuéxí ba!', 'Mình cùng học nhé!']],
+    sai: [['别难过，再试一次！', 'Bié nánguò, zài shì yí cì!', 'Đừng buồn, thử lại lần nữa nào!']],
+    dung: [['哇，你好厉害！', 'Wā, nǐ hǎo lìhai!', 'Oa, bạn giỏi quá!']],
+    xong: [['太好了，学完了！', 'Tài hǎo le, xuéwán le!', 'Tuyệt quá, học xong rồi!']],
+  },
 };
 /** Từ bậc này mới nhắc bài, cổ vũ và khịa */
 export const BAC_NOI = 3;
@@ -47,7 +56,7 @@ export function taoDem() { let sai = 0, dung = 0; return (d) => { if (d) { sai =
 const TEN = { vui: 'chao', nhay: 'chao' }, luot = {};
 /** Câu đang tới lượt của một tình huống: { z, p, v, ma }; loài không có lời riêng thì null */
 export function cau(loai, tt) {
-  const k = TEN[tt] || tt, ds = THOAI[loai] && THOAI[loai][k]; if (!Array.isArray(ds)) return null;
+  const L = THOAI[loai], k = tt === 'khia' && L && !L.khia ? 'sai' : TEN[tt] || tt, ds = L && L[k]; if (!Array.isArray(ds)) return null;
   const i = (luot[loai + k] || 0) % ds.length, [z, p, v] = ds[i]; return { z, p, v, ma: `${loai}-${k}${i + 1}` };
 }
 /** Chuyển sang câu kế tiếp rồi trả về câu đó */
@@ -58,6 +67,6 @@ export function imTieng() { if (may) { may.pause(); may = null; } stopSay(); }
 /** Nói một câu. Còn nhỏ thì giọng trong và cao hơn, lớn dần thì trầm xuống thành giọng trưởng thành */
 export function noiCau(c, bac = 6) {
   if (!c) return; imTieng(); const u = TIENG[`./tieng/${c.ma}.mp3`]; if (!u) { say(c.z); return; }
-  const a = new Audio(u), cao = 1 + (6 - bac) * 0.045; may = a; a.preservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = cao;
+  const a = new Audio(u), cao = 1 + (6 - bac) * (c.ma.startsWith('rong') ? 0.02 : 0.045); may = a; a.preservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = cao;
   a.play().catch(() => { /* trình duyệt chưa cho phát tiếng khi chưa bấm gì */ });
 }

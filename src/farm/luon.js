@@ -12,7 +12,7 @@ const TOI_THIEU = [0, 80, 86, 96, 106, 118, 130], DAI = [0, 0, 0.066, 0.08, 0.09
 // quanh chỗ đứng (đủ rộng cho cây, cho mây) có trống chữ không
 const trongChu = (x, y, w) => { for (let i = -0.75; i <= 0.75; i += 0.1) for (let j = 0.04; j < 1.3; j += 0.07) if (coChu(x + i * w, y - j * w)) return false; return true; };
 /** Bề ngang thẻ .ptg của mọt (hoặc thỏ) ở bậc b */
-export const beMot = (b, loai) => (loai === 'tho' ? CO_THO : loai === 'phuong' || loai === 'kylan' ? 1.02 : 1) * Math.max(TOI_THIEU[b], Math.min(260, innerWidth * DAI[b]));
+export const beMot = (b, loai, nguoi) => (nguoi ? (innerWidth < 700 ? 1.2 : 1.4) : 1) * (loai === 'tho' ? CO_THO : loai === 'phuong' || loai === 'kylan' ? 1.02 : 1) * Math.max(TOI_THIEU[b], Math.min(260, innerWidth * DAI[b]));
 
 /** Trả về '' (đứng) | 'di' (bay; Sơ sinh là nhảy trong vỏ) | 'tung' (nhảy) | 'buoc' (đi bộ) | 'vot' (nhảy vọt) | 'canh' (hoạt cảnh riêng lúc đứng yên) | 'ngoi' | 'chao' | 'doc' (hoá hình) | 'ngu' */
 export function useLuon(khung, than, tt) {
