@@ -133,6 +133,9 @@ for k, (b, e, attr, code) in enumerate(scripts):
     else: name = f'p{k}.js'; code = code.replace('"/_blob/"+U[g]', '"_blob/"+U[g]+".zip"')
     if code is not None: W(name, code); used_js.append(code)
     out.append(f'<script src="{name}?v=@V@"></script>')
+# trình phát video của trang shadowing: mã của web, không có trong bản HTML gốc
+vid = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'video.js'), encoding='utf8').read(); W('video.js', vid); used_js.append(vid)
+out.append('<script src="video.js?v=@V@"></script>')
 out.append(page[last:]); html = ''.join(out)
 # bỏ nội dung các trang đã có bản React (giữ khung rỗng để mã không lỗi)
 html = re.sub(r'(<section id="v-home"[^>]*>)[\s\S]*?(?=</section>)', r'\1', html, count=1)
