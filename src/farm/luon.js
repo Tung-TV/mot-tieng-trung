@@ -4,7 +4,7 @@
 // Hoá hình người (tt.nguoi) lướt đi nhẹ nhàng, hay tới ngồi buông chân trên mép khung; dưới đất thì đứng, vẫy tay rồi ngồi đọc sách.
 // Khác rồng (thân dài phải uốn theo đường bay, xem bay.js): mọt là khối tròn nên chỉ cần dời cả thẻ và nghiêng người.
 import { useEffect, useRef, useState } from 'react';
-import { coChu, choDau, deChu, nocBanner, taoLopSau } from './bay.js';
+import { biChe, coChu, choDau, deChu, nocBanner, taoLopSau } from './bay.js';
 import { NHAY, TREN, quayVao } from './dao.js';
 import { chanBuong } from './linh.js';
 import { CO_THO } from './tho.js';
@@ -22,7 +22,7 @@ export function useLuon(khung, than, tt) {
     if (!co) { setAct(''); return undefined; }
     const yen = matchMedia('(prefers-reduced-motion:reduce)').matches, day = () => innerHeight - 56, rong = () => (khung.current ? khung.current.offsetWidth : 90);
     const le = () => (r.current.canh ? rong() * 0.98 : rong() / 2 + 26); // chừa mép trái cho nút bật tắt, và cho cây, mây của linh thú
-    let id, truoc = 0, x = le(), y = day(), vx = 0, vy = 0, huong = 1, nga = 0, viec = 'dung', nay = null, luc = performance.now(), cho = 5000, nha = x, bn = null, diem = [], ngo = false, daXem = false, soi = 0, mo = 1, vot = null, vao = false, roi = null; const mat = taoLopSau(); // vao: đã ở phía trên chỗ đậu, ra trước khung để hạ xuống; roi: đang nhấc chân khỏi mép khung, lên tới đây mới chui ra sau
+    let id, truoc = 0, x = le(), y = day(), vx = 0, vy = 0, huong = 1, nga = 0, viec = 'dung', nay = null, luc = performance.now(), cho = 5000, nha = x, bn = null, diem = [], ngo = false, daXem = false, soi = 0, nup = false, vot = null, vao = false, roi = null; const mat = taoLopSau(); // vao: đã ở phía trên chỗ đậu, ra trước khung để hạ xuống; roi: đang nhấc chân khỏi mép khung, lên tới đây mới chui ra sau
     const dat = (a) => { if (a !== nay) { nay = a; setAct(a); } };
     const chuyen = (v, a, c = 1e9) => { viec = v; luc = performance.now(); cho = c; dat(a); };
     const nghi = () => { bn = null; diem = []; daXem = false; chuyen('dung', '', (r.current.canh || r.current.nguoi ? 17000 : 7000) + Math.random() * 7000); };
@@ -80,13 +80,14 @@ export function useLuon(khung, than, tt) {
         if (tren) { x = tren.x; y = tren.y; huong = quayVao(x, innerWidth, huong); } else { bn = null; ngo = false; y = Math.max(-W, Math.min(day(), y)); if (yen) nghi(); else { nha = choDau(W, le()); canh('thang'); } } // banner cuộn mất thì bay về chỗ cũ
       } else { const f = s.noi || s.truyen ? 1 - Math.exp(-dt * 7) : 1; nha = Math.max(le(), Math.min(innerWidth - W / 2, s.noi ? nha : x)); x += (nha - x) * f; y += (day() - y) * f; huong = quayVao(x, innerWidth, huong); }
       nga += (nghieng - nga) * (1 - Math.exp(-dt * 6));
-      mat.doi(e, sau, ms, x, y, W);
-      if (ms - soi > 250) { // đứng nghỉ mà lỡ đè lên chữ thì mờ bớt để vẫn đọc được
+      if (ms - soi > 250) { // đứng nghỉ mà lỡ đè lên chữ thì nép ra sau khung; bị che gần hết thì tìm nóc khung khác mà đậu
         soi = ms; let n = 0;
         if (viec === 'dung' || (viec === 'ngu' && !bn)) { if (!s.noi) n = deChu(x, y + 50, W); }
-        mo = n > 2 ? 0.45 : 1;
+        nup = n > (nup ? 0 : 2);
+        if (nup && !yen && !s.ngu && !s.truyen && s.bac > 1 && viec === 'dung' && ms - luc > 4000 && !document.hidden && biChe(x, y, W)) { const c = timNoc(); if (c) { bn = c; ngo = true; nup = false; canh('thang'); } }
       }
-      e.style.opacity = mat.an ? 0 : mat.sau ? 1 : mo;
+      mat.doi(e, sau || (nup && !s.noi), ms, x, y, W);
+      e.style.opacity = mat.an ? 0 : 1;
       e.style.transform = `translate(${x - W / 2}px,${y - day()}px)`; if (than.current) than.current.style.transform = huong === 1 && Math.abs(nga) < 0.002 ? '' : `scaleX(${huong}) rotate(${nga.toFixed(3)}rad)`;
     };
     id = requestAnimationFrame(buoc);

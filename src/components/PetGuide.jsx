@@ -7,7 +7,7 @@ import { lessonState, levelName, stageLevel } from '../services/model.js';
 import { say } from '../services/speech.js';
 import { Hop } from '../farm/Hop.jsx';
 import { Rong } from '../farm/Rong.jsx';
-import { beNgang, useBay } from '../farm/bay.js';
+import { beNgang, laNen, useBay } from '../farm/bay.js';
 import { beMot, useLuon } from '../farm/luon.js';
 import { useKho } from '../farm/kho.js';
 import { LINH, huyenThoai, laChim, laPhi } from '../farm/linh.js';
@@ -76,6 +76,12 @@ function Di({ s, lam, path, stages, progress }) {
   const bay = useBay(khung, than, { co: !tat && s.pet === 'rong' && !(trongBai && noi !== 'xong' && noi !== 'phan' && !truyen), bac, ngu, noi, truyen, ao: s.mac === 'aogam' });
   // mọt bay, thỏ nhảy; cả hai đều nằm ngủ trên banner
   const luon = useLuon(khung, than, { nhay: s.pet === 'tho' || phi, phi, linh, nguoi: nguoi && s.pet, canh: bac > 5 && huyenThoai(s.pet) && !nguoi, co: !tat && s.pet !== 'rong' && !(trongBai && noi !== 'xong' && noi !== 'phan' && !truyen), bac, ngu, noi, truyen });
+
+  // đang nép sau khung thì nền trang hứng mất cú bấm: bấm trúng phần thú còn lộ ra thì vẫn gọi được
+  useEffect(() => {
+    const bam = (e) => { const t = than.current; if (!t || !khung.current || khung.current.style.zIndex !== '-1' || t.contains(e.target) || e.target.closest('button,a,input,select,textarea,label')) return; const q = t.getBoundingClientRect(); if (e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom && laNen(e.clientX, e.clientY)) t.click(); };
+    document.addEventListener('click', bam); return () => document.removeEventListener('click', bam);
+  }, []);
 
   if (!s.pet) return null;
   const doiTat = () => { const v = !tat; setTat(v); setNoi(''); try { localStorage.setItem(TAT, v ? '1' : ''); } catch { /* */ } };
