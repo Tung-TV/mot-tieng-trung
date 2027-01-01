@@ -1,6 +1,7 @@
 // Bài đọc của bài học: nghe cả bài / từng câu, bật tắt pinyin + dịch, từ mới gạch chân, câu hỏi có giải thích.
 // Dữ liệu lesson.reading = { t: [chữ Hán, nghĩa, pinyin], x: [[câu, pinyin, nghĩa] | null (xuống đoạn)], q: [{ q, p, v, o, a, why, op }] }
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { baoCham } from '../farm/cham.js';
 import { say, stopSay } from '../services/speech.js';
 
 const HAN = /[\u4e00-\u9fff]/;
@@ -88,7 +89,7 @@ export default function ReadPart({ reading, vocab, level, onScore }) {
   const qs = reading.q || [], n = Object.keys(ans).length, ok = qs.filter((q, i) => ans[i] === q.a).length;
   const pick = (i, j) => {
     if (ans[i] !== undefined) return;
-    const next = { ...ans, [i]: j }; setAns(next);
+    const next = { ...ans, [i]: j }; setAns(next); baoCham(j === qs[i].a);
     if (Object.keys(next).length === qs.length && onScore) onScore(Math.round((qs.filter((q, k) => next[k] === q.a).length / qs.length) * 100));
   };
   return (

@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { uonBay } from './gio.js';
 import { NHAY, TREN } from './dao.js';
 import { GOC, MW, TI_BAY, VIEC_MOT, hinhMot, uonMot } from './mot.js';
-import { LINH, canHinh, dangLinh, hinhLinh, laLinh, moiHinh, uonLinh } from './linh.js';
+import { LINH, canHinh, dangLinh, hinhLinh, huyenThoai, laLinh, moiHinh, uonLinh } from './linh.js';
 import { TI_THO, VIEC_THO, buocNhay, hinhTho, uonTho } from './tho.js';
 // rồng: b1, dung, bay3…; mọt: m1, m2-bay…; thỏ: t1, t2-bay…; tên không trùng nhau nên để chung một kho
-const URLS = Object.fromEntries(Object.entries(import.meta.glob('./{rong,mot,tho,phuong,kylan}/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().slice(0, -5), v]));
+const URLS = Object.fromEntries(Object.entries(import.meta.glob('./{rong,mot,tho,phuong,kylan,gautruc,cao,huou,hac}/*.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop().slice(0, -5), v]));
 const kho = {};
 export const anh = (k) => { if (!kho[k]) { const i = new Image(); i.src = URLS[k]; kho[k] = i; } return kho[k]; };
 
@@ -148,7 +148,7 @@ function hoa(c, tam, lop, cu, moi, p, t, k) {
   c.globalAlpha = 1;
 }
 
-// Bậc càng cao càng lung linh: [độ sáng hào quang, số sao, cỡ sao, tia sáng xoay]
+// Bậc càng cao càng lung linh: [độ sáng hào quang, số sao, cỡ sao, tia sáng xoay]; hào quang và tia sáng chỉ dành cho huyền thoại
 const LUNG = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 2, 8, 0], [0.14, 4, 9, 0], [0.26, 6, 11, 0], [0.38, 9, 13, 0.1], [0.55, 14, 15, 0.24]];
 const MAU_SAO = ['#f2a81d', '#ffcf3f', '#fff2b8', '#5fc9bd', '#f08a7a'];
 function hao(c, bac, t, mo, lung) { // lung: đang ở trên không thì quầng nâng theo thân
@@ -173,7 +173,7 @@ export const hinhDung = (p) => anh(coHinh((LINH[p.pet] ? LINH[p.pet].g + p.bac +
 export const bacRong = (bac) => RONG[bac] || 460;
 /** nguoi = đang hoá hình người (chỉ phượng, kỳ lân bậc 6) */
 export function Rong({ loai = 'rong', bac: capThat, nguoi, act, ao, className, vua = 1, bong = true }) {
-  const bac = nguoi && LINH[loai] && capThat > 5 ? 7 : capThat; // 7 = hoá hình, lớp sáng vẫn như bậc 6
+  const bac = nguoi && huyenThoai(loai) && capThat > 5 ? 7 : capThat; // 7 = hoá hình, lớp sáng vẫn như bậc 6
   const ref = useRef(null), p = useRef({}), [co, setCo] = useState(0);
   useEffect(() => { let t; const on = () => { clearTimeout(t); t = setTimeout(() => setCo(ref.current ? ref.current.clientWidth : 0), 250); }; window.addEventListener('resize', on); return () => { clearTimeout(t); window.removeEventListener('resize', on); }; }, []);
   if (p.current.bac && p.current.loai !== loai) p.current.hoa = null;
@@ -200,7 +200,7 @@ export function Rong({ loai = 'rong', bac: capThat, nguoi, act, ao, className, v
       s.hoa = null;
       if (!nay || nay.ten !== ten || nay.act !== s.act) { cu = nay && nay.ten === ten && !KHUNG[ten] && (s.act === 'tung' || nay.act === 'tung') ? null : nay; doi = ms; nay = { ten, act: s.act, tu: ms / 1000 }; }
       const m = cu ? (ms - doi) / HOA : 1, lung = s.act === 'ngu' ? 0.6 : 1; // ngủ thì dịu bớt
-      if (loai !== 'rong') hao(c, Math.min(6, s.bac), t, lung, (HINH[ten].bay || HINH[ten].khong) && !/^p.-bay/.test(ten)); // rồng đã có bụi vàng riêng lúc bay
+      if (huyenThoai(loai)) hao(c, Math.min(6, s.bac), t, lung, (HINH[ten].bay || HINH[ten].khong) && !/^[ps].-bay/.test(ten)); // chỉ phượng, kỳ lân có hào quang; rồng đã có bụi vàng riêng lúc bay, thú thường chỉ có vài ngôi sao
       if (m < 1 && !yen) { the(cu, t, 1 - em((m - 0.35) / 0.65)); the(nay, t, em(m / 0.65)); } else { cu = null; the(nay, t, 1); }
       if (loai !== 'rong') saoNhay(c, Math.min(6, s.bac), t, lung);
     };

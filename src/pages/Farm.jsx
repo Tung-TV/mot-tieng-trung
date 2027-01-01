@@ -9,15 +9,20 @@ import { BO_CUC, cuDong, oHinh, tranh, viTri } from '../farm/scene.js';
 import { Troi, useThoiTiet } from '../farm/Troi.jsx';
 import { CO_THO } from '../farm/tho.js';
 import { useDao } from '../farm/dao.js';
+import { LINH, huyenThoai, laPhi } from '../farm/linh.js';
+import { Tranh } from '../farm/Tranh.jsx';
+import { Nghia } from '../farm/Nghia.jsx';
+import { bietNoi, cau as cauRieng, cauMoi, noiCau, taoDem } from '../farm/thoai.js';
 import { Rong, anh, beBay, coAo, coHinh, hinhDung } from '../farm/Rong.jsx';
 import '../styles/farm.css';
 
 /** Câu hỏi do máy chủ ra và máy chủ chấm. hoi = { loai, i, mon }; onDung(kết quả) khi trả lời đúng và bấm nút */
-function CauHoi({ lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
+const demCau = taoDem();
+function CauHoi({ pet, lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
   const [q, setQ] = useState(null), [chon, setChon] = useState(null), [kq, setKq] = useState(null), [loi, setLoi] = useState('');
   const lay = () => { setQ(null); setChon(null); setKq(null); setLoi(''); lam('hoi', hoi).then(setQ, (e) => setLoi(e.message)); };
   useEffect(lay, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const tra = (x) => { setChon(x); setLoi(''); lam('dap', { id: q.id, chon: x }).then((r) => { setKq(r); say(r.w.h); }, (e) => { setChon(null); setLoi(e.message); }); };
+  const tra = (x) => { setChon(x); setLoi(''); lam('dap', { id: q.id, chon: x }).then((r) => { const t = pet && bietNoi(pet.pet, pet.bac) ? demCau(r.dung) : '', c = t ? cauMoi(pet.pet, t) : null; setKq({ ...r, c }); say(r.w.h, 0.8, c ? () => noiCau(c, pet.bac) : undefined); }, (e) => { setChon(null); setLoi(e.message); }); };
   return (
     <Hop title={tieuDe} onClose={kq && kq.dung ? () => onDung(kq) : onClose}>
       {!q && !loi && <p className="nt-ghi" role="status">Đang lấy câu hỏi…</p>}
@@ -29,6 +34,7 @@ function CauHoi({ lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
       {kq && (
         <div className={'nt-kq ' + (kq.dung ? 'dung' : 'sai')} role="status">
           <p><b>{kq.dung ? 'Đúng rồi!' : 'Chưa đúng. ' + sai}</b> {kq.w.h} · {kq.w.p} · {kq.w.v}</p>
+          {kq.c && <div className="nt-loi"><b lang="zh">{kq.c.z}</b> <small>{kq.c.p}</small><Nghia v={kq.c.v} /></div>}
           {kq.dung ? <button type="button" className="nt-btn" onClick={() => onDung(kq)}>{nut}</button>
             : <button type="button" className="nt-btn" onClick={lay}>Thử câu khác</button>}
         </div>
@@ -37,25 +43,29 @@ function CauHoi({ lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
   );
 }
 
-const TAP = [['chay', '🏃', 'Chạy bộ', '跑步', '加油！', 'Jiāyóu! Cố lên!'], ['vo', '🥋', 'Võ thuật', '武术', '看我的！', 'Kàn wǒ de! Xem mình đây!'], ['doc', '📖', 'Đọc sách', '读书', '这本书很好看。', 'Zhè běn shū hěn hǎokàn. Sách hay quá.'], ['hat', '🎤', 'Ca hát', '唱歌', '我喜欢唱歌！', 'Wǒ xǐhuan chànggē! Mình thích hát!']];
-const LOI = { ngu: ['晚安！', 'Wǎn’ān! Ngủ ngon nhé!'], vui: ['你好！', 'Nǐ hǎo! Chào bạn!'], nhay: ['真开心！', 'Zhēn kāixīn! Vui quá!'], an: ['真好吃！', 'Zhēn hǎochī! Ngon quá!'], doi: ['我饿了。', 'Wǒ è le. Mình đói rồi.'], ...Object.fromEntries(TAP.map((t) => [t[0], [t[4], t[5]]])) };
+const TAP = [['chay', '🏃', 'Chạy bộ', '跑步', '加油！', 'Jiāyóu!', 'Cố lên!'], ['vo', '🥋', 'Võ thuật', '武术', '看我的！', 'Kàn wǒ de!', 'Xem mình đây!'], ['doc', '📖', 'Đọc sách', '读书', '这本书很好看。', 'Zhè běn shū hěn hǎokàn.', 'Sách hay quá.'], ['hat', '🎤', 'Ca hát', '唱歌', '我喜欢唱歌！', 'Wǒ xǐhuan chànggē!', 'Mình thích hát!']];
+const LOI = { ngu: ['晚安！', 'Wǎn’ān!', 'Ngủ ngon nhé!'], vui: ['你好！', 'Nǐ hǎo!', 'Chào bạn!'], nhay: ['真开心！', 'Zhēn kāixīn!', 'Vui quá!'], an: ['真好吃！', 'Zhēn hǎochī!', 'Ngon quá!'], doi: ['我饿了。', 'Wǒ è le.', 'Mình đói rồi.'], ...Object.fromEntries(TAP.map((t) => [t[0], [t[4], t[5], t[6]]])) };
 
 const BAC = ['Sơ sinh', 'Nhỏ', 'Lớn', 'Tinh anh', 'Hào quang', 'Huyền thoại'];
 const TEN_BAC = (pet) => (pet === 'rong' ? ['Sơ sinh', 'Rồng non', ...BAC.slice(2)] : BAC);
 const CO_BAC = [1, 0.6, 0.66, 0.74, 0.82, 0.9, 0.97]; // độ to ngoài vườn: trứng nhỏ nhất, mỗi bậc một lớn
 const CO_LINH = [1, 0.72, 0.85, 0.92, 0.98, 1.04, 1.115]; // phượng, kỳ lân
 
+/** Lời hiện trong bóng nói: phượng, kỳ lân nói câu riêng theo tính cách */
+const loiCua = (p, tt) => { const c = cauRieng(p.pet, tt); return c ? [c.z, c.p, c.v] : LOI[tt]; };
+/** Nói thành tiếng, mỗi lần một câu khác */
+const noiLoi = (p, tt) => { const c = cauMoi(p.pet, tt); if (c) noiCau(c, p.bac); else say(LOI[tt][0]); };
 /** Một con đang ở ngoài vườn: tự nhảy, bay, bơi hay làm vườn */
 function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
-  const khung = useRef(null), lat = useRef(null), bac = p.bac, tho = p.pet === 'tho', linh = p.pet === 'phuong' || p.pet === 'kylan', nguoi = dangHoa(p), no = p.an === nay, boi = p.viec === 'boi';
-  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac: linh && bac > 1 ? 6 : bac, rong: !tho, chay: tho, phi: p.pet === 'kylan' || nguoi, canh: linh && bac > 5 && !nguoi, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: beBay(p.pet, nguoi ? 7 : bac) });
-  const yen = no ? 'vui' : 'doi', tt = act || (di === 'boi' ? 'vui' : di) || (p.viec === 'vuon' ? (linh ? 'vun' : 'vui') : yen), loi = LOI[act || yen];
+  const khung = useRef(null), lat = useRef(null), bac = p.bac, tho = p.pet === 'tho', linh = !!LINH[p.pet], nguoi = dangHoa(p), no = p.an === nay, boi = p.viec === 'boi';
+  const di = useDao(khung, lat, b, p.viec, { id: p.id, bac: linh && bac > 1 ? 6 : bac, rong: !tho, chay: tho, phi: laPhi(p.pet) || nguoi, canh: huyenThoai(p.pet) && bac > 5 && !nguoi, dung: !!act || dung, gap: !!act, menu: !!menu, beBay: beBay(p.pet, nguoi ? 7 : bac) });
+  const yen = no ? 'vui' : 'doi', tt = act || (di === 'boi' ? 'vui' : di) || (p.viec === 'vuon' ? (linh ? 'vun' : 'vui') : yen), loi = loiCua(p, act || yen);
   return (
     <div className={'nt-di ' + p.viec + (di && !act ? ' dangdi' : '') + (menu ? ' mo' : '') + (chinh ? ' chinh' : '')} ref={khung} style={{ width: b.thu[2] + 'cqw' }}>
       {menu}
       {chinh && !menu && <div className="nt-noi" role="status"><b lang="zh">{loi[0]}</b><span>{loi[1]}</span></div>}
       {boi && <i className="nt-song" aria-hidden="true" />}
-      <button type="button" className="nt-thu" aria-label={(chinh ? 'Vuốt ve ' : 'Chăm ') + PETS[p.pet].ten} onClick={() => onBam(p, loi)}>
+      <button type="button" className="nt-thu" aria-label={(chinh ? 'Vuốt ve ' : 'Chăm ') + PETS[p.pet].ten} onClick={() => onBam(p, act || yen)}>
         <span className="nt-lat" ref={lat}><Rong loai={p.pet} bac={bac} nguoi={nguoi} act={tt === 'nhay' ? 'vui' : tt} ao={p.mac === 'aogam' && coAo(bac)} className={'rong' + (tt === 'nhay' ? ' nhay' : '')} vua={linh ? CO_LINH[bac] : CO_BAC[bac] * (tho ? CO_THO : 1)} /></span>
       </button>
       {p.viec === 'vuon' && !linh && !di && !act && <img className="nt-binh" src={tranh('binhtuoi')} alt="" />}
@@ -74,18 +84,18 @@ function Dan({ s, lam: gui, toast, b }) {
   useEffect(() => () => clearTimeout(hen.current), []);
   const lam = (a, ms) => { setAct(a); clearTimeout(hen.current); hen.current = setTimeout(() => setAct(''), ms); };
   const hong = (e) => toast(e.message, 'err');
-  const bamCon = (p, loi) => { if (p.id !== s.chinh) { setAct(''); gui('cham', { id: p.id }).catch(hong); } setMo(mo === 'menu' && p.id === s.chinh ? '' : 'menu'); say(loi[0]); };
+  const bamCon = (p, tt) => { if (p.id !== s.chinh) { setAct(''); gui('cham', { id: p.id }).catch(hong); } setMo(mo === 'menu' && p.id === s.chinh ? '' : 'menu'); noiLoi(p, tt); };
   useEffect(() => {
     if (mo !== 'menu') return undefined;
     const dong = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !e.target.closest('.nt-di')) setMo(''); };
     document.addEventListener('pointerdown', dong); document.addEventListener('keydown', dong);
     return () => { document.removeEventListener('pointerdown', dong); document.removeEventListener('keydown', dong); };
   }, [mo]);
-  const choAn = (m) => { setMo(''); gui('an', { mon: m.k }).then(() => { lam('an', 5000); say(m.h); }, hong); };
+  const choAn = (m) => { setMo(''); gui('an', { mon: m.k }).then(() => { if (huyenThoai(s.pet)) noiLoi(s, 'an'); else say(m.h); lam('an', 5000); }, hong); };
   const moTap = () => (!no ? toast(`${ten} đang đói, cho ăn rồi mới tập được.`) : daTap >= bang.buoi ? toast('Hôm nay tập đủ rồi, mai tập tiếp nhé.') : setMo('tap'));
   const dung = (kq) => {
     if (!kq.xong) return setCau(kq.so);
-    const k = mo; setCau(0); setMo(''); lam(k, 7000); say(LOI[k][0]);
+    const k = mo; setCau(0); setMo(''); noiLoi(s, k); lam(k, 7000);
     toast(kq.len ? `${ten} tiến hoá lên bậc ${tenBac[kq.len - 1]}!` : `Tập xong! ${ten} được ${kq.cong} điểm trưởng thành.`);
   };
   const { tu, den } = s;
@@ -93,13 +103,15 @@ function Dan({ s, lam: gui, toast, b }) {
     {raVuon(s).map((p) => <ConThu key={p.id} p={p} nay={nay} b={b} act={p.id === s.chinh ? act : ''} dung={p.id === s.chinh && !!mo} chinh={p.id === s.chinh} onBam={bamCon} menu={mo === 'menu' && p.id === s.chinh && (
       <div className="nt-menu" role="group" aria-label={'Chăm sóc ' + ten}>
         <b>{ten} · {tenBac[bac - 1]}</b>
+        <div className="nt-loi"><b lang="zh">{loiCua(p, act || (no ? 'vui' : 'doi'))[0]}</b><Nghia v={loiCua(p, act || (no ? 'vui' : 'doi'))[2]} /></div>
         <i className="nt-tien" role="img" aria-label={den ? `${s.diem}/${den} điểm trưởng thành` : 'Bậc cao nhất'}><i style={{ width: (den ? Math.min(100, ((s.diem - tu) / (den - tu)) * 100) : 100) + '%' }} /></i>
         <span>
           <button type="button" className="nt-btn" onClick={() => setMo('an')} disabled={no}>{no ? '😋 Đã no' : '🍚 Cho ăn'}</button>
           <button type="button" className="nt-btn xanh" onClick={moTap}>💪 Tập {daTap}/{bang.buoi}</button>
-          {coHoa(p) && <button type="button" className="nt-btn" onClick={() => { datHoa(p.id, !dangHoa(p)); setMo(''); }}>{dangHoa(p) ? '↩️ Nguyên hình' : '✨ Hoá hình'}</button>}
+          {coHoa(p) && <button type="button" className="nt-btn" onClick={() => { const v = !dangHoa(p); datHoa(p.id, v); if (v) noiCau(cauMoi(p.pet, 'hoa')); setMo(v ? 'tranh' : ''); }}>{dangHoa(p) ? '↩️ Nguyên hình' : '✨ Hoá hình'}</button>}
         </span>
       </div>)} />)}
+      {mo === 'tranh' && <Tranh loai={s.pet} onClose={() => setMo('')} />}
       {mo === 'an' && <Hop title={'Hôm nay cho ' + ten + ' ăn gì?'} onClose={() => setMo('')}>
         <p className="nt-ghi">Mỗi ngày một bữa. Món càng ngon thì buổi tập hôm nay càng nhiều điểm.</p>
         <div className="nt-hat">{bang.mon.map((m) => <button key={m.k} type="button" disabled={s.xu < m.gia} onClick={() => choAn(m)}><img src={tranh(m.k)} alt="" /><span><b lang="zh">{m.h}</b> <em>{m.p}</em><small>{m.v} · điểm tập ×{String(m.he).replace('.', ',')}</small></span><Xu n={m.gia} /></button>)}</div>
@@ -108,7 +120,7 @@ function Dan({ s, lam: gui, toast, b }) {
         <p className="nt-ghi">Trả lời đúng {bang.cau_tap} câu là xong một buổi. Mỗi ngày {bang.buoi} buổi.</p>
         <div className="nt-tap">{TAP.map((t) => <button key={t[0]} type="button" onClick={() => setMo(t[0])}><i aria-hidden="true">{t[1]}</i><b>{t[2]}</b><span lang="zh">{t[3]}</span></button>)}</div>
       </Hop>}
-      {LOI[mo] && mo !== 'an' && <CauHoi key={mo + cau} lam={gui} hoi={{ loai: 'tap', mon: mo }} tieuDe={`${TAP.find((t) => t[0] === mo)[2]}: câu ${cau + 1}/${bang.cau_tap}`} sai="Làm lại nhé." nut={cau + 1 < bang.cau_tap ? 'Câu tiếp theo' : '💪 Vào tập'} onDung={dung} onClose={() => setMo('')} />}
+      {LOI[mo] && mo !== 'an' && <CauHoi pet={s} key={mo + cau} lam={gui} hoi={{ loai: 'tap', mon: mo }} tieuDe={`${TAP.find((t) => t[0] === mo)[2]}: câu ${cau + 1}/${bang.cau_tap}`} sai="Làm lại nhé." nut={cau + 1 < bang.cau_tap ? 'Câu tiếp theo' : '💪 Vào tập'} onDung={dung} onClose={() => setMo('')} />}
   </>);
 }
 
@@ -312,7 +324,7 @@ function SanVuon({ s, loi, lam }) {
       <p className="nt-ghi" role="status">{loi || 'Nông trại được lưu theo tài khoản, đổi máy vẫn còn.'}</p>
       {tui && <Tui s={s} onGhep={() => { setTui(false); setLai(true); }} onClose={() => setTui(false)} />}
       {lai && <LaiCay s={s} lam={lam} onClose={() => setLai(false)} />}
-      {ap && <CauHoi key={'ap' + ap} lam={lam} hoi={{ loai: 'trung', trung: ap }} tieuDe={ap === 'rong' ? 'Ấp trứng rồng' : 'Ấp trứng'} sai="Trứng chưa ấm thêm." nut="🔥 Sưởi ấm trứng" onClose={() => setAp('')}
+      {ap && <CauHoi pet={s} key={'ap' + ap} lam={lam} hoi={{ loai: 'trung', trung: ap }} tieuDe={ap === 'rong' ? 'Ấp trứng rồng' : 'Ấp trứng'} sai="Trứng chưa ấm thêm." nut="🔥 Sưởi ấm trứng" onClose={() => setAp('')}
         onDung={(kq) => { setAp(''); if (kq.no === 'rong') setRongNo(true); else if (kq.no) toast(`Trứng nở rồi! Chào ${PETS[kq.no].ten}.`); }} />}
       {rongNo && <RongNo onClose={() => setRongNo(false)} />}
       {quanLy && <QuanLy s={s} lam={lam} toast={toast} onClose={() => setQuanLy(false)} onAp={(k) => { setQuanLy(false); setAp(k); }} />}
@@ -335,7 +347,7 @@ function SanVuon({ s, loi, lam }) {
       )}
       {cho && (
         <Hop title="Cửa hàng quần áo" onClose={() => setCho(false)}>
-          <p className="nt-ghi">Áo mặc cho {s.pet ? PETS[s.pet].ten : 'thú cưng'} bạn đang chăm, mua một lần là rồng và mọt nào cũng mặc được. Thỏ{(s.pet === 'phuong' || s.pet === 'kylan') && ', phượng và kỳ lân'} chưa có áo.</p>
+          <p className="nt-ghi">Áo mặc cho {s.pet ? PETS[s.pet].ten : 'thú cưng'} bạn đang chăm, mua một lần là rồng và mọt nào cũng mặc được. Thỏ{LINH[s.pet] && ' và ' + PETS[s.pet].ten.toLowerCase()} chưa có áo.</p>
           <div className="nt-hat"><button type="button" disabled={!s.do.aogam && s.xu < bang.ao.aogam || !s.pet} onClick={() => lam('mac', { k: 'aogam' }).catch(hong)}>
             <img src={tranh('aogam')} alt="" /><span><b lang="zh">马甲</b> <em>mǎjiǎ</em><small>áo gi lê gấm đỏ{s.do.aogam ? (s.mac ? ' · đang mặc' : ' · đã có') : ''}</small></span>{s.do.aogam ? <strong>{s.mac ? 'Cởi ra' : 'Mặc vào'}</strong> : <Xu n={bang.ao.aogam} />}
           </button></div>
@@ -349,7 +361,7 @@ function SanVuon({ s, loi, lam }) {
             </button>); })}</div>
         </Hop>
       )}
-      {tuoi !== null && s.o[tuoi] && <CauHoi lam={lam} hoi={{ loai: 'tuoi', i: tuoi }} tieuDe={'Tưới ' + s.o[tuoi].v} sai="Cây vẫn khát." nut="💧 Tưới cây" onDung={daTuoi} onClose={() => setTuoi(null)} />}
+      {tuoi !== null && s.o[tuoi] && <CauHoi pet={s} lam={lam} hoi={{ loai: 'tuoi', i: tuoi }} tieuDe={'Tưới ' + s.o[tuoi].v} sai="Cây vẫn khát." nut="💧 Tưới cây" onDung={daTuoi} onClose={() => setTuoi(null)} />}
     </section>
   );
 }

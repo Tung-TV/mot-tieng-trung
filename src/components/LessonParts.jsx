@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { canListen, canRecord, listen, say, startRecording } from '../services/speech.js';
 import { useApp } from '../context/AppContext.jsx';
 import { shuffled } from '../services/model.js';
+import { baoCham } from '../farm/cham.js';
 
 const Spk = ({ t, rate, label = '🔊' }) => <button type="button" className="spk" onClick={() => say(t, rate)} aria-label={'Nghe: ' + t}>{label}</button>;
 const Empty = ({ children }) => <div className="lsn-soon"><span className="em">🐛</span>{children || 'Phần này của bài đang được Mọt cập nhật.'}</div>;
@@ -152,7 +153,7 @@ export function ListenPart({ vocab, onScore }) {
         <div className="row-btns"><button type="button" className="btn-p" onClick={() => { setQs(make()); setK(0); setOk(0); setPick(null); }}>Làm lại ›</button></div></div>
     );
   }
-  const answer = (j) => { if (pick !== null) return; setPick(j); const good = j === q.a; if (good) setOk(ok + 1); if (k === qs.length - 1 && onScore) onScore(Math.round(((ok + (good ? 1 : 0)) / qs.length) * 100)); };
+  const answer = (j) => { if (pick !== null) return; setPick(j); const good = j === q.a; baoCham(good); if (good) setOk(ok + 1); if (k === qs.length - 1 && onScore) onScore(Math.round(((ok + (good ? 1 : 0)) / qs.length) * 100)); };
   return (
     <div className="ls-q">
       <div className="ls-top"><span>Câu {k + 1}/{qs.length}</span><span>Đúng: {ok}</span></div>
@@ -169,7 +170,7 @@ function OrderQ({ q, onDone }) {
   const [sel, setSel] = useState([]);
   const [res, setRes] = useState(null);
   const left = pool.filter((p) => !sel.includes(p.i));
-  const check = () => { const good = sel.map((i) => q.w[i]).join('') === q.w.join(''); setRes(good); onDone(good); };
+  const check = () => { const good = sel.map((i) => q.w[i]).join('') === q.w.join(''); setRes(good); baoCham(good); onDone(good); };
   return (
     <div>
       <div className="eo-ans">{sel.length ? sel.map((i, k) => <button key={k} type="button" className="eo-tk on" disabled={res !== null} onClick={() => setSel(sel.filter((x) => x !== i))} lang="zh">{q.w[i]}</button>) : <span className="muted">Bấm các chữ theo thứ tự đúng</span>}</div>
@@ -210,7 +211,7 @@ export function GrammarPart({ grammar, quiz, onScore }) {
           ) : (
             <div key={k}>
               <p className="gm-qq" lang="zh">{q.q}</p>
-              <div className="ls-opts">{(q.o || []).map((o, j) => <button key={j} type="button" disabled={pick !== null} className={'lo' + (pick !== null && j === q.a ? ' ok' : pick === j ? ' bad' : '')} onClick={() => { setPick(j); if (j === q.a) setOk(ok + 1); }}><kbd>{'ABCD'[j]}</kbd><b lang="zh">{o}</b></button>)}</div>
+              <div className="ls-opts">{(q.o || []).map((o, j) => <button key={j} type="button" disabled={pick !== null} className={'lo' + (pick !== null && j === q.a ? ' ok' : pick === j ? ' bad' : '')} onClick={() => { setPick(j); baoCham(j === q.a); if (j === q.a) setOk(ok + 1); }}><kbd>{'ABCD'[j]}</kbd><b lang="zh">{o}</b></button>)}</div>
               {pick !== null && <div className={'dr-fb ' + (pick === q.a ? 'good' : 'miss')}>{pick === q.a ? '✅ Chính xác! ' : '❌ Đáp án: ' + q.o[q.a] + '. '}{q.why}<button type="button" className="btn-p small" onClick={next}>{k + 1 >= qs.length ? 'Xem kết quả ›' : 'Câu tiếp ›'}</button></div>}
             </div>
           )}
@@ -245,11 +246,11 @@ export function SpeakPart({ speak }) {
   if (!speak.length) return <Empty />;
   const go = async (i, s) => {
     setBusy(i);
-    try { const r = await listen(s[0]); setRes((x) => ({ ...x, [i]: r })); } catch (e) { setRes((x) => ({ ...x, [i]: { err: e.message } })); } finally { setBusy(-1); }
+    try { const r = await listen(s[0]); setRes((x) => ({ ...x, [i]: r })); if (r.score >= 80 || r.score < 50) baoCham(r.score >= 80); } catch (e) { setRes((x) => ({ ...x, [i]: { err: e.message } })); } finally { setBusy(-1); }
   };
   const finishAi = async (i, s, h) => {
     setRec(null); setBusy(i); setAi((x) => ({ ...x, [i]: { wait: true } }));
-    try { const wav = await h.stop(); const r = await store.aiSpeak(wav, s); setAi((x) => ({ ...x, [i]: r })); }
+    try { const wav = await h.stop(); const r = await store.aiSpeak(wav, s); setAi((x) => ({ ...x, [i]: r })); if (r.score >= 80 || r.score < 50) baoCham(r.score >= 80); }
     catch (e) { setAi((x) => ({ ...x, [i]: { err: e.message, detail: e.detail || (e.message === 'Failed to fetch' || e.name === 'TypeError' ? 'mạng: ' + e.message : '') } })); } finally { setBusy(-1); }
   };
   const aiGo = async (i, s) => {
