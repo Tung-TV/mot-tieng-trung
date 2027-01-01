@@ -23,7 +23,7 @@ export function useLuon(khung, than, tt) {
     const nghi = () => { bn = null; diem = []; chuyen('dung', '', 7000 + Math.random() * 7000); };
     const noc = () => { // chỗ nằm trên banner; null nếu banner đã cuộn khỏi màn hình
       if (!bn || !bn.b.isConnected) return null; const q = bn.b.getBoundingClientRect();
-      return q.top > 30 && q.top < innerHeight - 40 ? { x: q.left + bn.x, y: q.top - 46 } : null;
+      const t = q.top + bn.dy; return t > 30 && t < innerHeight - 40 ? { x: q.left + bn.x, y: t - 46 } : null;
     };
     const timNoc = () => nocBanner(rong() * 1.15, rong() * 0.8);
     const canh = (kieu) => { if (r.current.nhay) { vot = { x, y, t: performance.now() }; chuyen('vot', 'vot'); return; } // cất cánh: 'vong' lượn quanh màn hình, 'thang' bay thẳng tới đích
