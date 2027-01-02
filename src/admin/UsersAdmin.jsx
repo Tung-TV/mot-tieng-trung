@@ -44,10 +44,9 @@ export default function UsersAdmin() {
   const [list, setList] = useState(null);
   const [q, setQ] = useState('');
   const [role, setRole] = useState('ALL');
-  const [rong, setRong] = useState(null); // tài khoản → số trứng rồng đã tặng; null = chưa tải được, ẩn nút
   const [creating, setCreating] = useState(false);
 
-  const load = useCallback(() => { store.dsTrungRong().then(setRong, () => {}); return store.listUsers().then(setList, (e) => toast(e.message, 'err')); }, [store, toast]);
+  const load = useCallback(() => store.listUsers().then(setList, (e) => toast(e.message, 'err')), [store, toast]);
   useEffect(() => { load(); }, [load]);
 
   const act = async (fn, ok) => {
@@ -61,8 +60,6 @@ export default function UsersAdmin() {
     act(() => store.updateUser(u.id, { password: pw }), 'Đã đặt lại mật khẩu.');
   };
   const del = async (u) => (await ask({ title: 'Xoá tài khoản', message: 'Xoá ' + u.email + '? Tiến độ học của tài khoản này sẽ mất.', danger: true, ok: 'Xoá' })) && act(() => store.deleteUser(u.id), 'Đã xoá tài khoản.');
-
-  const tang = async (u) => (await ask({ title: 'Tặng trứng rồng', message: 'Tặng một quả trứng rồng cho ' + u.name + ' (' + u.email + ')?' + (rong[u.id] ? ' Tài khoản này đã được tặng ' + rong[u.id] + ' quả.' : '') + ' Trứng vào kho của học viên và không thu hồi được.', ok: 'Tặng trứng' })) && act(() => store.tangTrungRong(u.id), 'Đã tặng trứng rồng.');
 
   if (!list) return <p className="muted">Đang tải danh sách…</p>;
   return (
@@ -86,7 +83,6 @@ export default function UsersAdmin() {
                   <td className="muted">{u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : '—'}</td>
                   <td><button type="button" className={'pill-s ' + (u.status === 'active' ? 'on' : 'off')} disabled={me} onClick={() => act(() => store.updateUser(u.id, { status: u.status === 'active' ? 'locked' : 'active' }), u.status === 'active' ? 'Đã khoá tài khoản.' : 'Đã mở khoá.')}>{u.status === 'active' ? 'Hoạt động' : 'Đã khoá'}</button></td>
                   <td className="acts">
-                    {rong && u.role !== 'member' && <button type="button" className="btn-s small" onClick={() => tang(u)}>🐉 Tặng trứng rồng{rong[u.id] ? ` (đã tặng ${rong[u.id]})` : ''}</button>}
                     {store.kind === 'local' && <button type="button" className="btn-s small" onClick={() => resetPw(u)}>Đặt lại MK</button>}
                     {!me && <button type="button" className="btn-d small" onClick={() => del(u)}>Xoá</button>}
                   </td>

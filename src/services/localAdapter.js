@@ -230,12 +230,6 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
         return JSON.parse(JSON.stringify({ ...nhin(r.d, c, now, soBai, read('mot.gifts.v1', []).filter((x) => x === u.id).length), kq: r.kq }));
       } catch (e) { if (e instanceof Loi) e.luat = true; throw e; }
     },
-    async tangTrungRong(id) {
-      require('admin'); const ds = read('mot.gifts.v1', []), u = users().find((x) => x.id === id);
-      if (!u || !['student', 'admin', 'editor'].includes(u.role)) throw new Error('Nông trại chỉ dành cho Học viên, tài khoản này chưa phải Học viên.');
-      write('mot.gifts.v1', [...ds, id]);
-    },
-    async dsTrungRong() { require('admin'); return read('mot.gifts.v1', []).reduce((o, x) => ({ ...o, [x]: (o[x] || 0) + 1 }), {}); },
     async nopXepBac(lv, answers) {
       if (import.meta.env.VITE_BACKEND === 'supabase') throw new Error('Không dùng ở bản thật.');
       const [{ cham, DAT }, { xepBac }] = await Promise.all([import('../../functions/api/xep-bac.js'), import('virtual:mot-cau-hinh')]);

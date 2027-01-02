@@ -213,8 +213,6 @@ export function createSupabaseAdapter(url, anonKey) {
     },
     // Nông trại: máy chủ (functions/api/farm.js) kiểm tra luật, chấm câu hỏi và tính xu. Lỗi luật chơi có .luat = true
     async nongTrai(viec, ts) { return mayChu('api/farm', { viec, ts }); },
-    async tangTrungRong(id) { await rpc('tang_trung_rong', { p_user: id }); },
-    async dsTrungRong() { return Object.fromEntries((await rest('farm_gifts?loai=eq.rong&select=*')).map((x) => [x.user_id, x.so || 1])); },
     async updateProfile({ name }) { const p = await myProfile(); await rest('profiles?id=eq.' + p.id, { method: 'PATCH', body: { name } }); return myProfile(); },
     async changePassword(oldPw, newPw) {
       if (myProviders().includes('email')) await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: session.user.email, password: oldPw }, auth: false });
