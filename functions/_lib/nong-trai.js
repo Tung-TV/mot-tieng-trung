@@ -91,7 +91,9 @@ const VIEC = {
     if (cay.lai) { chan(!d.hat[k], 'Bạn chưa có hạt này.'); if (!--d.hat[k]) delete d.hat[k]; } else { const g = giaHat(d, c, cay); chan(d.xu < g, 'Bạn chưa đủ xu.'); d.xu -= g; }
     d.o[i] = { k, n: 0, t: now }; return { h: cay.h };
   },
-  hoi(d, c, { loai, i, k, mon, trung }, { now, rnd, quaRong, de }) {
+  hoi(d, c, { loai, i, k, mon, trung, ban }, { now, rnd, quaRong, de }) {
+    // trang mở từ trước (chưa tải lại) không biết hiện từ bị khuyết và nút nghe: chỉ đưa câu kiểu cũ, không đưa câu thiếu đề
+    if (ban !== 2) { const thieu = (q) => q && (q.de || q.nghe); de = null; if (thieu(d.cau)) d.cau = null; if (d.buoi && d.buoi.de && d.buoi.de.some(thieu)) d.buoi.de = null; }
     const nay = ngay(now), p = chinhCua(d); let cay = null, nhan = loai;
     if (loai === 'tuoi') { const o = oDat(Number.isInteger(i) ? d.o[i] : null, c, now); chan(o.tt !== 'khat', 'Ô này chưa cần tưới.'); cay = o.cay; nhan += i; }
     else if (loai === 'gieo') { chan(!Number.isInteger(i) || i < 0 || i >= c.so_o || d.o[i], 'Ô này không gieo được.'); cay = cayCua(c, k); chan(!cay, 'Không có loại hạt này.'); chan(cay.lai ? !d.hat[k] : d.xu < giaHat(d, c, cay), cay.lai ? 'Bạn chưa có hạt này.' : 'Bạn chưa đủ xu.'); nhan += i; }

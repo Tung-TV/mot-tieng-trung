@@ -23,7 +23,7 @@ export const chonBai = ({ bai }, rnd) => [bai, ...tron(Array.from({ length: bai 
 
 const HAN = /\p{Script=Han}/u, chu = (s) => [...s].filter((c) => HAN.test(c));
 const hoa = (s) => s.charAt(0).toUpperCase() + s.slice(1); // chữ đầu viết hoa như nhau để không lộ đáp án
-const gon = (m) => { const x = String(m || '').replace(/\([^)]*\)|（[^）]*）/g, '').split(/[;；\n]/)[0].trim(); return hoa(x.length > 34 ? x.slice(0, 34).replace(/[\s,，][^\s,，]*$/, '') : x); };
+const gon = (m) => { const x = String(m || '').replace(/\([^)]*\)|（[^）]*）/g, '').split(/[;；\n]/)[0].trim().replace(/[.。]$/, '').replace(/tiếng trung\b/i, 'tiếng Trung').replace(/ả rập/i, 'Ả Rập'); return hoa(x.length > 34 ? x.slice(0, 34).replace(/[\s,，][^\s,，]*$/, '') : x); };
 const so = (s) => s.toLowerCase().normalize('NFC').replace(/[.,!?;:…“”"'’]/g, ' ').replace(/\s+/g, ' ').trim();
 const gan = (a, b) => { const x = so(a).split(/ ?[,/] ?/), y = so(b).split(/ ?[,/] ?/); return x.some((i) => y.some((j) => i === j || (i.length > 2 && j.includes(i)) || (j.length > 2 && i.includes(j)))); };
 const THANH = ['āáǎà', 'ēéěè', 'īíǐì', 'ōóǒò', 'ūúǔù', 'ǖǘǚǜ'];
@@ -35,9 +35,9 @@ function saiThanh(p, rnd) {
 const TAP_TU = new Set(['Danh từ', 'Động từ', 'Tính từ', 'Phó từ', 'Lượng từ', 'Liên từ', 'Giới từ', 'Đại từ', 'Số từ']);
 
 /** Liệt kê mọi câu có thể hỏi. Mỗi câu: id, k (loại), d (dạng), muc 1–3, n (bài), goc (từ gốc), lam() dựng câu, không dựng được thì trả null */
-function lietKe(kho, den, rnd) {
+function lietKe(kho, den, rnd, cap) {
   const tu = [], ra = [], thay = new Set();
-  for (const l of kho.bai) for (const v of l.vocab || []) { const h = String(v.h || '').split(/[/／|]/)[0].trim(), m = gon(v.m); if (!HAN.test(h) || h.length > 6 || !v.p || !m || thay.has(h)) continue; thay.add(h); tu.push({ h, p: String(v.p).split(/[/／|]/)[0].trim().normalize('NFC'), v: m, t: v.t, n: l.n, e: (v.e || []).filter((e) => e[0] && e[2] && e[0].length <= 24 && e[2].length <= 60) }); }
+  for (const l of kho.bai) for (const v of l.vocab || []) { const h = String(v.h || '').split(/[/／|]/)[0].trim(), m = gon(v.m); if (!HAN.test(h) || h.length > 6 || !v.p || !m || h === '专名' || thay.has(h)) continue; thay.add(h); tu.push({ h, p: String(v.p).split(/[/／|]/)[0].trim().normalize('NFC'), v: m, t: v.t, n: l.n, e: (v.e || []).filter((e) => e[0] && e[2] && e[0].length <= 24 && e[2].length <= 60) }); }
   const w = (x) => ({ h: x.h, p: x.p, v: x.v }), cung = (x) => { const t = tron(tu.filter((y) => y.h !== x.h && !gan(y.v, x.v)), rnd); return TAP_TU.has(x.t) ? [...t.filter((y) => y.t === x.t), ...t.filter((y) => y.t !== x.t)] : t; };
   const lay = (ds, f, dung, sai) => { const kq = []; for (const y of ds) { const z = f(y); if (z && ![dung, ...kq].some((o) => so(o) === so(z) || (/[a-zà-ỹ]/i.test(z) && !sai && gan(o, z)))) kq.push(z); if (kq.length === 3) return kq; } return null; };
   const them = (id, k, d, muc, n, goc, lam) => ra.push({ id, k, d, muc, n, goc, lam });
@@ -51,9 +51,9 @@ function lietKe(kho, den, rnd) {
     them('n' + x.h, 'am', 'n', 2, x.n, x.h, () => q('Nghe rồi chọn chữ đúng', x.h, lay(gd(cung(x)).filter((y) => y.p !== x.p), (y) => y.h, x.h), { nghe: x.h, w: w(x) }));
     them('g' + x.h, 'am', 'g', 3, x.n, x.h, () => q('Nghe rồi chọn nghĩa đúng', x.v, lay(cung(x).filter((y) => y.p !== x.p), (y) => y.v, x.v), { nghe: x.h, w: w(x) }));
     them('d' + x.h, 'han', 'd', 1, x.n, x.h, () => q(`Chữ nào đọc là “${x.p}”?`, x.h, lay(gd(cung(x)).filter((y) => so(y.p) !== so(x.p)), (y) => y.h, x.h), { w: w(x) }));
-    if (dai > 1 && dai < 5 && chu(x.h).length === dai) [...x.h].forEach((c, i) => { // khuyết một chữ trong từ
+    if (dai > 1 && dai < (cap > 2 ? 5 : 3) && chu(x.h).length === dai) [...x.h].forEach((c, i) => { // khuyết một chữ trong từ
       const de = [...x.h].map((z, j) => (j === i ? '＿' : z)).join('');
-      them('k' + i + x.h, 'han', 'k', 2, x.n, x.h, () => q(`Điền chữ còn thiếu: ${x.v}`, c, lay(tron(tu, rnd).flatMap((y) => chu(y.h)).filter((z) => !x.h.includes(z) && !tu.some((y) => y.h === de.replace('＿', z))), (z) => z, c), { de, w: w(x) }));
+      them('k' + i + x.h, 'han', 'k', 2, x.n, x.h, () => q(`Chữ nào còn thiếu? (${x.p}: ${x.v})`, c, lay(tron(tu, rnd).flatMap((y) => chu(y.h)).filter((z) => !x.h.includes(z) && !tu.some((y) => y.h === de.replace('＿', z))), (z) => z, c), { de, w: w(x) }));
     });
     x.e.forEach((e, i) => {
       const cau = { h: e[0], p: e[1] || '', v: e[2] }, manh = e[0].split(x.h);
@@ -70,7 +70,7 @@ function lietKe(kho, den, rnd) {
 }
 /** Ra n câu. kho = { bai: [{ n, vocab }], soan: [...] }; cho = { cap, bai } của học viên; da = mã các câu vừa hỏi */
 export function raDe({ kho, cho, pet, bac, luc, da = [], n, rnd }) {
-  const ds = lietKe(kho, cho.bai, rnd), phan = Math.max(0, LOAI.indexOf(pet)) + 2 * (bac || 1) + Math.max(0, LUC.indexOf(luc)), muon = bac > 4 ? 3 : bac > 2 ? 2 : 1, cu = new Set(da), ti = { ...(MON[luc] || CHUNG) };
+  const ds = lietKe(kho, cho.bai, rnd, cho.cap), phan = Math.max(0, LOAI.indexOf(pet)) + 2 * (bac || 1) + Math.max(0, LUC.indexOf(luc)), muon = bac > 4 ? 3 : bac > 2 ? 2 : 1, cu = new Set(da), ti = { ...(MON[luc] || CHUNG) };
   if (!MON[luc] && ti[GIOI[pet]]) ti[GIOI[pet]] += 0.25;
   const diem = ds.map((x) => { const m = bam(x.id); return { ...x, ma: (m % 46656).toString(36), diem: rnd() + (m % LOAI.length === phan % LOAI.length ? 2 : 0) - Math.abs(x.muc - muon) * 0.9 + (x.n === cho.bai ? 0.35 : 0) + (x.d === 'q' || x.d === 'r' ? 0.5 : 0) }; }).map((x) => (cu.has(x.ma) ? { ...x, diem: x.diem - 9 } : x)).sort((a, b) => b.diem - a.diem);
   const kq = [], dem = {}, goc = new Set();

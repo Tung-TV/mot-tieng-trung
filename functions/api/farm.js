@@ -8,7 +8,7 @@ import { chonBai, dangHoc } from '../_lib/de-tap.js';
 const nhoNgau = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 // Lấy từ vựng của bài đang học và vài bài trước, cùng kho câu tự soạn. Không lấy được thì trả null: nông trại vẫn chạy với câu hỏi chung.
 async function layDe(env, auth, m, ts) {
-  const b = m.data && m.data.buoi; if (!m.hoc || (ts && ts.loai === 'tap' && b && b.de && b.d === ngay(Date.now()) && b.id === m.data.chinh)) return null; // buổi tập đang dở thì câu đã có sẵn
+  const b = m.data && m.data.buoi; if (!m.hoc || !ts || ts.ban !== 2 || (ts && ts.loai === 'tap' && b && b.de && b.d === ngay(Date.now()) && b.id === m.data.chinh)) return null; // buổi tập đang dở thì câu đã có sẵn
   try { const cho = dangHoc(m.hoc), r = await sb(env, 'farm_de', auth, { p_cap: cho.cap, p_bai: chonBai(cho, nhoNgau) }); return r && r.bai && r.bai.length ? { cho, kho: { bai: r.bai, soan: r.soan || [] } } : null; } catch (e) { console.log('farm đề lỗi:', String((e && e.message) || e).slice(0, 200)); return null; }
 }
 export async function onRequestPost({ request, env }) {

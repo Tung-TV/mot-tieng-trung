@@ -19,7 +19,7 @@ import '../styles/farm.css';
 const demCau = taoDem();
 function CauHoi({ pet, lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
   const [q, setQ] = useState(null), [chon, setChon] = useState(null), [kq, setKq] = useState(null), [loi, setLoi] = useState('');
-  const lay = () => { setQ(null); setChon(null); setKq(null); setLoi(''); lam('hoi', hoi).then((x) => { setQ(x); if (x.nghe) doc(x.nghe, 0.8); }, (e) => setLoi(e.message)); };
+  const lay = () => { setQ(null); setChon(null); setKq(null); setLoi(''); lam('hoi', { ...hoi, ban: 2 }).then((x) => { setQ(x); if (x.nghe) doc(x.nghe, 0.8); }, (e) => setLoi(e.message)); };
   useEffect(lay, []); // eslint-disable-line react-hooks/exhaustive-deps
   const tra = (x) => { setChon(x); setLoi(''); lam('dap', { id: q.id, chon: x }).then((r) => { const t = pet && bietNoi(pet.pet, pet.bac) ? demCau(r.dung) : '', c = t ? cauMoi(pet.pet, t) : null; setKq({ ...r, c }); doc(r.w.h, 0.8, c ? () => noiCau(c, pet.bac) : undefined); }, (e) => { setChon(null); setLoi(e.message); }); };
   const tap = hoi.loai === 'tap', qua = (k) => k.dung || tap; // lúc tập, sai thì qua câu khác luôn
