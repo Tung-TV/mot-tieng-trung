@@ -178,16 +178,18 @@ export const beBay = (loai, bac) => (bac < 2 || loai === 'tho' ? 0 : loai === 'm
 /** Hình đại diện của một con: tên tệp trong kho hình */
 export const hinhDung = (p) => anh(coHinh((LINH[p.pet] ? LINH[p.pet].g + p.bac + '-dung' : p.pet === 'mot' ? 'm' + p.bac : p.pet === 'tho' ? 't' + p.bac : p.bac === 2 ? 'dung' : 'b' + p.bac) + (p.mac ? '-ao' : ''))).src;
 export const bacRong = (bac) => RONG[bac] || 460;
+/** Mỗi điểm CSS đang chiếm mấy điểm ảnh thật: tính cả phóng trang (Ctrl +) lẫn chụm hai ngón tay */
+const netMan = () => Math.min(4, (window.devicePixelRatio || 1) * ((window.visualViewport && window.visualViewport.scale) || 1));
 /** nguoi = đang hoá hình người (chỉ phượng, kỳ lân bậc 6) */
 export function Rong({ loai = 'rong', bac: capThat, nguoi, act, ao, className, vua = 1, bong = true }) {
   const bac = nguoi && huyenThoai(loai) && capThat > 5 ? 7 : capThat; // 7 = hoá hình, lớp sáng vẫn như bậc 6
   const ref = useRef(null), p = useRef({}), [co, setCo] = useState(0);
-  useEffect(() => { let t; const on = () => { clearTimeout(t); t = setTimeout(() => setCo(ref.current ? ref.current.clientWidth : 0), 250); }; window.addEventListener('resize', on); return () => { clearTimeout(t); window.removeEventListener('resize', on); }; }, []);
+  useEffect(() => { let t; const on = () => { clearTimeout(t); t = setTimeout(() => setCo(ref.current ? Math.round(ref.current.clientWidth * netMan()) : 0), 250); }, vv = window.visualViewport; window.addEventListener('resize', on); if (vv) vv.addEventListener('resize', on); return () => { clearTimeout(t); window.removeEventListener('resize', on); if (vv) vv.removeEventListener('resize', on); }; }, []); // phóng to, thu nhỏ thì vẽ lại cho nét
   if (p.current.bac && p.current.loai !== loai) p.current.hoa = null;
   else if (p.current.bac && p.current.bac !== bac) p.current.hoa = { cu: chonHinh(loai, p.current.bac, 'vui', ao), luc: performance.now() };
   Object.assign(p.current, { loai, bac, act, ao, bong });
   useEffect(() => {
-    datKhung(loai, bac); const cv = ref.current, k = Math.max(0.3, Math.min(2, Math.ceil(((cv.clientWidth || 160) * Math.min(2, window.devicePixelRatio || 1) * 1.25 * 20) / W) / 20)); cv.width = W * k; cv.height = H * k;
+    datKhung(loai, bac); const cv = ref.current, k = Math.max(0.3, Math.min(2, Math.ceil(((cv.clientWidth || 160) * netMan() * 1.25 * 20) / W) / 20)); cv.width = W * k; cv.height = H * k;
     const c = cv.getContext('2d'), tam = lopMoi(k), lop = lopMoi(k);
     const yen = matchMedia('(prefers-reduced-motion:reduce)').matches; let id = 0, song = true, nay = null, cu = null, doi = 0, cuoi = 0;
     // một tư thế đủ bóng, hình, biểu tượng, vẽ mờ theo mo

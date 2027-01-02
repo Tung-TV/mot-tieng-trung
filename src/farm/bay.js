@@ -11,9 +11,12 @@ const DAI = [0, 0, 0.085, 0.1, 0.14, 0.215, 0.35], TOI_THIEU = [0, 0, 88, 102, 1
 const TAM = 0.64; // đường bay chạy qua chỗ này của hình (tính từ trên xuống)
 const LE = (b) => Math.min(innerWidth * 0.3, 76 + Math.max(0, b - 2) * 22); // con lớn đứng xa mép hơn để cuộn mình không bị lẹm
 const HINH_BAY = [0, 0, 'bay', 'bay3', 'bay4', 'nbay5', 'nbay6'], NGAN = [1, 1, 1, 1, 1, 0.755, 0.602]; // bậc 5, 6 dùng thân ngắn, đầu vẫn to như cũ
+/** Màn điện thoại, máy tính bảng dọc: các khung chiếm gần hết bề ngang, nép ra sau là mất hút. Nên thú nhỏ lại, đứng trước khung ở chỗ không có chữ (nocBanner, nho), chỉ lúc bay mới chui ra sau; hết chỗ thì lùi vào mép trái, ló ra một phần */
+export const manNho = () => innerWidth < 900;
+export const CO_NHO = 0.66;
 const daiBay = (b) => Math.max(TOI_THIEU[b], innerWidth * DAI[b]);
 /** Bề ngang thẻ .ptg của rồng ở bậc b: đứng và bay cùng một cỡ */
-export const beNgang = (b, ao) => (b < 2 ? 84 : coDung(b, ao, daiBay(b)));
+export const beNgang = (b, ao) => (b < 2 ? (manNho() ? 62 : 84) : coDung(b, ao, daiBay(b)));
 let lop = null, gio, bui = null;
 // chỗ (x, y) trên màn hình có chữ hay nút không
 export function coChu(x, y) {
@@ -25,8 +28,8 @@ export function coChu(x, y) {
 }
 // đếm xem hình rồng rộng w đứng ở tâm x, chân y thì đè lên bao nhiêu điểm có chữ
 export function deChu(x, y, w) { let n = 0; for (let i = -2; i <= 2; i++) for (let j = 0; j < 5; j++) if (coChu(x + i * w * 0.24, y - 8 - j * w * 0.24)) n++; return n; }
-// chỗ đậu ở mép dưới ít che chữ nhất (chừa góc phải cho nút hỗ trợ)
-export function choDau(w, le) { let tot = le, it = 99; for (let x = le; x < Math.max(le + 1, innerWidth - 170); x += 36) { const n = deChu(x, innerHeight - 6, w); if (n < it || (n === it && Math.random() < 0.35)) { it = n; tot = x; } } return tot; }
+// chỗ đậu ở mép dưới ít che chữ nhất (chừa góc phải cho nút hỗ trợ); điện thoại thì luôn về góc trái
+export function choDau(w, le) { if (manNho()) return le; let tot = le, it = 99; for (let x = le; x < Math.max(le + 1, innerWidth - 170); x += 36) { const n = deChu(x, innerHeight - 6, w); if (n < it || (n === it && Math.random() < 0.35)) { it = n; tot = x; } } return tot; }
 // chỗ (x, y) có phải nền trang không: không có khung, hình hay màu nền nào đè lên
 export function laNen(x, y) {
   for (const e of document.elementsFromPoint(x, y)) { if (e === document.body || e === document.documentElement) return true; if (e.closest('.ptg,.rong-bay')) continue; if (/^(IMG|VIDEO|CANVAS|BUTTON)$/.test(e.tagName)) return false; const c = getComputedStyle(e); if (c.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor)) return false; }
@@ -42,7 +45,7 @@ export function taoLopSau() {
 }
 // bản đồ chỗ bận (chữ, nút, hình, khung) trên màn hình, mỗi ô 30 điểm ảnh
 function banDo() {
-  const O = 30, m = Math.ceil(innerWidth / O), n = Math.ceil(innerHeight / O), k = new Uint8Array(m * n);
+  const O = manNho() ? 20 : 30, m = Math.ceil(innerWidth / O), n = Math.ceil(innerHeight / O), k = new Uint8Array(m * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) k[j * m + i] = coChu(i * O + O / 2, j * O + O / 2) ? 2 : laNen(i * O + O / 2, j * O + O / 2) ? 0 : 1; // 2: chữ, nút; 1: khung
   return (x0, y0, x1, y1, muc = 0) => { if (x0 < 0 || y0 < 0 || x1 > innerWidth || y1 > innerHeight) return false; for (let j = Math.floor(y0 / O); j <= Math.floor((y1 - 1) / O); j++) for (let i = Math.floor(x0 / O); i <= Math.floor((x1 - 1) / O); i++) if (k[j * m + i] > muc) return false; return true; };
 }
@@ -52,7 +55,11 @@ export function nocBanner(w, h, cao = h * 0.8, chan = 0) {
   const noc = (ds) => { const kq = []; for (const b of ds) { const q = b.getBoundingClientRect(); if (q.width < 200 || q.height < 60 || q.top < h * 0.8 + 60 || q.top > innerHeight - 90) continue; for (let x = Math.min(innerWidth - 20, q.right) - w / 2 - 8; x > Math.max(50, q.left) + w / 2; x -= 24) if (trong(x - w / 2, q.top - h * 0.8, x + w / 2, q.top - 16) && (!chan || bd(x - w * 0.3, q.top + 2, x + w * 0.3, Math.min(innerHeight, q.top + chan), 1))) { kq.push({ b, x: x - q.left, dy: 0 }); break; } } return kq; };
   const a = noc(document.querySelectorAll(BANNER)); if (a.length) return a[0];
   const khung = [...document.querySelectorAll('#root *')].filter((e) => { if (e.closest('.ptg') || e.offsetWidth < 200 || e.offsetHeight < 60) return false; const q = e.getBoundingClientRect(); if (q.top < 90 || q.top > innerHeight - 90) return false; const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none' && c.position !== 'fixed'; });
-  const d = noc(khung); if (d.length) return ngau(d); if (chan) return null;
+  const d = noc(khung); if (d.length) return ngau(d); if (chan && !manNho()) return null;
+  if (manNho()) { // khoảng trống không có chữ, nằm trên khung cũng được; ưu tiên nửa dưới màn hình
+    const rw = w * 0.57, rh = w, kq = []; for (let y = innerHeight - 12; y > rh + 90; y -= 12) for (let x = rw + 4; x < innerWidth - rw - 4; x += 12) if (bd(x - rw, y - rh, x + rw, y, 1)) kq.push([x, y]);
+    const duoi = kq.filter((q) => q[1] > innerHeight * 0.45), ds = duoi.length ? duoi : kq; if (!ds.length) return null; const [x, y] = ngau(ds), b = document.elementsFromPoint(x, y - 10).find((e) => !e.closest('.ptg,.rong-bay')); if (!b) return null; const q = b.getBoundingClientRect(); return { b, x: x - q.left, dy: y - q.top, nho: true };
+  }
   const t = []; for (let y = innerHeight - 70; y > h * 0.8 + 70; y -= 30) for (let x = innerWidth - w / 2 - 20; x > w / 2 + 50; x -= 30) if (trong(x - w / 2, y - h * 0.8, x + w / 2, y)) t.push([x, y]);
   if (!t.length) return null; const [x, y] = ngau(t), b = document.elementsFromPoint(x, y - 10).find((e) => !e.closest('.ptg,.rong-bay')); if (!b) return null; const q = b.getBoundingClientRect(); return { b, x: x - q.left, dy: y - q.top };
 }
@@ -69,13 +76,14 @@ export function useBay(khung, than, tt) {
     if (!co) { setAct(''); return undefined; }
     const yen = matchMedia('(prefers-reduced-motion:reduce)').matches;
     let id, truoc = 0, x = 60, y = innerHeight - 56, vx = 0, huong = 1;
-    const mat = taoLopSau(); let soi = 0, deo = 0, viec = 'dung', luc = performance.now(), cho = 7000, nay = null, nha = 60, bn = null, dich = '', vet = [], mo = 0, chang = [], duong = null, hien = 0, tan = 0, an = 0, soat = 0, gocDau = 0, vongCuoi = -1e9; // an: lúc bắt đầu nấp ngoài màn hình để chờ có chỗ trống
+    const mat = taoLopSau(); let soi = 0, deo = 0, lui = false, viec = 'dung', luc = performance.now(), cho = 7000, nay = null, nha = 60, bn = null, dich = '', vet = [], mo = 0, chang = [], duong = null, hien = 0, tan = 0, an = 0, soat = 0, gocDau = 0, vongCuoi = -1e9; // an: lúc bắt đầu nấp ngoài màn hình để chờ có chỗ trống
     const dat = (a) => { if (a !== nay) { nay = a; setAct(a); } };
     const banner = () => { const e = khung.current, w = e ? e.offsetWidth : 90; const n = w * (r.current.bac > 4 ? 1.45 : 1.15); const a = nocBanner(n, w * 0.95, w * 0.86); if (a) return a; const k = nocBanner(n * 0.92, w * 0.66, w * 0.66); if (k) dich = 'ngu'; return k; }; // chỗ thấp thì nằm, không đứng kẻo cụt sừng
     const day = () => innerHeight - 56, be = () => (khung.current ? khung.current.offsetWidth : 90);
     let daXem = false; const thayCho = () => { if (!bn.b.isConnected) return false; const t = bn.b.getBoundingClientRect().top + bn.dy; return t > be() * 0.62 + 8 && t < innerHeight - 4; }; // cả mình phải nằm trong màn hình
     const cho2 = () => { // chỗ nghỉ: trên banner, hoặc mép dưới
       if (bn && bn.b.isConnected) { const q = bn.b.getBoundingClientRect(); if (thayCho()) return { x: q.left + bn.x, y: q.top + bn.dy - 46 }; } // nằm trên nóc, chân chạm mép trên
+      if (lui && !r.current.noi) return { x: -be() * 0.1, y: day() };
       return { x: Math.max(LE(r.current.bac), r.current.bac > 1 ? be() * 0.72 + 8 : 0, viec === 'ngu' || dich === 'ngu' ? 0 : nha), y: day() };
     };
     const co6 = (b) => { const ten = coHinh(HINH_BAY[b] + (r.current.ao ? '-ao' : '')), im = anh(ten), L = daiBay(b) * NGAN[b]; return im.complete && im.naturalWidth ? { ten, L, H: (L * im.naturalHeight) / im.naturalWidth } : null; };
@@ -186,11 +194,11 @@ export function useBay(khung, than, tt) {
 
       if (viec !== 'bay' && coBay && !s.noi && !s.truyen && (bn ? !thayCho() : !daXem)) { if (!daXem) dich = 'ngu'; daXem = true; e.style.transform = 'translate(-999px,0)'; nap(ms); } // chỗ đậu cuộn khỏi màn hình thì tìm chỗ khác; mới mở trang thì bay từ ngoài vào
       if (viec !== 'bay') {
-        if (ms / 1000 - soi > 0.5) { soi = ms / 1000; const n = s.noi || bn ? 0 : deChu(x, y + 50, e.offsetWidth); deo = n > (deo ? 0 : 2) ? 1 : 0;
-          if (n > 2 && coBay && !s.truyen && ms - luc > 2500 && ms - soat > 3000) { soat = ms; if (banner()) { dich = 'ngu'; if (catCanh(b, 'thang')) return; } } } // đang đè lên chữ mà có chỗ trống thì bay sang đó
+        if (ms / 1000 - soi > 0.5) { soi = ms / 1000; const n = s.noi || bn ? 0 : deChu(x, y + 50, e.offsetWidth); deo = !manNho() && n > (deo ? 0 : 2) ? 1 : 0;
+          if (!n) lui = lui && !bn; else if (n > (manNho() ? 0 : 2) && !s.truyen && ms - luc > (manNho() ? 800 : 2500) && ms - soat > (manNho() ? 1500 : 3000)) { soat = ms; if (coBay && banner()) { lui = false; dich = manNho() && !s.ngu && Math.random() < 0.5 ? '' : 'ngu'; if (catCanh(b, 'thang')) return; } else if (manNho()) lui = true; } } // đang đè lên chữ mà có chỗ trống thì bay sang đó
         const o = cho2(), dx = o.x - x; if (b < 2 && !yen && viec === 'dung' && !s.noi) { // trứng: nhảy dọc mép dưới
-          y = o.y; const v = Math.max(-VAN[1], Math.min(VAN[1], dx * 1.6)); vx += (v - vx) * (1 - Math.exp(-dt * 4)); x += vx * dt; if (Math.abs(dx) > 6) huong = dx > 0 ? 1 : -1; dat(Math.abs(dx) > 6 ? 'di' : ''); mat.doi(e, Math.abs(dx) > 30, ms, x, y, e.offsetWidth);
-        } else { const f = s.noi || yen ? 1 - Math.exp(-dt * 7) : 1; x += dx * f; y = o.y; huong = quayVao(x, innerWidth, huong); mat.doi(e, !!deo, ms, x, y, e.offsetWidth); } // lỡ đứng trên chữ thì nép ra sau khung
+          y = o.y; const v = Math.max(-VAN[1], Math.min(VAN[1], dx * 1.6)); vx += (v - vx) * (1 - Math.exp(-dt * 4)); x += vx * dt; if (Math.abs(dx) > 6) huong = dx > 0 ? 1 : -1; dat(Math.abs(dx) > 6 ? 'di' : ''); mat.doi(e, !manNho() && Math.abs(dx) > 30, ms, x, y, e.offsetWidth);
+        } else { const f = s.noi || yen || (manNho() && !bn) ? 1 - Math.exp(-dt * 7) : 1; x += dx * f; y = o.y; huong = quayVao(x, innerWidth, huong); mat.doi(e, !!deo, ms, x, y, e.offsetWidth); } // lỡ đứng trên chữ thì nép ra sau khung
         e.style.opacity = mat.an ? 0 : 1;
         e.style.transform = `translate(${x - e.offsetWidth / 2}px,${y - day()}px)`; if (than.current) than.current.style.transform = huong === 1 ? '' : `scaleX(${huong})`;
       } else if (than.current) than.current.style.transform = duong && duong.s < 0 ? 'scaleX(-1)' : '';
