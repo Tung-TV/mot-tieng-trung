@@ -46,7 +46,7 @@ const cauHinhThu = () => {
     name: 'mot-cau-hinh',
     configResolved(c) { that = (process.env.VITE_BACKEND || c.env.VITE_BACKEND) === 'supabase'; },
     resolveId: (id) => (id === 'virtual:mot-cau-hinh' ? '\0' + id : null),
-    load(id) { return id !== '\0virtual:mot-cau-hinh' ? null : that ? 'export const nongTrai = null, xepBac = null;' : `export const nongTrai = ${existsSync('nhap-cms/nong-trai.json') ? doc('nhap-cms/nong-trai.json') : doc('data/nong-trai-mau.json')}, xepBac = ${doc('nhap-cms/xep-bac.json')};`; },
+    load(id) { return id !== '\0virtual:mot-cau-hinh' ? null : that ? 'export const nongTrai = null, xepBac = null, deTap = null;' : `export const nongTrai = ${existsSync('nhap-cms/nong-trai.json') ? doc('nhap-cms/nong-trai.json') : doc('data/nong-trai-mau.json')}, xepBac = ${doc('nhap-cms/xep-bac.json')}, deTap = ${doc('nhap-cms/de-tap.json')};`; },
   };
 };
 

@@ -8,7 +8,10 @@ function pickVoice() {
     let sc = /^zh[-_]?(CN|Hans)/i.test(l) || /^cmn/i.test(l) ? 50 : /^zh/i.test(l) ? 20 : -1;
     if (sc < 0) return;
     if (/natural|neural|online|xiao|yun|google|普通话|mandarin/i.test(n)) sc += 30;
-    if (/hk|hong|tw|taiwan|yue|cantonese|粤|台/i.test(n + l)) sc -= 45;
+    if (/ting-?ting|婷婷|lili|丽丽|li-?mu|siri/i.test(n)) sc += 25; // giọng phổ thông chuẩn của Apple
+    if (/premium|enhanced|nâng cao|cao cấp/i.test(n)) sc += 10;
+    if (/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(n)) sc -= 30; // giọng máy, nghe méo thanh điệu
+    if (/hk|hong|tw|taiwan|đài loan|hồng|yue|cantonese|粤|台/i.test(n + l)) sc -= 45;
     if (sc > best) { best = sc; voice = v; }
   });
 }

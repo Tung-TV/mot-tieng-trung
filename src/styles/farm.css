@@ -118,3 +118,4 @@
 .nt-menu .nt-loi{max-width:172px;margin:2px 0 6px}.nt-menu .nt-loi b{font-size:16px}
 .nt-di .nt-noi:after{z-index:0}.nt-di .nt-noi>*{position:relative;z-index:1}
 .nt-di .nt-menu{z-index:3;margin-bottom:calc(-1*var(--ha,0px))}
+.nt-de-ten{margin:0 0 6px;text-align:center;font-size:14px;font-weight:700;opacity:.75}.nt-de{margin:4px 0;text-align:center;font-size:40px;font-weight:700;line-height:1.35}.nt-de.dai{font-size:24px}.nt-hoi.nho{font-size:18px;margin:4px 0 14px}.nt-nghe{display:block;margin:6px auto}.nt-da.mot{grid-template-columns:1fr}.nt-da button{overflow-wrap:anywhere}

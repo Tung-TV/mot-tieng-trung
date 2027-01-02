@@ -1,6 +1,7 @@
 // Luật chơi Nông trại Mọt, CHỈ chạy ở máy chủ (/api/farm). Trình duyệt chỉ gửi việc muốn làm và nhận kết quả để hiển thị.
 // Giá, tỉ lệ, từ vựng, đáp án, công thức lai (c) nằm trong database (bảng private_data, khoá "nong_trai"), không để trong mã nguồn.
 // d = nông trại đã lưu; now = giờ máy chủ; rnd = hàm ngẫu nhiên (thay được khi kiểm thử)
+import { raDe } from './de-tap.js';
 const GIO = 3600e3;
 export class Loi extends Error {}
 const chan = (sai, loi) => { if (sai) throw new Loi(loi); };
@@ -72,6 +73,16 @@ function hai(d, i, c, now, rnd) {
   return { i, xu: cay.ban, manh, h: cay.h };
 }
 
+// Câu hỏi bám bài đang học. de = { kho, cho: { cap, bai } } do máy chủ đọc; chưa có kho đề thì dùng câu hỏi chung như trước.
+const NHO = 90; // nhớ chừng này câu gần nhất để không hỏi lại
+function deMoi(d, c, de, luc, cay, n, rnd) {
+  const p = chinhCua(d) || {}, ds = de ? raDe({ ...de, pet: p.pet, bac: bacCua(c, p.diem || 0), luc, da: d.da || [], n, rnd }) : [];
+  if (ds.length === n) { d.da = [...(d.da || []), ...ds.map((x) => x.ma)].slice(-NHO); return ds.map(({ ma, ...x }) => x); }
+  return Array.from({ length: n }, () => taoCau(c, cay, rnd));
+}
+/** Điểm trưởng thành mỗi câu đúng: HSK1 2 điểm, mỗi bậc thêm 2 điểm */
+export const diemCau = (cap) => 2 * Math.min(6, Math.max(1, cap || 1));
+
 const VIEC = {
   mo() { return null; },
   gieo(d, c, { i, k }, { now }) {
@@ -80,23 +91,27 @@ const VIEC = {
     if (cay.lai) { chan(!d.hat[k], 'Bạn chưa có hạt này.'); if (!--d.hat[k]) delete d.hat[k]; } else { const g = giaHat(d, c, cay); chan(d.xu < g, 'Bạn chưa đủ xu.'); d.xu -= g; }
     d.o[i] = { k, n: 0, t: now }; return { h: cay.h };
   },
-  hoi(d, c, { loai, i, mon, trung }, { now, rnd, quaRong }) {
+  hoi(d, c, { loai, i, k, mon, trung }, { now, rnd, quaRong, de }) {
     const nay = ngay(now), p = chinhCua(d); let cay = null, nhan = loai;
     if (loai === 'tuoi') { const o = oDat(Number.isInteger(i) ? d.o[i] : null, c, now); chan(o.tt !== 'khat', 'Ô này chưa cần tưới.'); cay = o.cay; nhan += i; }
+    else if (loai === 'gieo') { chan(!Number.isInteger(i) || i < 0 || i >= c.so_o || d.o[i], 'Ô này không gieo được.'); cay = cayCua(c, k); chan(!cay, 'Không có loại hạt này.'); chan(cay.lai ? !d.hat[k] : d.xu < giaHat(d, c, cay), cay.lai ? 'Bạn chưa có hạt này.' : 'Bạn chưa đủ xu.'); nhan += i; }
     else if (loai === 'trung') { trungCua(d, trung, nay, quaRong); nhan += trung; }
     else if (loai === 'tap') {
       chan(!p, 'Bạn chưa có thú cưng.'); chan(p.an !== nay, 'Thú cưng đang đói, cho ăn rồi mới tập được.'); chan(p.tap && p.tap.d === nay && p.tap.n >= c.buoi, 'Hôm nay tập đủ rồi, mai tập tiếp nhé.'); chan(!c.tap.includes(mon), 'Không có môn này.');
-      if (!d.buoi || d.buoi.d !== nay || d.buoi.id !== p.id) d.buoi = { d: nay, id: p.id, so: 0 };
+      if (!d.buoi || d.buoi.d !== nay || d.buoi.id !== p.id) d.buoi = { d: nay, id: p.id, so: 0, dung: 0 };
+      if (!d.buoi.de) { const t = d.buoi; t.mon = mon; t.cap = de ? de.cho.cap : 1; t.de = deMoi(d, c, de, mon, null, Math.max(1, c.cau_tap - t.so), rnd); t.tong = t.so + t.de.length; }
       nhan += p.id;
     } else chan(true, 'Không hiểu yêu cầu.');
     // câu chưa trả lời thì hỏi lại đúng câu đó, không cho bốc đến khi gặp câu dễ
-    if (!d.cau || d.cau.nhan !== nhan) d.cau = { ...taoCau(c, cay, rnd), nhan, loai, i, trung, id: Math.floor(rnd() * 1e12).toString(36) };
-    return { id: d.cau.id, hoi: d.cau.hoi, chon: d.cau.chon, so: loai === 'tap' ? d.buoi.so : 0 };
+    if (!d.cau || d.cau.nhan !== nhan) d.cau = { ...(loai === 'tap' ? d.buoi.de[0] : deMoi(d, c, de, loai, cay, 1, rnd)[0]), nhan, loai, i, trung, id: Math.floor(rnd() * 1e12).toString(36) };
+    if (loai === 'gieo') d.cau.k = k; // đổi ý chọn hạt khác thì vẫn câu đó
+    const q = d.cau; return { id: q.id, ten: q.ten || '', hoi: q.hoi, de: q.de || '', nghe: q.nghe || '', chon: q.chon, so: loai === 'tap' ? d.buoi.so : 0, tong: loai === 'tap' ? d.buoi.tong : 1, diem: loai === 'tap' ? diemCau(d.buoi.cap) : 0 };
   },
   dap(d, c, { id, chon }, { now, rnd, quaRong }) {
     const q = d.cau; chan(!q || q.id !== id, 'Câu hỏi này đã hết hạn, bạn làm câu mới nhé.');
-    d.cau = null; const kq = { dung: chon === q.dung, dap: q.dung, w: q.w }; if (!kq.dung) return kq;
+    d.cau = null; const kq = { dung: chon === q.dung, dap: q.dung, w: q.w }; if (!kq.dung && q.loai !== 'tap') return kq;
     const p = chinhCua(d), nay = ngay(now);
+    if (q.loai === 'gieo') return { ...kq, i: q.i, ...VIEC.gieo(d, c, { i: q.i, k: q.k }, { now }) };
     if (q.loai === 'tuoi') { const o = oDat(d.o[q.i], c, now); chan(o.tt !== 'khat', 'Ô này đã được tưới rồi.'); d.o[q.i] = { ...d.o[q.i], n: d.o[q.i].n + 1, t: now }; return { ...kq, i: q.i }; }
     if (q.loai === 'trung') {
       const t = trungCua(d, q.trung, nay, quaRong); t.ap = nay;
@@ -106,10 +121,11 @@ const VIEC = {
       return { ...kq, no: pet };
     }
     chan(!p || !d.buoi || d.buoi.d !== nay || d.buoi.id !== p.id, 'Buổi tập đã hết hạn, bạn bắt đầu lại nhé.');
-    if (++d.buoi.so < c.cau_tap) return { ...kq, so: d.buoi.so };
-    const cong = Math.round(10 * (c.mon.find((m) => m.k === p.mon) || c.mon[0]).he), truoc = bacCua(c, p.diem);
+    const b = d.buoi; b.so += 1; if (b.de) b.de.shift(); if (kq.dung) b.dung = (b.dung || 0) + 1; // mỗi câu chỉ trả lời một lần: đúng thì có điểm, sai thì qua câu khác
+    if (b.de ? b.de.length : b.so < c.cau_tap) return { ...kq, so: b.so, dem: b.dung };
+    const cong = Math.round(diemCau(b.cap) * b.dung * (c.mon.find((m) => m.k === p.mon) || c.mon[0]).he), truoc = bacCua(c, p.diem);
     d.buoi = null; p.diem += cong; p.tap = { d: nay, n: (p.tap && p.tap.d === nay ? p.tap.n : 0) + 1 };
-    return { ...kq, xong: true, cong, len: bacCua(c, p.diem) > truoc ? bacCua(c, p.diem) : 0 };
+    return { ...kq, xong: true, dem: b.dung, tong: b.so, cong, len: bacCua(c, p.diem) > truoc ? bacCua(c, p.diem) : 0 };
   },
   hai(d, c, { i }, { now, rnd }) { chan(!Number.isInteger(i), 'Không có ô này.'); return { ds: [hai(d, i, c, now, rnd)] }; },
   haihet(d, c, _, { now, rnd }) { const ds = d.o.map((p, i) => (oDat(p, c, now).tt === 'chin' ? i : -1)).filter((i) => i >= 0); chan(!ds.length, 'Chưa có cây nào chín.'); return { ds: ds.map((i) => hai(d, i, c, now, rnd)) }; },
@@ -156,8 +172,8 @@ export function nhin(d, c, now, soBai, quaRong) {
   };
 }
 /** Làm một việc: trả về { d: bản lưu mới, kq, doi: có thay đổi không }. Sai luật thì ném Loi, không đổi gì */
-export function lamViec(cu, c, viec, ts, { now, rnd = Math.random, soBai = 0, quaRong = 0 }) {
+export function lamViec(cu, c, viec, ts, { now, rnd = Math.random, soBai = 0, quaRong = 0, de = null }) {
   chan(!co(VIEC, viec), 'Không hiểu yêu cầu.');
-  const d = chuan(cu, c, now, soBai), kq = VIEC[viec](d, c, ts && typeof ts === 'object' ? ts : {}, { now, rnd, soBai, quaRong });
+  const d = chuan(cu, c, now, soBai), kq = VIEC[viec](d, c, ts && typeof ts === 'object' ? ts : {}, { now, rnd, soBai, quaRong, de });
   return { d, kq, doi: viec !== 'mo' || !!(cu && cu.v !== 2) };
 }

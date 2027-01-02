@@ -2,7 +2,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Hop, Svg, Xu } from '../farm/Hop.jsx';
 import { useApp } from '../context/AppContext.jsx';
-import { say } from '../services/speech.js';
 import { PETS, VIEC, coHoa, conLai, dangHoa, datHoa, oDat, raVuon } from '../farm/save.js';
 import { useKho } from '../farm/kho.js';
 import { BO_CUC, cuDong, oHinh, tranh, viTri } from '../farm/scene.js';
@@ -12,7 +11,7 @@ import { useDao } from '../farm/dao.js';
 import { LINH, huyenThoai, laPhi } from '../farm/linh.js';
 import { Tranh } from '../farm/Tranh.jsx';
 import { Nghia } from '../farm/Nghia.jsx';
-import { bietNoi, cau as cauRieng, cauMoi, noiCau, taoDem } from '../farm/thoai.js';
+import { bietNoi, cau as cauRieng, cauMoi, doc, noiCau, taoDem } from '../farm/thoai.js';
 import { Rong, anh, beBay, coAo, coHinh, hinhDung } from '../farm/Rong.jsx';
 import '../styles/farm.css';
 
@@ -20,22 +19,26 @@ import '../styles/farm.css';
 const demCau = taoDem();
 function CauHoi({ pet, lam, hoi, tieuDe, sai, nut, onDung, onClose }) {
   const [q, setQ] = useState(null), [chon, setChon] = useState(null), [kq, setKq] = useState(null), [loi, setLoi] = useState('');
-  const lay = () => { setQ(null); setChon(null); setKq(null); setLoi(''); lam('hoi', hoi).then(setQ, (e) => setLoi(e.message)); };
+  const lay = () => { setQ(null); setChon(null); setKq(null); setLoi(''); lam('hoi', hoi).then((x) => { setQ(x); if (x.nghe) doc(x.nghe, 0.8); }, (e) => setLoi(e.message)); };
   useEffect(lay, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const tra = (x) => { setChon(x); setLoi(''); lam('dap', { id: q.id, chon: x }).then((r) => { const t = pet && bietNoi(pet.pet, pet.bac) ? demCau(r.dung) : '', c = t ? cauMoi(pet.pet, t) : null; setKq({ ...r, c }); say(r.w.h, 0.8, c ? () => noiCau(c, pet.bac) : undefined); }, (e) => { setChon(null); setLoi(e.message); }); };
+  const tra = (x) => { setChon(x); setLoi(''); lam('dap', { id: q.id, chon: x }).then((r) => { const t = pet && bietNoi(pet.pet, pet.bac) ? demCau(r.dung) : '', c = t ? cauMoi(pet.pet, t) : null; setKq({ ...r, c }); doc(r.w.h, 0.8, c ? () => noiCau(c, pet.bac) : undefined); }, (e) => { setChon(null); setLoi(e.message); }); };
+  const tap = hoi.loai === 'tap', qua = (k) => k.dung || tap; // lúc tập, sai thì qua câu khác luôn
   return (
-    <Hop title={tieuDe} onClose={kq && kq.dung ? () => onDung(kq) : onClose}>
+    <Hop title={tieuDe} onClose={kq && qua(kq) ? () => onDung(kq) : onClose}>
       {!q && !loi && <p className="nt-ghi" role="status">Đang lấy câu hỏi…</p>}
-      {q && <><p className="nt-hoi">{q.hoi}</p>
-        <div className="nt-da">{q.chon.map((x) => (
+      {q && <>{q.ten && <p className="nt-de-ten">{q.ten}{tap ? ` · câu ${q.so + 1}/${q.tong} · đúng +${q.diem} điểm` : ''}</p>}
+        {q.de && <p className={'nt-de' + (q.de.length > 8 ? ' dai' : '')} lang="zh">{q.de}</p>}
+        {q.nghe && <button type="button" className="nt-btn nt-nghe" onClick={() => doc(q.nghe, 0.8)}>🔊 Nghe lại</button>}
+        <p className={'nt-hoi' + (q.de || q.nghe ? ' nho' : '')}>{q.hoi}</p>
+        <div className={'nt-da' + (q.chon.some((x) => x.length > 18) ? ' mot' : '')}>{q.chon.map((x) => (
           <button key={x} type="button" disabled={chon !== null} aria-busy={chon === x && !kq} className={!kq ? '' : x === kq.dap ? 'dung' : x === chon ? 'sai' : ''} onClick={() => tra(x)}>{x}</button>
         ))}</div></>}
       {loi && <div className="nt-kq sai" role="alert"><p>{loi}</p><button type="button" className="nt-btn" onClick={lay}>Thử lại</button></div>}
       {kq && (
         <div className={'nt-kq ' + (kq.dung ? 'dung' : 'sai')} role="status">
-          <p><b>{kq.dung ? 'Đúng rồi!' : 'Chưa đúng. ' + sai}</b> {kq.w.h} · {kq.w.p} · {kq.w.v}</p>
+          <p><b>{kq.dung ? 'Đúng rồi!' : 'Chưa đúng. ' + sai}</b> {[kq.w.h, kq.w.p, kq.w.v].filter(Boolean).join(' · ')}</p>
           {kq.c && <div className="nt-loi"><b lang="zh">{kq.c.z}</b> <small>{kq.c.p}</small><Nghia v={kq.c.v} /></div>}
-          {kq.dung ? <button type="button" className="nt-btn" onClick={() => onDung(kq)}>{nut}</button>
+          {qua(kq) ? <button type="button" className="nt-btn" onClick={() => onDung(kq)}>{tap ? (kq.xong ? (kq.cong ? '💪 Vào tập' : 'Xong buổi tập') : 'Câu tiếp theo') : nut}</button>
             : <button type="button" className="nt-btn" onClick={lay}>Thử câu khác</button>}
         </div>
       )}
@@ -54,7 +57,7 @@ const CO_LINH = [1, 0.72, 0.85, 0.92, 0.98, 1.04, 1.115], CO_HUYEN = 1.22, CO_NG
 /** Lời hiện trong bóng nói: phượng, kỳ lân nói câu riêng theo tính cách */
 const loiCua = (p, tt) => { const c = cauRieng(p.pet, tt); return c ? [c.z, c.p, c.v] : LOI[tt]; };
 /** Nói thành tiếng, mỗi lần một câu khác */
-const noiLoi = (p, tt) => { const c = cauMoi(p.pet, tt); if (c) noiCau(c, p.bac); else if (!cauRieng(p.pet, 'chao')) say(LOI[tt][0]); };
+const noiLoi = (p, tt) => { const c = cauMoi(p.pet, tt); if (c) noiCau(c, p.bac); else if (!cauRieng(p.pet, 'chao')) doc(LOI[tt][0]); };
 /** Một con đang ở ngoài vườn: tự nhảy, bay, bơi hay làm vườn */
 function ConThu({ p, nay, b, act, dung, chinh, onBam, menu }) {
   const khung = useRef(null), lat = useRef(null), bac = p.bac, tho = p.pet === 'tho', linh = !!LINH[p.pet], nguoi = dangHoa(p), no = p.an === nay, boi = p.viec === 'boi';
@@ -91,12 +94,12 @@ function Dan({ s, lam: gui, toast, b }) {
     document.addEventListener('pointerdown', dong); document.addEventListener('keydown', dong);
     return () => { document.removeEventListener('pointerdown', dong); document.removeEventListener('keydown', dong); };
   }, [mo]);
-  const choAn = (m) => { setMo(''); gui('an', { mon: m.k }).then(() => { if (cauRieng(s.pet, 'an')) noiLoi(s, 'an'); else say(m.h); lam('an', 5000); }, hong); };
+  const choAn = (m) => { setMo(''); gui('an', { mon: m.k }).then(() => { if (cauRieng(s.pet, 'an')) noiLoi(s, 'an'); else doc(m.h); lam('an', 5000); }, hong); };
   const moTap = () => (!no ? toast(`${ten} đang đói, cho ăn rồi mới tập được.`) : daTap >= bang.buoi ? toast('Hôm nay tập đủ rồi, mai tập tiếp nhé.') : setMo('tap'));
   const dung = (kq) => {
     if (!kq.xong) return setCau(kq.so);
     const k = mo; setCau(0); setMo(''); noiLoi(s, k); lam(k, 7000);
-    toast(kq.len ? `${ten} tiến hoá lên bậc ${tenBac[kq.len - 1]}!` : `Tập xong! ${ten} được ${kq.cong} điểm trưởng thành.`);
+    toast(kq.len ? `${ten} tiến hoá lên bậc ${tenBac[kq.len - 1]}!` : `Tập xong! Đúng ${kq.dem}/${kq.tong} câu, ${ten} được ${kq.cong} điểm trưởng thành.`);
   };
   const { tu, den } = s;
   return (<>
@@ -117,10 +120,10 @@ function Dan({ s, lam: gui, toast, b }) {
         <div className="nt-hat">{bang.mon.map((m) => <button key={m.k} type="button" disabled={s.xu < m.gia} onClick={() => choAn(m)}><img src={tranh(m.k)} alt="" /><span><b lang="zh">{m.h}</b> <em>{m.p}</em><small>{m.v} · điểm tập ×{String(m.he).replace('.', ',')}</small></span><Xu n={m.gia} /></button>)}</div>
       </Hop>}
       {mo === 'tap' && <Hop title="Tập luyện cùng nhau" onClose={() => setMo('')}>
-        <p className="nt-ghi">Trả lời đúng {bang.cau_tap} câu là xong một buổi. Mỗi ngày {bang.buoi} buổi.</p>
+        <p className="nt-ghi">Mỗi buổi {bang.cau_tap} câu ngắn, lấy từ bài bạn đang học trở về trước. Câu nào đúng thì được điểm. Mỗi ngày {bang.buoi} buổi.</p>
         <div className="nt-tap">{TAP.map((t) => <button key={t[0]} type="button" onClick={() => setMo(t[0])}><i aria-hidden="true">{t[1]}</i><b>{t[2]}</b><span lang="zh">{t[3]}</span></button>)}</div>
       </Hop>}
-      {LOI[mo] && mo !== 'an' && <CauHoi pet={s} key={mo + cau} lam={gui} hoi={{ loai: 'tap', mon: mo }} tieuDe={`${TAP.find((t) => t[0] === mo)[2]}: câu ${cau + 1}/${bang.cau_tap}`} sai="Làm lại nhé." nut={cau + 1 < bang.cau_tap ? 'Câu tiếp theo' : '💪 Vào tập'} onDung={dung} onClose={() => setMo('')} />}
+      {LOI[mo] && mo !== 'an' && <CauHoi pet={s} key={mo + cau} lam={gui} hoi={{ loai: 'tap', mon: mo }} tieuDe={TAP.find((t) => t[0] === mo)[2]} sai="" onDung={dung} onClose={() => setMo('')} />}
   </>);
 }
 
@@ -129,7 +132,7 @@ const SAO = [[6, 30, 0], [88, 22, 0.5], [18, 8, 1.1], [74, 4, 1.7], [-2, 62, 0.8
 const Sao = () => SAO.map(([x, y, d]) => <i key={d} aria-hidden="true" style={{ left: x + '%', top: y + '%', animationDelay: -d + 's' }} />);
 /** Khoảnh khắc trứng rồng nở */
 function RongNo({ onClose }) {
-  useEffect(() => { say('小龙，你好'); const k = (e) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { doc('小龙，你好'); const k = (e) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="nt-no" role="dialog" aria-modal="true" aria-label="Rồng con chào đời">
       <span className="nt-otrung rong s2"><img className="nt-trung" src={anh(coHinh('b1')).src} alt="Rồng con" /><Sao /></span>
@@ -227,7 +230,7 @@ function LaiCay({ s, lam: gui, onClose }) {
     setKq({ lai: 'quay', chu: [] }); const luc = Date.now();
     try {
       const r = await gui('ghep', { o }), thay = ['cay', 'chu'].includes(r.loai);
-      if (thay) { say(r.cay ? r.cay.h : r.chu.map((c) => c[0]).join('，')); await new Promise((x) => setTimeout(x, Math.max(0, 1300 - (Date.now() - luc)))); }
+      if (thay) { doc(r.cay ? r.cay.h : r.chu.map((c) => c[0]).join('，')); await new Promise((x) => setTimeout(x, Math.max(0, 1300 - (Date.now() - luc)))); }
       setKq({ ...r, lai: r.cay ? (r.trung ? 'trung' : 'truot') : '' });
     } catch (e) { setKq({ loai: 'hong', chu: [], loi: e.message }); }
   };
@@ -264,6 +267,7 @@ function SanVuon({ s, loi, lam }) {
   const { toast } = useApp(), { bang } = s;
   const [, nhip] = useState(0);
   const [gieo, setGieo] = useState(null); // ô đang chọn hạt
+  const [trong, setTrong] = useState(null); // { i, c }: đang trả lời để gieo hạt c
   const [tuoi, setTuoi] = useState(null); // ô đang trả lời để tưới
   const [suuTap, setSuuTap] = useState(false);
   const [cho, setCho] = useState(false);
@@ -281,10 +285,10 @@ function SanVuon({ s, loi, lam }) {
   useEffect(() => { const t = setTimeout(() => lam('mo').catch(() => {}), Math.max(1000, s.mai - (Date.now() - s.luc) + 2000)); return () => clearTimeout(t); }, [s.luc]); // qua ngày mới thì hỏi lại máy chủ
   const hong = (e) => toast(e.message, 'err'), noi = (i, t) => setBay((x) => ({ ...x, [i]: { t, id: Date.now() } }));
 
-  const trong = (c) => { const i = gieo; setGieo(null); say(c.h); lam('gieo', { i, k: c.k }).catch(hong); };
+  const chonHat = (c) => { const i = gieo; setGieo(null); setTrong({ i, c }); };
   const daTuoi = (kq) => { setTuoi(null); noi(kq.i, '💧💧💧'); };
   const daHai = ({ ds }) => {
-    ds.forEach((x) => noi(x.i, '+' + x.xu + ' xu')); if (ds.length === 1) say(ds[0].h);
+    ds.forEach((x) => noi(x.i, '+' + x.xu + ' xu')); if (ds.length === 1) doc(ds[0].h);
     const m = ds.map((x) => x.manh).filter(Boolean); if (m.length) toast(`Nhặt được mảnh chữ ${m.join(', ')}, đã cất vào túi.`); else if (ds.length > 1) toast(`Đã hái ${ds.length} ô.`);
   };
   const dat = s.o.map((p) => oDat(p, s.luc));
@@ -331,13 +335,13 @@ function SanVuon({ s, loi, lam }) {
       {gieo !== null && (
         <Hop title="Chọn hạt giống" onClose={() => setGieo(null)}>
           <div className="nt-hat">{bang.lai.filter((c) => s.hat[c.k] > 0).map((c) => (
-            <button key={c.k} type="button" onClick={() => trong(c)}>
+            <button key={c.k} type="button" onClick={() => chonHat(c)}>
               <img src={tranh(c.k + 3)} alt="" />
               <span><b lang="zh">{c.h}</b> <em>{c.p}</em><small>{c.v} · hái được {c.lua} lần, mỗi lần chờ {c.gio / 24} ngày · bán {c.ban} xu</small></span>
               <strong>Có {s.hat[c.k]}</strong>
             </button>
           ))}{bang.mua.map((c) => (
-            <button key={c.k} type="button" disabled={s.xu < c.gia} onClick={() => trong(c)}>
+            <button key={c.k} type="button" disabled={s.xu < c.gia} onClick={() => chonHat(c)}>
               <img src={tranh(c.k + 3)} alt="" />
               <span><b lang="zh">{c.h}</b> <em>{c.p}</em><small>{c.v} · tưới {c.tuoi} lần · bán {c.ban} xu</small></span>
               {c.gia ? <Xu n={c.gia} /> : <strong>Mọt tặng</strong>}
@@ -356,11 +360,12 @@ function SanVuon({ s, loi, lam }) {
       {suuTap && (
         <Hop title="Bộ sưu tập cây" onClose={() => setSuuTap(false)}>
           <div className="nt-suu">{[...bang.mua.map((c) => ({ ...c, mua: 1 })), ...bang.lai].map((c) => { const n = s.chin[c.k] || 0; return (
-            <button key={c.k} type="button" className={n ? '' : 'chua'} disabled={!n} onClick={() => say(c.h)}>
+            <button key={c.k} type="button" className={n ? '' : 'chua'} disabled={!n} onClick={() => doc(c.h)}>
               <img src={tranh(c.k + 3)} alt="" /><b lang="zh">{n ? c.h : '？'}</b><em>{n ? c.p : 'chưa hái'}</em><small>{n ? `${c.v} · đã hái ${n}` : c.mua ? 'Trồng để mở' : 'Lai để mở'}</small>
             </button>); })}</div>
         </Hop>
       )}
+      {trong && <CauHoi pet={s} lam={lam} hoi={{ loai: 'gieo', i: trong.i, k: trong.c.k }} tieuDe={'Trồng ' + trong.c.v} sai="Hạt chưa nảy mầm." nut="🌱 Gieo hạt" onDung={() => { const i = trong.i; setTrong(null); noi(i, '🌱'); }} onClose={() => setTrong(null)} />}
       {tuoi !== null && s.o[tuoi] && <CauHoi pet={s} lam={lam} hoi={{ loai: 'tuoi', i: tuoi }} tieuDe={'Tưới ' + s.o[tuoi].v} sai="Cây vẫn khát." nut="💧 Tưới cây" onDung={daTuoi} onClose={() => setTuoi(null)} />}
     </section>
   );

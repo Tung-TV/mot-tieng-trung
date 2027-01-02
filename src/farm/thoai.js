@@ -63,10 +63,22 @@ export function cau(loai, tt) {
 export function cauMoi(loai, tt) { const k = loai + (TEN[tt] || tt); luot[k] = (luot[k] ?? -1) + 1; return cau(loai, tt); }
 
 let may = null;
+function phat(u, cao, xong) {
+  const a = new Audio(u); may = a; a.preservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = cao; if (xong) a.onended = a.onerror = () => xong();
+  a.play().catch(() => { if (xong) xong(); /* trình duyệt chưa cho phát tiếng khi chưa bấm gì */ });
+}
+/** Đọc tên cây, món ăn, câu nói chung của thú: có bản thu sẵn thì phát bản thu để máy nào nghe cũng rõ và giống nhau, không có thì dùng giọng của máy */
+export function doc(chu, toc = 0.8, xong) {
+  imTieng(); const ma = [...String(chu || '')].filter((c) => /\p{Script=Han}/u.test(c)).map((c) => c.codePointAt(0).toString(16)).join('-'), u = TIENG[`./tieng/tu-${ma}.mp3`];
+  if (u) { phat(u, 1, xong); return; }
+  // từ vựng trong bài: bản thu cùng một giọng nằm ở public/tieng; từ nào chưa có thì mới dùng giọng của máy
+  if (!ma || ma.split('-').length > 6) { say(chu, toc, xong); return; }
+  const a = new Audio((window.MOT_TIENG && window.MOT_TIENG(ma)) || `tieng/${ma}.mp3`); may = a; if (xong) a.onended = () => xong();
+  a.onerror = () => { if (may === a) { may = null; say(chu, toc, xong); } }; a.play().catch(() => {});
+}
 export function imTieng() { if (may) { may.pause(); may = null; } stopSay(); }
-/** Nói một câu. Còn nhỏ thì giọng trong và cao hơn, lớn dần thì trầm xuống thành giọng trưởng thành */
+/** Nói một câu. Còn nhỏ thì giọng trong hơn một chút; chỉ chỉnh rất nhẹ để tiếng không bị méo */
 export function noiCau(c, bac = 6) {
   if (!c) return; imTieng(); const u = TIENG[`./tieng/${c.ma}.mp3`]; if (!u) { say(c.z); return; }
-  const a = new Audio(u), cao = 1 + (6 - bac) * (c.ma.startsWith('rong') ? 0.02 : 0.045); may = a; a.preservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = cao;
-  a.play().catch(() => { /* trình duyệt chưa cho phát tiếng khi chưa bấm gì */ });
+  phat(u, 1 + (6 - bac) * 0.015);
 }

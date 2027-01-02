@@ -220,10 +220,12 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
     // Bản chạy thử trên máy: dùng đúng bộ luật của máy chủ với cấu hình mẫu. Bản web thật bỏ hẳn đoạn này khi đóng gói.
     async nongTrai(viec, ts) {
       if (import.meta.env.VITE_BACKEND === 'supabase') throw new Error('Không dùng ở bản thật.');
-      const u = require('student'), [{ lamViec, nhin, Loi }, { nongTrai: c }] = await Promise.all([import('../../functions/_lib/nong-trai.js'), import('virtual:mot-cau-hinh')]);
+      const u = require('student'), [{ lamViec, nhin, Loi }, { nongTrai: c, deTap }, { chonBai, dangHoc }] = await Promise.all([import('../../functions/_lib/nong-trai.js'), import('virtual:mot-cau-hinh'), import('../../functions/_lib/de-tap.js')]);
       const all = read(K.farms, {}), soBai = Object.values((u.progress || {}).lessons || {}).filter((x) => x && x.s === 'done').length, now = Date.now() + (window.MOT_TUA || 0);
+      let de = null;
+      if (viec === 'hoi') { const pr = u.progress || {}, cho = dangHoc({ last: pr.lastLesson, bai: Object.fromEntries(Object.entries(pr.lessons || {}).map(([k, x]) => [k, x && x.s])) }), ds = chonBai(cho, Math.random), bai = (await levelLessons(cho.cap)).filter((l) => ds.includes(l.n)); if (bai.length) de = { cho, kho: { bai, soan: ((deTap || {})[cho.cap] || []).filter((q) => q.b <= cho.bai) } }; }
       try {
-        const r = lamViec((all[u.id] || {}).data, c, viec, ts, { now, soBai, quaRong: read('mot.gifts.v1', []).filter((x) => x === u.id).length });
+        const r = lamViec((all[u.id] || {}).data, c, viec, ts, { now, de, soBai, quaRong: read('mot.gifts.v1', []).filter((x) => x === u.id).length });
         if (r.doi) write(K.farms, { ...read(K.farms, {}), [u.id]: { rev: ((all[u.id] || {}).rev || 0) + 1, data: r.d } });
         return JSON.parse(JSON.stringify({ ...nhin(r.d, c, now, soBai, read('mot.gifts.v1', []).filter((x) => x === u.id).length), kq: r.kq }));
       } catch (e) { if (e instanceof Loi) e.luat = true; throw e; }
