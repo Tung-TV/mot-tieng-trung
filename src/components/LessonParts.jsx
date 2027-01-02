@@ -223,26 +223,26 @@ export function GrammarPart({ grammar, quiz, onScore }) {
 
 // ---------- Luyện nói: nghe mẫu, nói theo, máy nhận giọng và chấm độ giống ----------
 function AiBox({ r }) {
-  if (r.err) return <div className="sp-r miss">🤖 {r.err}{r.detail && <small className="sp-err-d" style={{ display: 'block', marginTop: 4, fontSize: 11, opacity: 0.75, wordBreak: 'break-word' }}>Chi tiết lỗi (gửi cho Mọt nếu lỗi lặp lại): {r.detail}</small>}</div>;
+  if (r.err) return <div className="sp-r miss">🎧 {r.err}{r.detail && <small className="sp-err-d" style={{ display: 'block', marginTop: 4, fontSize: 11, opacity: 0.75, wordBreak: 'break-word' }}>Chi tiết lỗi (gửi cho Mọt nếu lỗi lặp lại): {r.detail}</small>}</div>;
   return (
     <div className={'sp-ai ' + (r.score >= 80 ? 'good' : r.score >= 50 ? 'mid' : 'miss')}>
-      <div className="sp-ai-h"><b>🤖 AI chấm: {r.score}%</b><span>AI nghe được: <span lang="zh">{r.heard || '—'}</span></span></div>
+      <div className="sp-ai-h"><b>🎧 Mọt chấm: {r.score}%</b><span>Mọt nghe được: <span lang="zh">{r.heard || '—'}</span></span></div>
       {(r.mistakes || []).length > 0 && <ul className="sp-ai-m">{r.mistakes.map((m, i) => <li key={i}><b lang="zh">{m.want}</b>{m.got ? <> → <span lang="zh">{m.got}</span></> : null}{m.note ? <small>{m.note}</small> : null}</li>)}</ul>}
       {r.comment && <p>{r.comment}</p>}
-      {r.tip && <p className="sp-ai-tip">💡 {r.tip}</p>}
-      {r.left != null && <small className="muted">Còn {r.left} lượt chấm AI hôm nay.</small>}
+      {(r.tips || [r.tip]).filter(Boolean).map((t, i) => <p key={i} className="sp-ai-tip">💡 {t}</p>)}
+      {r.left != null && <small className="muted">Còn {r.left} lượt Mọt chấm hôm nay.</small>}
     </div>
   );
 }
 
-/** Luyện nói: nghe mẫu, nói theo. Ai cũng dùng được nhận giọng trên trình duyệt; AI chấm phát âm chỉ dành cho Học viên. */
+/** Luyện nói: nghe mẫu, nói theo. Ai cũng dùng được nhận giọng trên trình duyệt; Mọt chấm (nghe bản ghi, chỉ ra âm sai, kèm mẹo) chỉ dành cho Học viên. */
 export function SpeakPart({ speak }) {
   const { tier, store } = useApp();
   const pro = tier === 'student' || tier === 'staff';
   const [res, setRes] = useState({});
   const [ai, setAi] = useState({});
   const [busy, setBusy] = useState(-1);
-  const [rec, setRec] = useState(null); // { i, h } đang ghi âm cho AI
+  const [rec, setRec] = useState(null); // { i, h } đang ghi âm để Mọt chấm
   if (!speak.length) return <Empty />;
   const go = async (i, s) => {
     setBusy(i);
@@ -260,7 +260,7 @@ export function SpeakPart({ speak }) {
   };
   return (
     <div>
-      <p className="note-box">Bấm 🔊 nghe câu mẫu rồi đọc theo. <b>🎙 Nói</b>: trình duyệt nhận giọng và chấm độ giống (miễn phí{canListen() ? '' : ', cần Chrome hoặc Edge'}). {pro && <><b>🤖 AI chấm</b>: AI nghe bản ghi của bạn, chỉ ra chữ đọc sai và cách sửa.</>}</p>
+      <p className="note-box">Bấm 🔊 nghe câu mẫu rồi đọc theo. <b>🎙 Nói</b>: trình duyệt nhận giọng và chấm độ giống (miễn phí{canListen() ? '' : ', cần Chrome hoặc Edge'}). {pro && <><b>🎧 Mọt chấm</b>: Mọt nghe bản ghi, chỉ ra âm hoặc thanh đọc sai, kèm mẹo sửa.</>}</p>
       <ol className="sp-list">{speak.map((s, i) => {
         const r = res[i], a = ai[i], recing = rec && rec.i === i;
         return (
@@ -269,7 +269,7 @@ export function SpeakPart({ speak }) {
             <div className="sp-a">
               <Spk t={s[0]} rate={0.75} label="🔊 Nghe mẫu" />
               {canListen() && <button type="button" className={'btn-s small' + (busy === i && !a ? ' rec' : '')} disabled={busy >= 0 || !!rec} onClick={() => go(i, s)}>{busy === i && !(a && a.wait) ? '● Đang nghe…' : '🎙 Nói'}</button>}
-              {pro && canRecord() && <button type="button" className={'btn-p small sp-aib' + (recing ? ' rec' : '')} disabled={(busy >= 0 && !recing) || (!!rec && !recing)} onClick={() => aiGo(i, s)}>{recing ? '■ Dừng & chấm' : a && a.wait ? '🤖 AI đang chấm…' : '🤖 AI chấm'}</button>}
+              {pro && canRecord() && <button type="button" className={'btn-p small sp-aib' + (recing ? ' rec' : '')} disabled={(busy >= 0 && !recing) || (!!rec && !recing)} onClick={() => aiGo(i, s)}>{recing ? '■ Dừng & chấm' : a && a.wait ? '🎧 Mọt đang nghe…' : '🎧 Mọt chấm'}</button>}
             </div>
             {recing && <small className="muted">● Đang ghi âm — đọc câu mẫu rồi bấm “Dừng & chấm” (tối đa 12 giây).</small>}
             {r && (r.err ? <div className="sp-r miss">{r.err}</div> : <div className={'sp-r ' + (r.score >= 80 ? 'good' : r.score >= 50 ? 'mid' : 'miss')}><b>{r.score}%</b> · Trình duyệt nghe được: <span lang="zh">{r.text || '—'}</span>{r.score >= 80 ? ' 🎉' : ' — thử lại nhé'}</div>)}

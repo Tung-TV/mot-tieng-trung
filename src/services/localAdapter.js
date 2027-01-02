@@ -364,7 +364,7 @@ export function createLocalAdapter({ googleClientId = '' } = {}) {
     },
     async recordingUrl(ref) { return ref; },
     async aiGrade() { throw new Error('AI chấm bài chỉ chạy trên web thật (bản dùng Supabase + Cloudflare). Ở bản thử này, quản trị chấm tay trong CMS › Chấm bài.'); },
-    async aiSpeak() { throw new Error('Chấm bằng AI chỉ chạy trên web thật (bản dùng Supabase + Cloudflare), bản thử này chưa có.'); },
+    async aiSpeak() { throw new Error('Mọt chấm phát âm chỉ chạy trên web thật (bản dùng Supabase + Cloudflare), bản thử này chưa có.'); },
 
     // ---- Nâng cấp tài khoản (chuyển khoản, admin xác nhận)
     async myUpgrade() {

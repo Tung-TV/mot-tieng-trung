@@ -320,16 +320,16 @@ export function createSupabaseAdapter(url, anonKey) {
       await storagePut('speaking', path, blob, false);
       return 'speaking:' + path;
     },
-    // AI chấm phát âm (Cloudflare Pages Function /api/ai-speak, kiểm tra Học viên bằng phiên Supabase)
+    // Mọt chấm phát âm (Cloudflare Pages Function /api/ai-speak, kiểm tra Học viên bằng phiên Supabase)
     async aiSpeak(wav, s) {
       if (!session) throw new Error('Bạn cần đăng nhập tài khoản Học viên.');
       if (session.expires_at * 1000 < Date.now() + 30000) await refresh();
       const f = new FormData(); f.append('audio', wav, 'speak.wav'); f.append('target', s[0]); f.append('pinyin', s[1] || ''); f.append('meaning', s[2] || '');
       const r = await fetch('api/ai-speak', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token }, body: f });
-      const j = await r.json().catch(() => ({ error: 'AI chưa sẵn sàng (' + r.status + ').' }));
+      const j = await r.json().catch(() => ({ error: 'Mọt chưa nghe được lúc này (' + r.status + ').' }));
       if (!r.ok || j.error) {
         // chi tiết kỹ thuật hiện nhỏ dưới thông báo (xem được cả trên điện thoại, không cần Console)
-        const err = new Error(j.error || 'AI chưa sẵn sàng.'); err.detail = (j.detail ? j.detail + ' · ' : '') + 'HTTP ' + r.status; throw err;
+        const err = new Error(j.error || 'Mọt chưa nghe được lúc này.'); err.detail = (j.detail ? j.detail + ' · ' : '') + 'HTTP ' + r.status; throw err;
       }
       return j;
     },
